@@ -1,0 +1,654 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Kopfzeile ohne die (hier immer leere) Unterabschnittsleiste
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme{Berlin}
+
+% --- Platz auf den Folien: schmalere Ränder, kompaktere Abstände ---
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\AtBeginDocument{%
+	\setlength{\medskipamount}{4pt plus 2pt minus 2pt}%
+	\setlength{\smallskipamount}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{4pt plus 2pt minus 2pt}\setlength\belowdisplayskip{4pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}}
+\g@addto@macro\small{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt minus 1pt}}
+\makeatother
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Farbpalette und Stile passend zu teaching/graphalgorithmen.tex
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black,bg=navy!5!white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black,bg=teal!6!white}
+\setbeamercolor{block title alerted}{fg=white,bg=rust}
+\setbeamercolor{block body alerted}{fg=black,bg=rust!6!white}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+		\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+	\end{beamercolorbox}%
+}
+
+\tikzset{
+	vertex/.style={circle,draw=navy,fill=navy!6,minimum size=8.5mm,inner sep=0pt},
+	mini/.style={circle,draw=navy,fill=navy!6,minimum size=6.2mm,inner sep=0pt,font=\footnotesize},
+	selected vertex/.style={vertex,draw=teal,fill=teal!14},
+	warm vertex/.style={vertex,draw=rust,fill=rust!14},
+	edge/.style={draw=slate,semithick},
+	chosen/.style={draw=teal,very thick},
+	skip edge/.style={draw=rust,very thick,dashed},
+	arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+
+\newcommand{\weightedlettergraph}{%
+	\node[vertex] (a) at (0,0) {A};
+	\node[vertex] (b) at (2.2,0) {B};
+	\node[vertex] (c) at (4.4,0) {C};
+	\node[vertex] (d) at (4.4,-1.35) {D};
+	\draw[arc] (a) -- node[above,font=\small,text=slate] {4} (b);
+	\draw[arc] (b) -- node[above,font=\small,text=slate] {2} (c);
+}
+
+\newcommand{\searchnodes}{%
+	\node[vertex] (a) at (0,0) {A};
+	\node[vertex] (b) at (2.1,1) {B};
+	\node[vertex] (c) at (2.1,-1) {C};
+	\node[vertex] (d) at (4.2,1) {D};
+}
+
+\title[Graphentheorie -- Block 1 (Mathe)]{Graphentheorie: Block 1}
+\subtitle{Mathematischer Teil: Graphen modellieren}
+\author{Graphentheorie-Kurs der Aka Kunterbunt}
+\institute{Winterakademie 26/27 Teil 2 \textperiodcentered{} Oberwesel}
+\date{}
+
+\begin{document}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 1: Titel
+	% -----------------------------------------------------------------------------
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 2: Überblick
+	% -----------------------------------------------------------------------------
+	\section[Einführung]{Einführung und Modell}
+	
+	\begin{frame}{Einordnung: Die sechs Einheiten im Tandem}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.47\textwidth}
+				\begin{enumerate}
+					\item \textbf{Graphen modellieren}
+					\item Breiten- und Tiefensuche
+					\item Spannbäume und Kruskal
+				\end{enumerate}
+			\end{column}
+			\begin{column}{.47\textwidth}
+				\begin{enumerate}
+					\setcounter{enumi}{3}
+					\item Kürzeste Wege
+					\item Euler- und Hamiltonprobleme
+					\item Graphfärbung
+				\end{enumerate}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{block}{Schwerpunkt dieser Folien}
+			Hier entwickeln wir die \textbf{mathematischen Begriffe, Sätze und Beweise} zu Abschnitt~1.
+			Einrichtung, Datenstrukturen und Programmierübungen folgen im anschließenden Informatik-Teil.
+		\end{block}
+		\figurecaption{Die Orts- und Figurennamen stammen aus Astrid Lindgrens Welt. Zahlen und Wege sind didaktische Modelle.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 3: Problemanker Bullerbü
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Zwei Beispiele aus Bullerbü}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\textbf{Briefnetz (gerichtet, gewichtet)}\par\medskip
+				\begin{tikzpicture}[x=.86cm,y=.86cm]
+					\weightedlettergraph
+				\end{tikzpicture}
+				\figurecaption{A Lisa, B Inga, C Britta, D Bosse.\\
+					Pfeil: Absender $\to$ Empfänger (Minuten).\\
+					Bosse ist isoliert.}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\centering
+				\textbf{Fußwege (ungerichtet)}\par\medskip
+				\begin{tikzpicture}[x=.86cm,y=.86cm]
+					\searchnodes
+					\draw[edge] (a) -- (b) -- (d) (a) -- (c);
+				\end{tikzpicture}
+				\figurecaption{A Mittelhof, B Schule, C Südhof, D Kaufladen.\\
+					Verbindungen sind in beiden Richtungen begehbar.}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\centering
+		{\small\textbf{Leitfrage:} Wie beschreiben wir beide Situationen mit einem gemeinsamen mathematischen Objekt?}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 4: Ungerichteter einfacher Graph
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Definition: Ungerichteter einfacher Graph}
+		\begin{block}{Definition}
+			Ein \textbf{einfacher ungerichteter Graph} ist ein Paar $G = (V, E)$, bestehend aus:
+			\begin{itemize}
+				\item einer endlichen \textbf{Knotenmenge} $V$ mit $n := |V|$ Knoten,
+				\item einer \textbf{Kantenmenge} $E \subseteq \{\{u, v\} \subseteq V : u \neq v\}$ mit $m := |E|$ Kanten.
+			\end{itemize}
+		\end{block}
+		
+		\medskip
+		\begin{itemize}
+			\item Ist $e = \{u, v\} \in E$, heißen $u$ und $v$ \textbf{Nachbarn} (adjazent) und \textbf{inzident} mit $e$.
+			\item Die \textbf{Nachbarschaft} von $u$ ist $N(u) := \{v \in V : \{u, v\} \in E\}$.
+			\item \textbf{Einfach} bedeutet: keine Schleifen $\{u, u\}$ und keine Mehrfachkanten.
+		\end{itemize}
+		\figurecaption{Bei den Fußwegen in Bullerbü gilt $V = \{\text{A},\text{B},\text{C},\text{D}\}$ ($n = 4$) und $E = \{\{\text{A},\text{B}\}, \{\text{A},\text{C}\}, \{\text{B},\text{D}\}\}$ ($m = 3$).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 5: Gerichtete und gewichtete Graphen
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Gerichtete und gewichtete Graphen}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.55\textwidth}
+				\begin{block}{Gerichteter Graph}
+					$G = (V, E)$ mit $E \subseteq \{(u, v) \in V \times V : u \neq v\}$.
+					\begin{itemize}
+						\item $(u, v)$ und $(v, u)$ sind \emph{verschiedene} Kanten.
+						\item Keine Schleifen, keine Mehrfachkanten in derselben Richtung.
+					\end{itemize}
+				\end{block}
+				
+				\medskip
+				\begin{block}{Gewichteter Graph}
+					Zusätzlich eine Gewichtsfunktion $w : E \to \mathbb{R}$.
+				\end{block}
+			\end{column}
+			\begin{column}{.41\textwidth}
+				\begin{exampleblock}{Briefnetz Bullerbü}
+					$V = \{\text{A}, \text{B}, \text{C}, \text{D}\}$ ($n = 4$)\\[0.25em]
+					$E = \{(\text{A}, \text{B}),\, (\text{B}, \text{C})\}$ ($m = 2$)\\[0.25em]
+					$w(\text{A}, \text{B}) = 4$,\quad $w(\text{B}, \text{C}) = 2$
+				\end{exampleblock}
+				
+				\medskip
+				\begin{alertblock}{Kurskonvention}
+					Richtung gilt für den \emph{gesamten} Graphen. Ohne Angabe gilt Gewicht $1$. Auch $0$ und negative Werte sind erlaubt.
+				\end{alertblock}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 6: Nachbaranzahl d(u) und Knotengrade
+	% -----------------------------------------------------------------------------
+	\section[Grade]{Grade und Handschlaglemma}
+	
+	\begin{frame}{Nachbaranzahl $d(u)$ und Knotengrade}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.52\textwidth}
+				\textbf{Ungerichtet:}
+				\[
+				d(u) := |N(u)| = |\{e \in E : u \in e\}|
+				\]
+				\begin{itemize}
+					\item $d(u)$ heißt \textbf{Grad} (Nachbaranzahl) von $u$.
+					\item $d(u) = 0$: \textbf{isolierter Knoten}.
+				\end{itemize}
+				
+				\medskip
+				\textbf{Gerichtet:}
+				\begin{itemize}
+					\item Nachbaranzahl (ausgehend):\\
+					$d(u) := |\{v \in V : (u, v) \in E\}|$
+					\item Eingehende Quellen {\small (ergänzend)}:\\
+					$d^-(u) := |\{v \in V : (v, u) \in E\}|$
+				\end{itemize}
+			\end{column}
+			\begin{column}{.44\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.78cm,y=.78cm]
+					\weightedlettergraph
+				\end{tikzpicture}
+				
+				\medskip
+				\small
+				\renewcommand{\arraystretch}{1.2}
+				\begin{tabular}{@{}lcc@{}}
+					\toprule
+					Knoten & $d(u)$ & $d^-(u)$ \\
+					\midrule
+					Lisa (A)   & 1 & 0 \\
+					Inga (B)   & 1 & 1 \\
+					Britta (C) & 0 & 1 \\
+					Bosse (D)  & 0 & 0 \\
+					\bottomrule
+				\end{tabular}
+			\end{column}
+		\end{columns}
+		\figurecaption{In einem ungerichteten Graphen mit $n$ Knoten gilt stets $0 \le d(u) \le n - 1$.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 7: Handschlaglemma
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Satz: Das Handschlaglemma}
+		\begin{block}{Satz (Handschlaglemma)}
+			In jedem endlichen einfachen ungerichteten Graphen $G = (V, E)$ gilt:
+			\[
+			\sum_{u \in V} d(u) = 2m.
+			\]
+		\end{block}
+		
+		\medskip
+		\textbf{Beweis (doppeltes Abzählen):}\pause\
+		Betrachte die Inzidenzmenge
+		\[
+		I := \{(u, e) \in V \times E : u \in e\}.
+		\]
+		\begin{itemize}
+			\item<3-> \textbf{Nach Knoten zählen:} Jeder Knoten $u \in V$ ist mit genau $d(u)$ Kanten inzident $\implies |I| = \sum_{u \in V} d(u)$.
+			\item<4-> \textbf{Nach Kanten zählen:} Jede Kante $e = \{u, v\} \in E$ enthält genau $2$ Knoten $\implies |I| = \sum_{e \in E} 2 = 2m$.
+		\end{itemize}
+		\uncover<5->{%
+			Beide Zählungen ergeben $|I|$, also gilt $\sum_{u \in V} d(u) = 2m$. \hfill $\square$%
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 8: Drei Folgerungen
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Drei Folgerungen aus dem Handschlaglemma}
+		\begin{enumerate}
+			\item \textbf{Parität der ungeraden Grade (Vorbereitung Einheit~5: Euler):}\\
+			In jedem ungerichteten Graphen ist die Anzahl der Knoten mit \emph{ungeradem} $d(u)$ \textbf{gerade}.\\[0.2em]
+			{\small\color{slate}Denn in $\sum_{d(u) \text{ gerade}} d(u) + \sum_{d(u) \text{ ungerade}} d(u) = 2m$ sind die rechte Seite und die erste Summe gerade.}
+			
+			\medskip
+			\item \textbf{Gerichtetes Gegenstück:}\\
+			Jede Kante $(u, v)$ trägt genau einmal zu $d(u)$ und einmal zu $d^-(v)$ bei:
+			\[
+			\sum_{u \in V} d(u) = \sum_{u \in V} d^-(u) = m.
+			\]
+			
+			\medskip
+			\item \textbf{Maximale Kantenzahl einfacher Graphen:} Mit $d(u) \le n - 1$ folgt:
+			\[
+			\text{ungerichtet: } 0 \le m \le \frac{n(n-1)}{2} = \binom{n}{2}
+			\qquad\textbar\qquad
+			\text{gerichtet: } 0 \le m \le n(n-1).
+			\]
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 9: Binäre Adjazenzmatrix
+	% -----------------------------------------------------------------------------
+	\section[Matrix]{Adjazenzmatrix}
+	
+	\begin{frame}{Die binäre Adjazenzmatrix $A \in \{0, 1\}^{n \times n}$}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.53\textwidth}
+				Für eine feste Knotenreihenfolge $(v_1, \dots, v_n)$ setze:
+				\[
+				a_{ij} := \begin{cases}
+					1, & \text{falls } (v_i, v_j) \in E \text{ (bzw.\ } \{v_i, v_j\} \in E\text{)}, \\
+					0, & \text{sonst.}
+				\end{cases}
+				\]
+				\begin{itemize}
+					\item Diagonale: $a_{ii} = 0$ (keine Schleifen).
+					\item Ungerichtet $\implies A = A^\top$ (symmetrisch).
+					\item Zeilensumme $i$ $= d(v_i)$; Spaltensumme $j$ $= d^-(v_j)$.
+				\end{itemize}
+			\end{column}
+			\begin{column}{.43\textwidth}
+				\centering
+				\textbf{Briefnetz Bullerbü}\\
+				{\small Reihenfolge $(\text{A}, \text{B}, \text{C}, \text{D})$}
+				\[
+				A = \begin{pmatrix}
+					0 & \textcolor{teal}{\mathbf{1}} & 0 & 0 \\
+					0 & 0 & \textcolor{teal}{\mathbf{1}} & 0 \\
+					0 & 0 & 0 & 0 \\
+					0 & 0 & 0 & 0
+				\end{pmatrix}
+				\]
+				{\small\color{slate}Zeile = Absender, Spalte = Empfänger.}
+			\end{column}
+		\end{columns}
+		\figurecaption{Die Summe aller Einträge von $A$ beträgt genau $m$ (gerichtet) bzw.\ $2m$ (ungerichtet) -- das Handschlaglemma als Matrixsumme.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 10: Gewichtete Adjazenzmatrix
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Binäre vs.\ gewichtete Adjazenzmatrix}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.47\textwidth}
+				\centering
+				\textbf{Binär ($A$)}\\
+				{\small erfasst nur die \emph{Existenz} einer Kante}
+				\[
+				A = \begin{pmatrix}
+					0 & \textcolor{teal}{\mathbf{1}} & 0 & 0 \\
+					0 & 0 & \textcolor{teal}{\mathbf{1}} & 0 \\
+					0 & 0 & 0 & 0 \\
+					0 & 0 & 0 & 0
+				\end{pmatrix}
+				\]
+			\end{column}
+			\begin{column}{.47\textwidth}
+				\centering
+				\textbf{Gewichtet ($W$)}\\
+				{\small\enquote{--} bedeutet: keine Kante vorhanden}
+				\[
+				W = \begin{pmatrix}
+					\text{--} & \textcolor{teal}{\mathbf{4}} & \text{--} & \text{--} \\
+					\text{--} & \text{--} & \textcolor{teal}{\mathbf{2}} & \text{--} \\
+					\text{--} & \text{--} & \text{--} & \text{--} \\
+					\text{--} & \text{--} & \text{--} & \text{--}
+				\end{pmatrix}
+				\]
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{alertblock}{Wichtige Unterscheidung}
+			In einer gewichteten Matrix darf \textbf{0 nicht} für eine fehlende Kante stehen, weil auch eine vorhandene Kante das Gewicht $0$ haben kann. Es braucht ein eigenes Symbol (z.\,B.\ \enquote{--} oder $\infty$).
+		\end{alertblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 11: Kantenzüge, Wege, Pfade, Kreise
+	% -----------------------------------------------------------------------------
+	\section[Struktur]{Wege, Kreise und Teilgraphen}
+	
+	\begin{frame}{Kantenzüge, Wege, Pfade und Kreise}
+		\small
+		Eine Knotenfolge $(v_0, v_1, \dots, v_k)$ der \textbf{Länge $k$} (Anzahl der Kanten) heißt \textbf{Kantenzug}, wenn je zwei aufeinanderfolgende Knoten durch eine Kante verbunden sind (gerichtet: in Pfeilrichtung).
+		
+		\medskip
+		\centering
+		\renewcommand{\arraystretch}{1.35}
+		\begin{tabular}{@{}llll@{}}
+			\toprule
+			Begriff & Englisch & Kanten doppelt? & Knoten doppelt? \\
+			\midrule
+			\textbf{Kantenzug} & \emph{walk} & erlaubt & erlaubt \\
+			\textbf{Zug / Spur} & \emph{trail} & \textcolor{rust}{verboten} & erlaubt \\
+			\textbf{Pfad} & \emph{path} & \textcolor{rust}{verboten} & \textcolor{rust}{verboten} \\
+			\textbf{Kreis / Zyklus} & \emph{cycle} & \textcolor{rust}{verboten} & nur $v_0 = v_k$ \\
+			\bottomrule
+		\end{tabular}
+		\figurecaption{Ein Zug schließt doppelte Kanten aus (\emph{Eulerzug} in Einheit~5).\\
+			Ein Pfad schließt zusätzlich doppelte Knoten aus (\emph{Hamiltonkreis} in Einheit~5).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 12: Kreise, Zyklen und Zusammenhang
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Kreise, geschlossene Wege und Zusammenhang}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\textbf{Ungerichtet: Kreis vs.\ Komponente}\par\medskip
+				\begin{tikzpicture}[x=.82cm,y=.82cm]
+					\node[mini] (a) at (0,0) {A};
+					\node[mini] (b) at (1.2,1.35) {B};
+					\node[mini] (c) at (2.4,0) {C};
+					\node[mini] (d) at (3.8,0.68) {D};
+					\draw[chosen] (a) -- (b) -- (c) -- (a);
+				\end{tikzpicture}
+				\figurecaption{Kreis $(\text{A},\text{B},\text{C},\text{A})$ hat Länge $k \ge 3$.\\
+					Zwei Komponenten: $\{\text{A},\text{B},\text{C}\}$ und $\{\text{D}\}$.}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\centering
+				\textbf{Gerichtet: Zyklus ab Länge $2$}\par\medskip
+				\begin{tikzpicture}[x=.88cm,y=.88cm]
+					\node[warm vertex] (a) at (0,0.68) {A};
+					\node[warm vertex] (b) at (2.5,0.68) {B};
+					\draw[arc,skip edge] (a) to[bend left=24] (b);
+					\draw[arc,skip edge] (b) to[bend left=24] (a);
+				\end{tikzpicture}
+				\figurecaption{$(\text{A},\text{B})$ und $(\text{B},\text{A})$ sind zwei verschiedene Kanten $\implies$ Zyklus $(\text{A},\text{B},\text{A})$ der Länge $k = 2$.}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{itemize}
+			\item \textbf{Zusammenhängend (ungerichtet):} Zwischen je zwei Knoten gibt es einen Pfad. Maximale zusammenhängende Teilgraphen heißen \textbf{Zusammenhangskomponenten}.
+			\item \textbf{Vorsicht (Einheit~4):} Im ungerichteten Graphen bildet auch das Hin- und Zurücklaufen $\text{A} - \text{B} - \text{A}$ einen \emph{geschlossenen Kantenzug} der Länge $2$ (aber keinen Kreis).
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 13: Abstand in Kanten vs. Wegkosten
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Zwei Längenbegriffe: Kantenanzahl vs.\ Wegkosten}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\textbf{Ungewichtet: Abstand in Kanten}\par\medskip
+				\begin{tikzpicture}[x=.80cm,y=.80cm]
+					\searchnodes
+					\draw[edge] (a) -- (c);
+					\draw[chosen] (a) -- (b) -- (d);
+				\end{tikzpicture}
+				\figurecaption{Route $\text{A} - \text{B} - \text{D}$ (Mittelhof -- Schule -- Kaufladen):\\
+					\textbf{Abstand $2$} (gezählt in Kanten).}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\centering
+				\textbf{Gewichtet: Summe der Gewichte}\par\medskip
+				\begin{tikzpicture}[x=.80cm,y=.80cm]
+					\weightedlettergraph
+					\draw[overlay,arc,chosen] (a) -- (b);
+					\draw[overlay,arc,chosen] (b) -- (c);
+				\end{tikzpicture}
+				\figurecaption{Route $\text{A} \to \text{B} \to \text{C}$ (Lisa $\to$ Inga $\to$ Britta):\\
+					\textbf{Wegkosten $w(A,B)+w(B,C) = 4+2 = 6$}.}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{block}{Ausblick auf die nächsten Einheiten}
+			Einheit~2 minimiert die \textbf{Anzahl der Kanten} (Breitensuche).
+			Einheit~4 minimiert die \textbf{Summe der Kantengewichte} (Dijkstra, Bellman-Ford).
+		\end{block}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 14: Teilgraphen, Bäume und Spannwälder
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Teilgraphen, Bäume und Wälder (Ausblick Einheit~3)}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.32\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.70cm,y=.70cm]
+					\node[mini] (a) at (0,0) {A};
+					\node[mini] (b) at (1.9,1.1) {B};
+					\node[mini] (c) at (1.9,-1.1) {C};
+					\node[mini] (d) at (3.8,1.1) {D};
+					\draw[edge] (a) -- (b) -- (d) (a) -- (c) (b) -- (c);
+				\end{tikzpicture}\par\smallskip
+				\textbf{Ausgangsgraph $G$}\\
+				{\small enthält Kreis A--B--C--A}
+			\end{column}
+			\begin{column}{.32\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.70cm,y=.70cm]
+					\node[mini,draw=teal,fill=teal!14] (a) at (0,0) {A};
+					\node[mini,draw=teal,fill=teal!14] (b) at (1.9,1.1) {B};
+					\node[mini,draw=teal,fill=teal!14] (c) at (1.9,-1.1) {C};
+					\node[mini,dashed,opacity=.35] (d) at (3.8,1.1) {D};
+					\draw[chosen] (a) -- (b) -- (c);
+					\draw[edge,dashed,opacity=.35] (b) -- (d) (a) -- (c);
+				\end{tikzpicture}\par\smallskip
+				\textbf{Teilgraph $H \subseteq G$}\\
+				{\small $V_H \subseteq V,\; E_H \subseteq E$}
+			\end{column}
+			\begin{column}{.32\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.70cm,y=.70cm]
+					\node[mini,draw=teal,fill=teal!14] (a) at (0,0) {A};
+					\node[mini,draw=teal,fill=teal!14] (b) at (1.9,1.1) {B};
+					\node[mini,draw=teal,fill=teal!14] (c) at (1.9,-1.1) {C};
+					\node[mini,draw=teal,fill=teal!14] (d) at (3.8,1.1) {D};
+					\draw[chosen] (a) -- (b) -- (d) (a) -- (c);
+					\draw[edge,dashed,opacity=.35] (b) -- (c);
+				\end{tikzpicture}\par\smallskip
+				\textbf{Spannbaum $T$ von $G$}\\
+				{\small $V_T = V$, zusammenh., kreisfrei}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{itemize}
+			\item Ein ungerichteter Graph heißt \textbf{Wald}, wenn er keinen Kreis enthält.
+			\item Ein zusammenhängender Wald heißt \textbf{Baum}.
+			\item Ein Teilgraph $H \subseteq G$ mit $V_H = V$ heißt \textbf{aufspannend} (in Einheit~3: minimaler Spannwald).
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 15: Übungsaufgaben
+	% -----------------------------------------------------------------------------
+	\section[Aufgaben]{Übungen und Übergang}
+	
+	\begin{frame}{Übungsphase (Partnerarbeit, ca.\ 15 Minuten)}
+		\small
+		\begin{enumerate}
+			\item \textbf{Realisierbare Grade?} Prüfe, ob es einfache ungerichtete Graphen gibt mit
+			(a) $n = 5$ und Nachbaranzahlen $(4, 3, 2, 1, 1)$ bzw.\
+			(b) $n = 4$ und Nachbaranzahlen $(3, 3, 1, 1)$. Begründe.
+			\medskip
+			\item \textbf{Kanten zählen:} Ein einfacher ungerichteter Graph hat $n = 6$ Knoten und jeder Knoten hat genau $d(u) = 3$. Bestimme $m$ einmal mit dem Handschlaglemma und einmal über die binäre Adjazenzmatrix $A$.
+			\medskip
+			\item \textbf{Rückbrief mit Gewicht $0$:} Ergänze im gerichteten Briefnetz von Bullerbü die Kante $(\text{C}, \text{A})$ mit Gewicht $0$. Stelle $A$ und $W$ auf, bestimme $d(u)$ und $d^-(u)$ für alle Knoten und gib den Zyklus samt Wegkosten an.
+			\medskip
+			\item \textbf{Knobelaufgabe (Schubfachprinzip):} Zeige: In jedem einfachen ungerichteten Graphen mit $n \ge 2$ Knoten gibt es mindestens zwei verschiedene Knoten mit derselben Nachbaranzahl $d(u)$.
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 16: Lösungsskizzen 1 und 2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 1 und 2)}
+		\small
+		\textbf{Aufgabe 1: Realisierbare Grade}
+		\uncover<2->{%
+			\begin{itemize}
+				\item[(a)] $(4, 3, 2, 1, 1)$: Summe $= 4+3+2+1+1 = 11$ (ungerade). Nach dem Handschlaglemma muss $\sum_{u \in V} d(u) = 2m$ gerade sein $\implies$ \textcolor{rust}{\textbf{nicht möglich}}.
+				\item[(b)] $(3, 3, 1, 1)$ bei $n = 4$: Summe $= 8$ ist zwar gerade, aber die beiden Knoten mit $d(u) = 3 = n - 1$ müssen zu \emph{allen} anderen drei Knoten adjazent sein. Damit haben auch die übrigen zwei Knoten jeweils mindestens Grad $2$ $\implies$ \textcolor{rust}{\textbf{nicht möglich}}.
+			\end{itemize}
+			{\color{slate}Merke: Eine gerade Gradsumme ist \emph{notwendig}, aber nicht \emph{hinreichend}.}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 2: Kanten zählen ($n = 6$, alle $d(u) = 3$)}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Handschlaglemma: $2m = \sum_{u \in V} d(u) = 6 \cdot 3 = 18 \implies \mathbf{m = 9}$.
+				\item Adjazenzmatrix $A \in \{0,1\}^{6 \times 6}$: Jede der $6$ Zeilen hat Summe $3$, also insgesamt $18$ Einsen. Da $A = A^\top$ und $a_{ii} = 0$, steht jede Kante zweimal in $A \implies \mathbf{m = 18/2 = 9}$.
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 17: Lösungsskizzen 3 und 4
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 3 und 4)}
+		\small
+		\textbf{Aufgabe 3: Rückbrief $(\text{C}, \text{A})$ mit Gewicht $0$}
+		\uncover<2->{%
+			\begin{columns}[c,onlytextwidth]
+				\begin{column}{.56\textwidth}
+					\[
+					A = \begin{pmatrix} 0&1&0&0 \\ 0&0&1&0 \\ 1&0&0&0 \\ 0&0&0&0 \end{pmatrix}, \quad
+					W = \begin{pmatrix} \text{--}&4&\text{--}&\text{--} \\ \text{--}&\text{--}&2&\text{--} \\ 0&\text{--}&\text{--}&\text{--} \\ \text{--}&\text{--}&\text{--}&\text{--} \end{pmatrix}
+					\]
+				\end{column}
+				\begin{column}{.42\textwidth}
+					$d(\text{A}) = d(\text{B}) = d(\text{C}) = 1$, $d(\text{D}) = 0$\\
+					$d^-(\text{A}) = d^-(\text{B}) = d^-(\text{C}) = 1$, $d^-(\text{D}) = 0$\\[0.25em]
+					Zyklus $(\text{A},\text{B},\text{C},\text{A})$: Wegkosten $4+2+0 = 6$.
+				\end{column}
+			\end{columns}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 4: Zwei Knoten mit gleichem $d(u)$ ($n \ge 2$)}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Da $G$ einfach ist, gilt für jeden Knoten $d(u) \in \{0, 1, \dots, n - 1\}$.
+				\item Die Werte $0$ und $n - 1$ können \emph{nicht gleichzeitig} auftreten: Hat ein Knoten $n - 1$ Nachbarn, ist er mit allen anderen verbunden, sodass niemand Grad $0$ hat.
+				\item Es gibt daher höchstens $n - 1$ verschiedene Werte für $d(u)$ bei $n$ Knoten. Nach dem Schubfachprinzip müssen mindestens zwei Knoten denselben Wert haben. \hfill $\square$
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 18: Zusammenfassung und Übergang
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Unsere vereinbarte Notation für den Kurs}
+		\centering
+		\renewcommand{\arraystretch}{1.28}
+		\small
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			Symbol / Begriff & Bedeutung \\
+			\midrule
+			$G = (V, E)$, $n$, $m$ & einfacher Graph mit $n = |V|$ Knoten und $m = |E|$ Kanten \\
+			$N(u)$, $d(u)$ & Nachbarschaft und Nachbaranzahl (Grad) von $u$ \\
+			$d^-(u)$ & Anzahl eingehender Quellen (nur gerichtet) \\
+			$w : E \to \mathbb{R}$ & Kantengewichte (Standard: $1$; auch $0$ und negativ möglich) \\
+			$A$, $W$ & binäre bzw.\ gewichtete Adjazenzmatrix \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Pause und Übergang}
+			Nach der Pause geht es auf den \textbf{Informatik-Folien} weiter: Einrichtung, Adjazenzliste vs.\ Adjazenzmatrix in der Praxis und die erste Übung.
+		\end{exampleblock}
+	\end{frame}
+	
+\end{document}

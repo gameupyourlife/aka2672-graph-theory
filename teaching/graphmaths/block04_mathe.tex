@@ -1,0 +1,611 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Kopfzeile ohne die (hier immer leere) Unterabschnittsleiste
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme{Berlin}
+
+% --- Platz auf den Folien: schmalere Ränder, kompaktere Abstände ---
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\AtBeginDocument{%
+	\setlength{\medskipamount}{4pt plus 2pt minus 2pt}%
+	\setlength{\smallskipamount}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{4pt plus 2pt minus 2pt}\setlength\belowdisplayskip{4pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}}
+\g@addto@macro\small{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt minus 1pt}}
+\makeatother
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Farbpalette und Stile passend zu teaching/graphalgorithmen.tex sowie Block 1--3
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black,bg=navy!5!white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black,bg=teal!6!white}
+\setbeamercolor{block title alerted}{fg=white,bg=rust}
+\setbeamercolor{block body alerted}{fg=black,bg=rust!6!white}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+		\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+	\end{beamercolorbox}%
+}
+
+\tikzset{
+	vertex/.style={circle,draw=navy,fill=navy!6,minimum size=8.5mm,inner sep=0pt},
+	mini/.style={circle,draw=navy,fill=navy!6,minimum size=6.6mm,inner sep=0pt,font=\footnotesize},
+	selected vertex/.style={vertex,draw=teal,fill=teal!14},
+	warm vertex/.style={vertex,draw=rust,fill=rust!14},
+	edge/.style={draw=slate,semithick},
+	chosen/.style={draw=teal,very thick},
+	skip edge/.style={draw=rust,very thick,dashed},
+	arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+	\draw#2[overlay,chosen] (#1.center) circle[radius=5.4mm];%
+}
+
+\newcommand{\weightednodes}{%
+	\node[vertex] (a) at (0,0) {A};
+	\node[vertex] (b) at (2.2,1.5) {B};
+	\node[vertex] (c) at (4.4,0) {C};
+}
+
+\newcommand{\weightedarcs}{%
+	\draw[arc] (a) -- node[above left,font=\small,text=slate] {2} (b);
+	\draw[arc] (b) -- node[above right,font=\small,text=slate] {3} (c);
+	\draw[arc] (a) -- node[below,font=\small,text=slate] {7} (c);
+}
+
+\title[Graphentheorie -- Block 4 (Mathe)]{Graphentheorie: Block 4}
+\subtitle{Mathematischer Teil: Kürzeste Wege (Dijkstra)}
+\author{Graphentheorie-Kurs der Aka Kunterbunt}
+\institute{Winterakademie 26/27 Teil 2 \textperiodcentered{} Oberwesel}
+\date{}
+
+\begin{document}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 1: Titel
+	% -----------------------------------------------------------------------------
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 2: Leitfragen
+	% -----------------------------------------------------------------------------
+	\section[Grundlagen]{Optimalitätsprinzip und Relaxation}
+	
+	\begin{frame}{Leitfragen für Block 4 (Mathematischer Teil)}
+		In Block~2 minimierte BFS die \emph{Kantenanzahl}, in Block~3 minimierte Kruskal das \emph{Gesamtgewicht eines Spannwalds}. Heute betrachten wir \textbf{gewichtete gerichtete} (bzw.\ ungerichtete) einfache Graphen $G = (V, E)$ mit $w : E \to \mathbb{R}$ und einem Startknoten $s \in V$.
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Optimalitätsprinzip \& Relaxation:} Welche Struktur haben kürzeste Wege, und wie verbessern wir schrittweise obere Schranken $d[v]$?
+			\medskip
+			\item \textbf{Korrektheit von Dijkstra:} Warum liefert die gierige Auswahl bei $w(e) \ge 0$ für jeden Knoten den echten Minimalwert $\operatorname{dist}(s, v)$?
+			\medskip
+			\item \textbf{Grenzen der Nichtnegativität:} Wo genau bricht der Beweis bei negativen Kanten und negativen Zyklen zusammen?
+		\end{enumerate}
+		\figurecaption{Min-Heap (\texttt{heapq}), Implementierung von \texttt{dijkstra()}, \texttt{shortest\_route()} und \texttt{04\_shortest\_paths} folgen im CS-Teil.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 3: Problemanker Michel
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Problemanker: Michels kürzester Weg zur Kirche}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.9cm,y=.9cm]
+					\weightednodes
+					\weightedarcs
+					\draw[overlay,arc,chosen] (a) -- (b);
+					\draw[overlay,arc,chosen] (b) -- (c);
+				\end{tikzpicture}
+				\figurecaption{A Katthult, B Gibberyd, C Kirche.\\
+					Jeder Pfeil hat eine feste Richtung (Gehminuten).}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\textbf{Ziel:} Von Katthult (A) mit möglichst geringen \textbf{kumulierten Wegkosten} zur Kirche (C).
+				
+				\medskip
+				\small
+				\renewcommand{\arraystretch}{1.3}
+				\begin{tabular}{@{}lr@{}}
+					\toprule
+					Route ab Katthult (A) & Minuten \\
+					\midrule
+					Direkt zur Kirche ($\text{A} \to \text{C}$) & 7 \\
+					Über Gibberyd ($\text{A} \to \text{B} \to \text{C}$) & \textcolor{teal}{\textbf{2 + 3 = 5}} \\
+					\bottomrule
+				\end{tabular}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		{\small\textbf{Warum reicht BFS nicht?} BFS würde den direkten Weg (1 Kante) vor dem Umweg über Gibberyd (2 Kanten) wählen -- obwohl der Umweg 2 Minuten schneller ist.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 4: Wegkosten und Distanzbegriff
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Definition: Wegkosten und Kürzeste-Wege-Distanz}
+		\small
+		Die \textbf{Kosten (das Gewicht)} eines Kantenzugs $P = (v_0, v_1, \dots, v_k)$ sind
+		\[
+		w(P) := \sum_{i=1}^{k} w(v_{i-1}, v_i)
+		\]
+		(der triviale Kantenzug $(v_0)$ der Länge $0$ hat Kosten $w(v_0) = 0$).
+		
+		\medskip
+		\begin{block}{Definition (Kürzeste-Wege-Distanz)}
+			Für $s, v \in V$ definieren wir:
+			\[
+			\operatorname{dist}(s, v) := \inf \{\, w(P) : P \text{ ist ein Kantenzug von } s \text{ nach } v \,\}.
+			\]
+			\begin{itemize}
+				\item $\operatorname{dist}(s, v) = +\infty$, falls $v$ von $s$ aus nicht erreichbar ist (Infimum über $\emptyset$).
+				\item $\operatorname{dist}(s, v) = -\infty$, falls es einen Kantenzug von $s$ nach $v$ gibt, der einen \textbf{negativen Zyklus} $Z$ ($w(Z) < 0$) enthält (beliebig oft durchlaufen drückt $w(P) \to -\infty$).
+			\end{itemize}
+		\end{block}
+		\figurecaption{\textbf{Merke:} Gibt es keinen von $s$ erreichbaren negativen Zyklus (insb.\ bei $w(e) \ge 0$), wird das Infimum stets von einem einfachen \emph{Pfad} als Minimum angenommen (Zyklen haben $w(Z) \ge 0$ und lassen sich streichen).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 5: Optimalitätsprinzip
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Satz: Das Optimalitätsprinzip (Teilweg-Eigenschaft)}
+		\begin{block}{Satz (Optimalitätsprinzip)}
+			Sei $P = (v_0, v_1, \dots, v_k)$ ein kürzester Kantenzug von $v_0$ nach $v_k$, d.\,h.\ $w(P) = \operatorname{dist}(v_0, v_k) \in \mathbb{R}$.
+			Dann ist für alle $0 \le i \le j \le k$ auch der Teilzug $P_{ij} = (v_i, \dots, v_j)$ ein kürzester Kantenzug von $v_i$ nach $v_j$:
+			\[
+			w(P_{ij}) = \operatorname{dist}(v_i, v_j).
+			\]
+		\end{block}
+		
+		\small
+		\uncover<2->{%
+			\textbf{Beweis (Ersetzungsargument):} Zerlege $P$ in drei Abschnitte $P = P_{0i} \circ P_{ij} \circ P_{jk}$, sodass
+			\[
+			w(P) = w(P_{0i}) + w(P_{ij}) + w(P_{jk}).
+			\]
+			Gäbe es einen Kantenzug $Q$ von $v_i$ nach $v_j$ mit $w(Q) < w(P_{ij})$, so wäre $P' := P_{0i} \circ Q \circ P_{jk}$ ein gültiger Kantenzug von $v_0$ nach $v_k$ mit
+			\[
+			w(P') = w(P_{0i}) + w(Q) + w(P_{jk}) < w(P) = \operatorname{dist}(v_0, v_k)
+			\]
+			-- Widerspruch zur Definition von $\operatorname{dist}(v_0, v_k)$. \hfill $\square$
+		}
+		\figurecaption{Anschauung: Jeder Abschnitt einer schnellsten Route zwischen zwei Orten ist selbst eine schnellste Route. (Gilt auch bei negativen Gewichten, solange $\operatorname{dist}(v_0, v_k) > -\infty$.)}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 6: Dreiecksungleichung und Relaxation
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Dreiecksungleichung und Kantenrelaxation}
+		\small
+		\begin{block}{Dreiecksungleichung}
+			Für jede Kante $(u, v) \in E$ gilt (mit $\pm\infty + w = \pm\infty$):
+			\[
+			\operatorname{dist}(s, v) \le \operatorname{dist}(s, u) + w(u, v).
+			\]
+			{\footnotesize\color{slate}\textbf{Beweis:} Für jeden Kantenzug $P$ von $s$ nach $u$ ist $P \circ (u, v)$ ein Kantenzug von $s$ nach $v$ mit Gewicht $w(P) + w(u, v) \ge \operatorname{dist}(s, v)$. Übergang zum Infimum über alle $P$ liefert die Ungleichung. \hfill $\square$}
+		\end{block}
+		
+		\medskip
+		\begin{exampleblock}{Relaxation einer Kante $(u, v) \in E$}
+			Wir verwalten Schranken $d[v] \in \mathbb{R} \cup \{\infty\}$ (Start: $d[s] = 0$, $d[v] = \infty$ für $v \neq s$) und Vorgänger $p[v]$ (Start: \enquote{--}). Falls $d[u] < \infty$ und $k := d[u] + w(u, v) < d[v]$:
+			\[
+			d[v] \gets k \qquad \text{und} \qquad p[v] \gets u.
+			\]
+		\end{exampleblock}
+		\figurecaption{\textbf{Bei Michel:} Direktkante $(\text{A}, \text{C})$ setzt $d[\text{C}] = 7$, $p[\text{C}] = \text{A}$. Relaxation von $(\text{B}, \text{C})$ prüft $k = d[\text{B}] + 3 = 2 + 3 = 5 < 7$ $\implies$ $d[\text{C}] \gets 5$, $p[\text{C}] \gets \text{B}$.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 7: Zwei Basis-Invarianten der Relaxation
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Zwei Basis-Invarianten (für beliebige $w : E \to \mathbb{R}$)}
+		\small
+		Die folgenden Eigenschaften gelten nach \emph{jeder} beliebigen Folge von Relaxationen -- ganz unabhängig von der Reihenfolge und dem Vorzeichen der Kantengewichte:
+		
+		\medskip
+		\begin{block}{Lemma (Obere Schranke und Monotonie)}
+			Zu jedem Zeitpunkt und für jeden Knoten $v \in V$ gilt:
+			\begin{enumerate}
+				\item $d[v]$ ist \textbf{monoton fallend} (wächst nie).
+				\item Es gilt $d[v] \ge \operatorname{dist}(s, v)$. Ist $d[v] < \infty$, so existiert ein realer Kantenzug von $s$ nach $v$ mit Gewicht $d[v]$.
+				\item \textbf{Endgültigkeit:} Sobald $d[v] = \operatorname{dist}(s, v)$ erreicht ist, ändert sich $d[v]$ nie wieder.
+			\end{enumerate}
+		\end{block}
+		
+		\textbf{Beweis (Induktion über die Relaxationen):}
+		\begin{itemize}
+			\item \emph{Start:} $d[s] = 0 \ge \operatorname{dist}(s, s)$ (belegt durch $(s)$) und $d[v] = \infty \ge \operatorname{dist}(s, v)$ für $v \neq s$.
+			\item \emph{Schritt:} Aktualisiert $(u, v)$ den Wert $d[v] \gets d[u] + w(u, v)$, ist $d[u] < \infty$. Nach Induktionsvoraussetzung existiert ein Kantenzug $P$ von $s$ nach $u$ mit Gewicht $d[u]$; dann hat $P \circ (u, v)$ das Gewicht $d[u] + w(u, v) \ge \operatorname{dist}(s, v)$. Monotonie liefert direkt (3). \hfill $\square$
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 8: Dijkstras Auswahlregel
+	% -----------------------------------------------------------------------------
+	\section[Dijkstra]{Dijkstras Algorithmus und Beweis}
+	
+	\begin{frame}{Dijkstras Verfahren (Voraussetzung: $w(e) \ge 0$)}
+		\small
+		Gegeben ein einfacher Graph $G = (V, E)$ mit \textbf{nichtnegativen} Kantengewichten $w(e) \ge 0$ für alle $e \in E$ und ein Startknoten $s \in V$.
+		
+		\medskip
+		\begin{block}{Zustand und Wiederholungsregel}
+			\begin{itemize}
+				\item \textbf{Initialisierung:} $S \gets \emptyset$ (abgeschlossene Knoten), $d[s] \gets 0$, $d[v] \gets \infty$ für $v \neq s$, $p[v] \gets \text{--}$.
+				\item \textbf{Solange} es einen offenen Knoten $u \in V \setminus S$ mit $d[u] < \infty$ gibt:
+				\begin{enumerate}
+					\item \textbf{Auswahl:} Wähle $u \in V \setminus S$ mit \textbf{kleinstem} vorläufigen Wert $d[u]$.
+					\item \textbf{Abschluss:} Nimm $u$ in $S$ auf ($S \gets S \cup \{u\}$).
+					\item \textbf{Relaxation:} Relaxiere jede ausgehende Kante $(u, v) \in E$.
+				\end{enumerate}
+			\end{itemize}
+		\end{block}
+		\figurecaption{Bei Gleichstand unter offenen Knoten mit kleinstem $d[u]$ ist jede Auswahl zulässig. Da $|S|$ in jedem Durchlauf um $1$ wächst, endet das Verfahren nach höchstens $n$ Schritten.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 9: Ablauf auf Michels Weg
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Dijkstra auf Michels Weg von Katthult zur Kirche}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.42\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.88cm,y=.88cm]
+					\weightednodes
+					\weightedarcs
+					\draw<2->[overlay,arc,chosen] (a) -- (b);
+					\draw<2>[overlay,arc,chosen] (a) -- (c);
+					\draw<3->[overlay,arc,chosen] (b) -- (c);
+					\currentvertex<2>{a}
+					\currentvertex<3>{b}
+					\currentvertex<4>{c}
+				\end{tikzpicture}
+			\end{column}
+			\begin{column}{.54\textwidth}
+				\centering
+				\small
+				\renewcommand{\arraystretch}{1.28}
+				\begin{tabular}{@{}clll@{}}
+					\toprule
+					Schritt & Wahl ($u$) & $S$ danach & $(d[\text{A}], d[\text{B}], d[\text{C}])$ \\
+					\midrule
+					Start & -- & $\emptyset$ & $(0, \infty, \infty)$ \\
+					\stepvalue{2}{1} & \stepvalue{2}{A ($0$)} & \stepvalue{2}{$\{\text{A}\}$} & \stepvalue{2}{$(0, 2, 7)$} \\
+					\stepvalue{3}{2} & \stepvalue{3}{B ($2$)} & \stepvalue{3}{$\{\text{A}, \text{B}\}$} & \stepvalue{3}{$(0, 2, \mathbf{5})$} \\
+					\stepvalue{4}{3} & \stepvalue{4}{C ($5$)} & \stepvalue{4}{$\{\text{A}, \text{B}, \text{C}\}$} & \stepvalue{4}{$(0, 2, 5)$} \\
+					\bottomrule
+				\end{tabular}
+				\par\medskip
+				{\footnotesize\color{slate}Vorgänger am Ende: $p[\text{A}] = \text{--}$, $p[\text{B}] = \text{A}$, $p[\text{C}] = \text{B}$.}
+			\end{column}
+		\end{columns}
+		\figurecaption{\textbf{Kontrollfrage (Skript):} Wann steht Michels kürzeste Gehzeit zur Kirche fest?\\
+			\uncover<4->{Erst bei der \textbf{Auswahl (Abschluss)} von C mit $d[\text{C}] = 5$. Der frühere Eintrag $d[\text{C}] = 7$ war nur vorläufig.}}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 10: Korrektheit 1/2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Korrektheit von Dijkstra (1/2): Schleifeninvariante}
+		\begin{block}{Satz (Korrektheit von Dijkstra)}
+			Gilt $w(e) \ge 0$ für alle $e \in E$, so liefert Dijkstra am Ende $d[v] = \operatorname{dist}(s, v)$ für alle $v \in V$ (insbesondere $d[v] < \infty \iff s \rightsquigarrow v$).
+		\end{block}
+		
+		\small
+		\begin{exampleblock}{Schleifeninvariante (vor jeder Auswahl von $u$)}
+			\begin{enumerate}
+				\item Für jeden abgeschlossenen Knoten $x \in S$ gilt $d[x] = \operatorname{dist}(s, x)$.
+				\item Für jede Kante $(x, y) \in E$ mit $x \in S$ gilt $d[y] \le d[x] + w(x, y)$.
+			\end{enumerate}
+		\end{exampleblock}
+		
+		\begin{itemize}
+			\item \textbf{Induktionsanfang ($S = \emptyset$):} Beide Bedingungen gelten leer.
+			\item \textbf{Wartung von (2) im Schritt:} Wird $u$ abgeschlossen und werden alle $(u, v)$ relaxiert, gilt danach $d[v] \le d[u] + w(u, v)$. Da abgeschlossene Werte $d[x]$ nach Teil~(1) und dem Lemma unverändert bleiben und $d[y]$ nur fällt, bleiben auch alle älteren Ungleichungen gültig.
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 11: Korrektheit 2/2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Korrektheit von Dijkstra (2/2): Beweis von (1)}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.57\textwidth}
+				\footnotesize
+				Zu zeigen: Für das gewählte $u \in V \setminus S$ (minimaler Wert $d[u] < \infty$) gilt $d[u] = \operatorname{dist}(s, u)$.
+				
+				\medskip
+				Wegen $\operatorname{dist}(s, u) \le d[u]$ nehmen wir zum Widerspruch $\operatorname{dist}(s, u) < d[u]$ an.
+				\begin{itemize}
+					\item Bei $S = \emptyset$ wird $u = s$ mit $d[s] = 0 = \operatorname{dist}(s, s)$ gewählt -- unmöglich. Also $s \in S$ und $u \in V \setminus S$.
+					\item Da $u$ erreichbar ist und $w \ge 0$, gibt es einen kürzesten Pfad $P$ von $s$ nach $u$ mit $w(P) = \operatorname{dist}(s, u)$.
+					\item Sei $y \in V \setminus S$ der \textbf{erste} Knoten von $P$ außerhalb von $S$ und $x \in S$ sein Vorgänger auf $P$.
+					\item Dann gilt (auch falls $y = u$):
+					\begin{align*}
+						d[u] &\stackrel{\text{Wahl}}{\le} d[y] \stackrel{(2)}{\le} d[x] + w(x,y) \stackrel{(1),\,\text{Opt.}}{=} w(P_{sy})\\
+						&\stackrel{w \ge 0}{\le} w(P) = \operatorname{dist}(s,u) < d[u]
+					\end{align*}
+					-- \textbf{Widerspruch!} \hfill $\square$
+				\end{itemize}
+			\end{column}
+			\begin{column}{.39\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.78cm,y=.78cm]
+					\node[selected vertex] (s) at (0,1.2) {$s$};
+					\node[selected vertex] (x) at (1.5,0) {$x$};
+					\node[vertex] (y) at (3.2,0) {$y$};
+					\node[warm vertex] (u) at (4.2,1.3) {$u$};
+					\draw[arc,chosen] (s) to[bend right=15] node[below left,font=\scriptsize,text=teal] {$P_{sx}$} (x);
+					\draw[arc,navy,thick] (x) -- node[below,font=\scriptsize,text=navy] {$w$} (y);
+					\draw[arc,slate,dashed,thick] (y) to[bend right=18] node[below right,font=\scriptsize,text=slate] {$P_{yu} \ge 0$} (u);
+					\draw[skip edge,slate] (2.35,-0.9) -- (2.35,2.05);
+					\node[font=\small,text=teal] at (0.7,2.05) {$S$};
+					\node[font=\small,text=navy] at (3.7,2.05) {$V \setminus S$};
+				\end{tikzpicture}
+				\figurecaption{Erster Austritt $(x, y)$ des kürzesten Pfades $P$ aus dem abgeschlossenen Bereich $S$.}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 12: Abschluss, Vorgängerbaum und w = 1
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Abschluss, Vorgängerbaum und Spezialfall $w \equiv 1$}
+		\small
+		\begin{itemize}
+			\item \textbf{Alle erreichbaren Knoten erfasst:} Bliebe nach Abbruch ein erreichbarer Knoten $v \in V \setminus S$ (also $d[v] = \infty$), hätte ein Pfad von $s \in S$ nach $v$ eine erste Austrittskante $(x, y)$ mit $x \in S$, $y \in V \setminus S$. Nach Invariante~(2) wäre dann $d[y] \le d[x] + w(x, y) < \infty$ -- Widerspruch zum Abbruch! Also $S = \{v \in V : s \rightsquigarrow v\}$.
+		\end{itemize}
+		
+		\medskip
+		\begin{block}{Vorgängerbaum (auch bei Kantengewicht $0$!)}
+			Die Kanten $E_p := \{(p[v], v) : v \in S \setminus \{s\}\}$ bilden einen gerichteten \textbf{Kürzeste-Wege-Baum} mit Wurzel $s$.
+			{\footnotesize\color{slate}\textbf{Begründung:} Da nur Kanten aus \emph{bereits abgeschlossenen} Knoten relaxiert werden und ein einmal gesetztes $v \in S$ nie wieder echt verbessert wird, wird jeder Knoten $p[v]$ \emph{echt vor} $v$ abgeschlossen. Damit sind Zyklen in $E_p$ unmöglich -- selbst bei Kanten mit Gewicht $0$. Jeder Baum-Pfad von $s$ nach $v$ summiert sich zu $d[v] = \operatorname{dist}(s, v)$.}
+		\end{block}
+		
+		\medskip
+		\begin{exampleblock}{Verbindung zu Block~2 (BFS)}
+			Gilt $w(e) = 1$ für alle $e \in E$, schließt Dijkstra die Knoten genau in aufsteigender Schichtreihenfolge $L_0, L_1, L_2, \dots$ ab -- dieselben Abstände wie bei der Breitensuche.
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 13: Abgrenzung SPT vs. MST
+	% -----------------------------------------------------------------------------
+	\section[Grenzen]{Abgrenzung und Gegenbeispiele}
+	
+	\begin{frame}{Vorsicht: Kürzeste-Wege-Baum $\neq$ Minimaler Spannbaum}
+		\centering
+		{\small\color{slate}Abgewandeltes \textbf{ungerichtetes} Dreieck mit $\{A,B\} = 2$, $\{B,C\} = 3$ und $\{A,C\} = 4$:}
+		
+		\medskip
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\textbf{Minimaler Spannbaum (Kruskal)}\par\medskip
+				\begin{tikzpicture}[x=.86cm,y=.86cm]
+					\weightednodes
+					\draw[chosen] (a) -- node[above left,font=\small,text=teal] {\textbf{2}} (b);
+					\draw[chosen] (b) -- node[above right,font=\small,text=teal] {\textbf{3}} (c);
+					\draw[edge,dashed] (a) -- node[below,font=\small,text=slate] {4} (c);
+				\end{tikzpicture}
+				\figurecaption{Gesamtgewicht Baum: \textbf{5} (optimal!).\\
+					Wegkosten von A nach C darin: $2 + 3 = 5$.}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\centering
+				\textbf{Kürzeste-Wege-Baum ab A (Dijkstra)}\par\medskip
+				\begin{tikzpicture}[x=.86cm,y=.86cm]
+					\weightednodes
+					\draw[chosen] (a) -- node[above left,font=\small,text=teal] {\textbf{2}} (b);
+					\draw[edge,dashed] (b) -- node[above right,font=\small,text=slate] {3} (c);
+					\draw[chosen] (a) -- node[below,font=\small,text=teal] {\textbf{4}} (c);
+				\end{tikzpicture}
+				\figurecaption{Gesamtgewicht Baum: $6$ (nicht minimal).\\
+					Wegkosten von A nach C darin: \textbf{4} (optimal!).}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		{\small\textbf{Merke:} Ein MST minimiert die \emph{Summe aller gewählten Kanten} (global, kein Startknoten); ein Kürzeste-Wege-Baum minimiert die \emph{einzelnen Wegkosten ab $s$}.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 14: Gegenbeispiel 1 (S-X-Y)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Gegenbeispiel 1: Negative Kante ohne negativen Zyklus}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.41\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.9cm,y=.9cm]
+					\node[vertex] (s) at (0,0.8) {S};
+					\node[vertex] (x) at (2.8,1.6) {X};
+					\node[warm vertex] (y) at (2.8,0) {Y};
+					\draw[arc] (s) -- node[above left,font=\small,text=slate] {2} (x);
+					\draw[arc] (s) -- node[below left,font=\small,text=slate] {3} (y);
+					\draw[arc,skip edge] (y) -- node[right,font=\small,text=rust] {\textbf{$-2$}} (x);
+				\end{tikzpicture}
+				\figurecaption{Zweiter Testgraph aus dem Skript.\\
+					Wahrer Weg: $\text{S} \to \text{Y} \to \text{X}$ kostet $3 - 2 = \mathbf{1}$.}
+			\end{column}
+			\begin{column}{.55\textwidth}
+				\centering
+				\small
+				\textbf{Was passiert bei Dijkstra ohne Prüfung?}
+				\par\smallskip
+				\renewcommand{\arraystretch}{1.28}
+				\begin{tabular}{@{}clll@{}}
+					\toprule
+					Schritt & Wahl & $S$ & $(d[\text{S}], d[\text{X}], d[\text{Y}])$ \\
+					\midrule
+					1 & S ($0$) & $\{\text{S}\}$ & $(0, 2, 3)$ \\
+					2 & \textcolor{rust}{\textbf{X ($2$)}} & $\{\text{S}, \text{X}\}$ & $(0, \textcolor{rust}{\mathbf{2}}, 3)$ \\
+					3 & Y ($3$) & $\{\text{S}, \text{X}, \text{Y}\}$ & X schon abgeschlossen! \\
+					\bottomrule
+				\end{tabular}
+				\par\medskip
+				{\footnotesize\color{rust}Ergebnis $d[\text{X}] = 2$ ist falsch ($\operatorname{dist}(\text{S}, \text{X}) = 1$).}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{alertblock}{Wo genau bricht unser Beweis?}
+			Bei der Wahl von $u = \text{X}$ liegt der erste Austritt des kürzesten Pfads bei $(\text{S}, \text{Y})$, also $y = \text{Y}$.
+			Der Schritt $w(P_{\text{SY}}) \le w(P)$ scheitert, weil $w(P_{\text{YX}}) = -2 < 0$ ist!
+		\end{alertblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 15: Gegenbeispiel 2 (Negativer Zyklus)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Gegenbeispiel 2: Negative Zyklen und ungerichtete Kanten}
+		\centering
+		\begin{tikzpicture}[x=.92cm,y=.92cm]
+			\node[vertex] (s) at (0,0) {S};
+			\node[warm vertex] (a) at (2.2,0) {A};
+			\node[warm vertex] (b) at (4.9,0) {B};
+			\draw[arc] (s) -- node[above,font=\small,text=slate] {1} (a);
+			\draw[arc,skip edge] (a) to[bend left=24] node[above,font=\small,text=rust] {$-3$ (Bonus)} (b);
+			\draw[arc,skip edge] (b) to[bend left=24] node[below,font=\small,text=rust] {1} (a);
+		\end{tikzpicture}
+		\figurecaption{Spielbeispiel: Zyklus $Z = (\text{A}, \text{B}, \text{A})$ hat Gewicht $w(Z) = -3 + 1 = -2 < 0$.}
+		
+		\small
+		\begin{itemize}
+			\item Nach $r$ Runden durch $Z$ gilt $w(\text{S} \to \text{A} \to (\text{B} \to \text{A})^r) = 1 - 2r \xrightarrow{r \to \infty} -\infty$.
+			Damit sind $\operatorname{dist}(\text{S}, \text{A}) = \operatorname{dist}(\text{S}, \text{B}) = -\infty$ -- es existiert kein kürzester Kantenzug.
+			\item \textbf{Ungerichteter Fall:} Schon eine einzelne ungerichtete Kante $\{u, v\}$ mit $w(u, v) < 0$ erzeugt durch Hin- und Zurücklaufen $(u, v, u)$ einen geschlossenen Kantenzug mit Gewicht $2\,w(u, v) < 0$.
+			\item \textbf{Warum kein \enquote{Konstanten-Trick}?} Anders als bei Spannbäumen (Block~3) kann das Addieren von $+K$ zu jeder Kante die kürzeste Route verändern!
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 16: Übungsphase
+	% -----------------------------------------------------------------------------
+	\section[Aufgaben]{Übungen und Übergang}
+	
+	\begin{frame}{Übungsphase (Partnerarbeit, ca.\ 15 Minuten)}
+		\small
+		\begin{enumerate}
+			\item \textbf{Dijkstra von Hand:} Gegeben ist der gerichtete Graph mit den Kanten
+			$(\text{A}, \text{B}, 4)$, $(\text{A}, \text{C}, 1)$, $(\text{C}, \text{B}, 2)$, $(\text{C}, \text{D}, 5)$, $(\text{B}, \text{D}, 1)$, $(\text{D}, \text{E}, 3)$, $(\text{B}, \text{E}, 6)$.
+			Führe Dijkstra ab A Schritt für Schritt aus ($S$, $d[\cdot]$, $p[\cdot]$). Gib die kürzeste Route nach E an. Wann wird $d[\text{B}]$ endgültig?
+			\medskip
+			\item \textbf{Kanten mit Gewicht $0$:} Führe Dijkstra ab A auf $(\text{A}, \text{B}, 0)$, $(\text{B}, \text{C}, 0)$, $(\text{A}, \text{C}, 0)$ aus. Warum bleibt der Vorgängergraph kreisfrei, obwohl alle Distanzen $0$ sind?
+			\medskip
+			\item \textbf{Konstanten-Trick widerlegen:} Warum verändert das Addieren einer Konstanten $K > 0$ auf alle Kanten bei Kruskal nie den minimalen Spannbaum, kann aber kürzeste Wege umkehren? Gib ein konkretes Gegenbeispiel mit 3 Knoten an.
+			\medskip
+			\item \textbf{Ausblick Bellman-Ford (Knobelaufgabe):} Zeige: Gibt es keinen von $s$ erreichbaren negativen Zyklus, so besitzt jeder erreichbare Knoten $v$ einen kürzesten \emph{Pfad} mit höchstens $n - 1$ Kanten. Warum reichen dann $n - 1$ volle Relaxationsrunden über alle Kanten aus?
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 17: Lösungsskizzen 1 und 2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 1 und 2)}
+		\small
+		\textbf{Aufgabe 1: Dijkstra ab A}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Schritt 1: Wahl \textbf{A ($0$)} $\implies d[\text{B}]=4\,(\text{A}),\; d[\text{C}]=1\,(\text{A})$.
+				\item Schritt 2: Wahl \textbf{C ($1$)} $\implies d[\text{B}]=3\,(\text{C}),\; d[\text{D}]=6\,(\text{C})$.
+				\item Schritt 3: Wahl \textbf{B ($3$)} $\implies d[\text{D}]=4\,(\text{B}),\; d[\text{E}]=9\,(\text{B})$.
+				\item Schritt 4: Wahl \textbf{D ($4$)} $\implies d[\text{E}]=7\,(\text{D})$. \quad Schritt 5: Wahl \textbf{E ($7$)}.
+				\item Kürzeste Route: $\text{A} \to \text{C} \to \text{B} \to \text{D} \to \text{E}$ (Kosten $7$). Der Wert $d[\text{B}] = 3$ wird in Schritt~2 eingetragen, aber erst bei der \textbf{Auswahl von B in Schritt~3} endgültig.
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 2: Kanten mit Gewicht $0$}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Schritt 1: A ($0$) setzt $d[\text{B}]=0\,(\text{A})$ und $d[\text{C}]=0\,(\text{A})$.
+				\item Schritt 2: B ($0$) prüft $(\text{B}, \text{C})$: $0 + 0 = 0$ ist \emph{nicht echt kleiner} als $0$, also bleibt $p[\text{C}] = \text{A}$.
+				\item Schritt 3: C ($0$) abschließen. Vorgängerbaum: $\text{A} \to \text{B}$, $\text{A} \to \text{C}$. Wegen der streng steigenden Abschlussreihenfolge entlang jeder Vorgängerkante sind Zyklen unmöglich.
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 18: Lösungsskizzen 3 und 4
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 3 und 4)}
+		\small
+		\textbf{Aufgabe 3: Warum der Konstanten-Trick scheitert}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Beispiel: $(\text{A}, \text{C}, 5)$ (1 Kante) vs.\ $(\text{A}, \text{B}, 2)$, $(\text{B}, \text{C}, 2)$ (2 Kanten).
+				Kürzeste Route ist $\text{A} \to \text{B} \to \text{C}$ (Kosten $4 < 5$).
+				\item Mit $K = 3$ auf jede Kante kostet $\text{A} \to \text{C}$ nun $8$, aber $\text{A} \to \text{B} \to \text{C}$ kostet $5 + 5 = 10$ -- die Reihenfolge kippt!
+				\item Grund: Jeder Spannwald hat \emph{exakt} $n - c$ Kanten ($+(n-c)K$ für alle gleich), konkurrierende Wege haben aber unterschiedlich viele Kanten.
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 4: Höchstens $n - 1$ Kanten \& Bellman-Ford}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Enthalte ein Kantenzug $P$ von $s$ nach $v$ einen wiederholten Knoten, trenne den Zyklus $Z$ ab. Wegen $w(Z) \ge 0$ wird $P$ durch Streichen nicht teurer, aber kürzer in der Kantenanzahl. Wiederholen liefert einen einfachen Pfad (höchstens $n$ Knoten, also $\le n - 1$ Kanten).
+				\item Per Induktion über $k$: Nach $k$ vollen Runden über alle Kanten gilt $d[v] \le w(P)$ für jeden Pfad $P$ mit höchstens $k$ Kanten. Für $k = n - 1$ gilt somit $d[v] = \operatorname{dist}(s, v)$ für alle erreichbaren $v$. \hfill $\square$
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 19: Übergang in Pause und CS-Teil
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Übergang in die Pause und \texttt{04\_shortest\_paths}}
+		\centering
+		\renewcommand{\arraystretch}{1.28}
+		\small
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			Mathematik (gerade bewiesen) & Informatik (gleich in \texttt{04\_shortest\_paths}) \\
+			\midrule
+			Wahl von $u \in V \setminus S$ mit min.\ $d[u]$ & Min-Heap (\texttt{heapq} mit Zähler) \\
+			Bereits abgeschlossenes $u \in S$ & veralteten Heap-Eintrag überspringen \\
+			Voraussetzung $w(e) \ge 0$ & Gewichtsprüfung in \texttt{dijkstra()} \\
+			Vorgängerbaum $p[v]$ & \texttt{shortest\_route()} (sonst \texttt{None}) \\
+			Negative Kanten / Zyklen & Bellman-Ford (und \texttt{ValueError}) \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Jetzt: 20 Minuten Pause}
+			Danach folgen die Informatik-Folien zu Einheit~4 (inkl.\ Bellman-Ford), \texttt{demo\_animation.py} und die Übung \texttt{exercises/04\_shortest\_paths/task.py}.
+		\end{exampleblock}
+	\end{frame}
+	
+\end{document}

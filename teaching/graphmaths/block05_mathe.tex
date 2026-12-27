@@ -1,0 +1,552 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Kopfzeile ohne die (hier immer leere) Unterabschnittsleiste
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme{Berlin}
+
+% --- Platz auf den Folien: schmalere Ränder, kompaktere Abstände ---
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\AtBeginDocument{%
+	\setlength{\medskipamount}{4pt plus 2pt minus 2pt}%
+	\setlength{\smallskipamount}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{4pt plus 2pt minus 2pt}\setlength\belowdisplayskip{4pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}}
+\g@addto@macro\small{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt minus 1pt}}
+\makeatother
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Farbpalette und Stile passend zu teaching/graphalgorithmen.tex sowie Block 1--4
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black,bg=navy!5!white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black,bg=teal!6!white}
+\setbeamercolor{block title alerted}{fg=white,bg=rust}
+\setbeamercolor{block body alerted}{fg=black,bg=rust!6!white}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+		\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+	\end{beamercolorbox}%
+}
+
+\tikzset{
+	vertex/.style={circle,draw=navy,fill=navy!6,minimum size=8.5mm,inner sep=0pt},
+	mini/.style={circle,draw=navy,fill=navy!6,minimum size=6.6mm,inner sep=0pt,font=\footnotesize},
+	selected vertex/.style={vertex,draw=teal,fill=teal!14},
+	warm vertex/.style={vertex,draw=rust,fill=rust!14},
+	edge/.style={draw=slate,semithick},
+	chosen/.style={draw=teal,very thick},
+	skip edge/.style={draw=rust,very thick,dashed},
+	arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+
+\newcommand{\sxygraph}{%
+	\node[vertex] (s) at (0,0.8) {S};
+	\node[vertex] (x) at (2.5,1.6) {X};
+	\node[warm vertex] (y) at (2.5,0) {Y};
+	\draw[arc] (s) -- node[above left,font=\small,text=slate] {2} (x);
+	\draw[arc] (s) -- node[below left,font=\small,text=slate] {3} (y);
+	\draw[arc,skip edge] (y) -- node[right,font=\small,text=rust] {$-2$} (x);
+}
+
+\title[Graphentheorie -- Block 5 (Mathe)]{Graphentheorie: Block 5}
+\subtitle{Mathematischer Teil: Kürzeste Wege II (Bellman-Ford)}
+\author{Graphentheorie-Kurs der Aka Kunterbunt}
+\institute{Winterakademie 26/27 Teil 2 \textperiodcentered{} Oberwesel}
+\date{}
+
+\begin{document}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 1: Titel
+	% -----------------------------------------------------------------------------
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 2: Leitfragen
+	% -----------------------------------------------------------------------------
+	\section[Bellman-Ford]{Rundenrelaxation und Beispiel}
+	
+	\begin{frame}{Leitfragen für Block 5 (Mathematischer Teil)}
+		In Block~4 scheiterte Dijkstra an negativen Kantengewichten, weil ein abgeschlossener Knoten nie wieder verbessert wird. Heute betrachten wir \textbf{gerichtete} einfache Graphen $G = (V, E)$ mit beliebigen Gewichten $w : E \to \mathbb{R}$ und Startknoten $s \in V$.
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Rundeninvariante:} Warum garantieren $n - 1$ Relaxationsrunden über alle Kanten die exakte Distanz $\operatorname{dist}(s, v)$ -- ganz ohne gierigen Abschluss?
+			\medskip
+			\item \textbf{Negative Zyklen:} Warum entdeckt eine einzige Kontrollrunde \emph{genau} die von $s$ erreichbaren negativen Zyklen -- und wie rekonstruiert man einen solchen?
+			\medskip
+			\item \textbf{Ausblick Alle-Paare:} Wie verallgemeinert Floyd-Warshall das Problem auf \emph{alle} Knotenpaare $(i, j)$?
+		\end{enumerate}
+		\figurecaption{Kantenlisten-Aufbau, Ausnahmebehandlung und die Übung \texttt{04\_shortest\_paths} folgen im Informatik-Teil.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 3: Rückblick Problemanker S-X-Y
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Rückblick: Warum wir nach Dijkstra ein zweites Verfahren brauchen}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.44\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.88cm,y=.88cm]
+					\sxygraph
+					\draw[overlay,arc,chosen] (s) -- (y);
+					\draw[overlay,arc,chosen] (y) -- (x);
+				\end{tikzpicture}
+				\figurecaption{Echte kürzeste Route nach X:\\
+					$\text{S} \to \text{Y} \to \text{X}$ mit Kosten $3 - 2 = \mathbf{1}$.}
+			\end{column}
+			\begin{column}{.52\textwidth}
+				\begin{alertblock}{Problem bei Dijkstra}
+					Dijkstra schließt X mit $d[\text{X}] = 2$ ab, bevor Y ($d[\text{Y}] = 3$) überhaupt betrachtet wird.
+				\end{alertblock}
+				
+				\medskip
+				\begin{exampleblock}{Neue Grundidee (Bellman-Ford)}
+					Wir schließen \textbf{keinen} Knoten vorzeitig ab. Stattdessen relaxieren wir \emph{alle} Kanten wiederholt in Runden -- bis sich kein Wert mehr verbessern kann.
+				\end{exampleblock}
+			\end{column}
+		\end{columns}
+		\figurecaption{Erinnerung (Block~4): Bei \emph{ungerichteten} Graphen mit einer negativen Kante erzeugt schon $(u, v, u)$ einen negativen geschlossenen Kantenzug. Daher gilt die Betrachtung ab hier für \textbf{gerichtete} Graphen.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 4: Das Bellman-Ford-Verfahren
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Bellman-Ford: Wiederholte Relaxation in Runden}
+		\small
+		Gegeben: gerichteter einfacher Graph $G = (V, E)$, Gewichte $w : E \to \mathbb{R}$, Start $s \in V$ und eine beliebige feste Reihenfolge $(e_1, \dots, e_m)$ aller Kanten.
+		
+		\medskip
+		\begin{block}{Verfahren}
+			\begin{itemize}
+				\item \textbf{Initialisierung:} $d[s] \gets 0$, $d[v] \gets \infty$ für alle $v \neq s$, $p[v] \gets \text{--}$ für alle $v \in V$.
+				\item \textbf{Reguläre Runden ($r = 1, \dots, n - 1$):}\\
+				Für jede Kante $e = (u, v)$ in der Kantenreihenfolge: falls $d[u] < \infty$ und $d[u] + w(u, v) < d[v]$, setze $d[v] \gets d[u] + w(u, v)$ und $p[v] \gets u$.\\
+				\emph{Frühzeitiger Abbruch:} Hat sich in einer Runde kein Wert geändert, beende sofort.
+				\item \textbf{Kontrollrunde ($r = n$):}\\
+				Prüfe noch einmal alle Kanten $(u, v)$ mit $d[u] < \infty$. Lässt sich mindestens eine weiter relaxieren, melde einen \textbf{von $s$ erreichbaren negativen Zyklus}.
+			\end{itemize}
+		\end{block}
+		\figurecaption{Beachte: Aktualisierungen wirken sofort \emph{in derselben} Runde (wir benötigen keine zweite Kopie von $d$).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 5: Schrittfolge S-X-Y
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Bellman-Ford auf dem Testgraphen S--X--Y}
+		{\small Kantenreihenfolge (wie im Skript): \quad $e_1 = (\text{Y}, \text{X}, -2)$, \quad $e_2 = (\text{S}, \text{X}, 2)$, \quad $e_3 = (\text{S}, \text{Y}, 3)$.}
+		
+		\medskip
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.36\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.82cm,y=.82cm]
+					\sxygraph
+					\draw<3->[overlay,arc,chosen] (s) -- (y);
+					\draw<3->[overlay,arc,chosen] (y) -- (x);
+				\end{tikzpicture}
+			\end{column}
+			\begin{column}{.62\textwidth}
+				\centering
+				\small
+				\renewcommand{\arraystretch}{1.28}
+				\begin{tabular}{@{}lccl@{}}
+					\toprule
+					Zeitpunkt & $d[\text{X}]$ & $d[\text{Y}]$ & Was passiert? \\
+					\midrule
+					Start & $\infty$ & $\infty$ & $d[\text{S}] = 0$ \\
+					\stepvalue{2}{Runde 1} & \stepvalue{2}{$2$} & \stepvalue{2}{$3$} & \stepvalue{2}{$e_1$ übersprungen ($d[\text{Y}]=\infty$)} \\
+					\stepvalue{3}{Runde 2} & \stepvalue{3}{\textcolor{teal}{$\mathbf{1}$}} & \stepvalue{3}{$3$} & \stepvalue{3}{$e_1$ verbessert X über Y ($p[\text{X}]=\text{Y}$)} \\
+					\stepvalue{4}{Kontrolle} & \stepvalue{4}{$1$} & \stepvalue{4}{$3$} & \stepvalue{4}{keine Änderung -- fertig!} \\
+					\bottomrule
+				\end{tabular}
+			\end{column}
+		\end{columns}
+		\figurecaption{\uncover<4->{In Runde~1 fehlte beim Prüfen von $(\text{Y}, \text{X})$ noch die Distanz von Y. In Runde~2 wird X auf $1$ korrigiert; die Kontrollrunde bestätigt: kein negativer Zyklus erreichbar.}}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 6: Lemma Kantenbeschränkung
+	% -----------------------------------------------------------------------------
+	\section[Beweise]{Korrektheit und negative Zyklen}
+	
+	\begin{frame}{Lemma: Kürzeste Pfade brauchen höchstens $n - 1$ Kanten}
+		\small
+		Definiere für $k \in \mathbb{N}_0$ die \textbf{kantenbeschränkte Distanz}:
+		\[
+		\operatorname{dist}_k(s, v) := \inf\{\, w(P) : P \text{ ist ein Kantenzug von } s \text{ nach } v \text{ mit höchstens } k \text{ Kanten} \,\}.
+		\]
+		
+		\begin{block}{Lemma}
+			Enthält $G$ keinen von $s$ erreichbaren negativen Zyklus, so gilt für alle $v \in V$:
+			\[
+			\operatorname{dist}(s, v) = \operatorname{dist}_{n-1}(s, v).
+			\]
+			Für jeden erreichbaren Knoten $v$ wird dieser Wert von einem einfachen \textbf{Pfad} als Minimum angenommen.
+		\end{block}
+		
+		\textbf{Beweis:} Ist $v$ unerreichbar, sind beide Seiten $\infty$. Sei sonst $P$ ein beliebiger Kantenzug von $s$ nach $v$.
+		Wiederholt ein Knoten auf $P$ sich selbst, trenne den geschlossenen Teilzug $Z$ ab. Jeder von $s$ erreichbare geschlossene Kantenzug zerfällt in einfache Zyklen, deren Gewichte nach Voraussetzung alle $\ge 0$ sind; also $w(Z) \ge 0$.
+		Nach Weglassen aller geschlossenen Teilzüge bleibt ein einfacher Pfad $P^*$ mit $w(P^*) \le w(P)$ und höchstens $n - 1$ Kanten (da $|V| = n$).
+		Somit gilt $\operatorname{dist}_{n-1}(s, v) \le w(P^*) \le w(P)$. Infimum über alle $P$ ergibt $\operatorname{dist}_{n-1}(s, v) \le \operatorname{dist}(s, v) \le \operatorname{dist}_{n-1}(s, v)$. Da es nur endlich viele einfache Pfade gibt, existiert ein Minimum. \hfill $\square$
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 7: Rundeninvariante
+	% -----------------------------------------------------------------------------
+	\begin{frame}[shrink=4]{Satz: Die Rundeninvariante von Bellman-Ford}
+		Bezeichne $d^{(k)}[v]$ den Wert von $d[v]$ nach $k$ vollständigen Runden (für \emph{beliebige} $w : E \to \mathbb{R}$, auch \emph{mit} negativen Zyklen!).
+		
+		\begin{block}{Satz (Rundeninvariante)}
+			Für jedes $k \in \{0, 1, \dots, n - 1\}$ und jeden Knoten $v \in V$ gilt:
+			\[
+			\operatorname{dist}(s, v) \;\le\; d^{(k)}[v] \;\le\; \operatorname{dist}_k(s, v).
+			\]
+		\end{block}
+		
+		\small
+		\textbf{Beweis (Induktion über $k$):} Die linke Ungleichung gilt nach dem Relaxations-Lemma (Block~4) jederzeit. Für die rechte:
+		\begin{itemize}
+			\item \emph{Start ($k = 0$):} Nur der $0$-Kanten-Zug $(s)$ existiert; also $\operatorname{dist}_0(s, s) = 0 = d^{(0)}[s]$ und $\operatorname{dist}_0(s, v) = \infty = d^{(0)}[v]$ ($v \neq s$).
+			\item \emph{Schritt ($k - 1 \to k$):} Sei $P$ ein Kantenzug von $s$ nach $v$ mit $\le k$ Kanten.
+			Hat $P$ höchstens $k - 1$ Kanten, liefert Monotonie $d^{(k)}[v] \le d^{(k-1)}[v] \le \operatorname{dist}_{k-1}(s, v) \le w(P)$.
+			Hat $P$ genau $k$ Kanten, schreibe $P = P' \circ (u, v)$ ($P'$ hat $k - 1$ Kanten). Wenn in Runde~$k$ die Kante $(u, v)$ geprüft wird, gilt für den aktuellen Wert $d_{\text{vor}}[u] \le d^{(k-1)}[u] \le w(P') < \infty$. Die Relaxation erzwingt danach $d[v] \le d_{\text{vor}}[u] + w(u, v) \le w(P)$, und wegen Monotonie auch $d^{(k)}[v] \le w(P)$. Infimum über alle $P$ ergibt $d^{(k)}[v] \le \operatorname{dist}_k(s, v)$. \hfill $\square$
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 8: Folgerung & frühzeitiger Abbruch
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Folgerungen: Korrektheit und frühzeitiger Abbruch}
+		\begin{block}{Korollar 1 (Korrektheit ohne negative Zyklen)}
+			Gibt es keinen von $s$ erreichbaren negativen Zyklus, so gilt nach höchstens $n - 1$ Runden:
+			\[
+			\operatorname{dist}(s, v) \le d^{(n-1)}[v] \le \operatorname{dist}_{n-1}(s, v) = \operatorname{dist}(s, v)
+			\quad\implies\quad
+			d^{(n-1)}[v] = \operatorname{dist}(s, v) \quad \forall v \in V.
+			\]
+		\end{block}
+		
+		\medskip
+		\begin{exampleblock}{Korollar 2 (Frühzeitiger Abbruch ist sicher)}
+			Endet eine Runde $r \le n - 1$ \emph{ohne jede Änderung} an $d$, so gilt für jede Kante $(u, v) \in E$ mit $d[u] < \infty$ bereits $d[v] \le d[u] + w(u, v)$.
+			\begin{itemize}
+				\item Keine weitere Runde (auch nicht die Kontrollrunde) könnte noch eine Kante relaxieren.
+				\item Wie die nächste Folie zeigt, ist damit automatisch ausgeschlossen, dass ein negativer Zyklus von $s$ erreichbar ist -- und $d[v] = \operatorname{dist}(s, v)$ gilt bereits!
+			\end{itemize}
+		\end{exampleblock}
+		\figurecaption{Aktualisierungen innerhalb einer Runde können längere Wege schon früher erfassen -- genau wie später in Aufgabe~1.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 9: Negativzyklus-Satz mit Teleskopsumme
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Satz: Exakte Erkennung negativer Zyklen}
+		\begin{block}{Satz (Kontrollrunde)}
+			Nach $n - 1$ regulären Runden gilt: Genau dann ist in der Kontrollrunde ($r = n$) noch mindestens eine Kante $(u, v) \in E$ mit $d[u] < \infty$ relaxierbar ($d[u] + w(u, v) < d[v]$), wenn ein \textbf{von $s$ erreichbarer negativer Zyklus} existiert.
+		\end{block}
+		
+		\small
+		\textbf{Beweis (beide Richtungen per Kontraposition):}
+		\begin{itemize}
+			\item \textbf{($\Leftarrow$)} Gibt es keinen von $s$ erreichbaren negativen Zyklus, gilt nach Korollar~1 schon $d[v] = \operatorname{dist}(s, v)$ für alle $v$. Nach der Dreiecksungleichung (Block~4) ist $\operatorname{dist}(s, v) \le \operatorname{dist}(s, u) + w(u, v)$ für jede Kante $(u, v) \in E$ -- keine Relaxation ist mehr möglich.
+			\item \textbf{($\Rightarrow$)} Angenommen, in Runde~$n$ ist \emph{keine} Kante relaxierbar. Dann impliziert $d[u] < \infty$ für jede Kante $(u, v) \in E$ sowohl $d[v] < \infty$ als auch $d[v] - d[u] \le w(u, v)$.
+			Sei $Z = (z_0, z_1, \dots, z_t = z_0)$ ein beliebiger von $s$ erreichbarer Zyklus. Wegen $d[s] = 0 < \infty$ liefert Induktion entlang eines Pfads von $s$ nach $Z$, dass $d[z_i] < \infty$ für alle $i$. Aufsummieren (\textbf{Teleskopsumme}) ergibt:
+			\[
+			0 = d[z_t] - d[z_0] = \sum_{i=1}^{t} \big(d[z_i] - d[z_{i-1}]\big) \le \sum_{i=1}^{t} w(z_{i-1}, z_i) = w(Z).
+			\]
+			Also existiert kein von $s$ erreichbarer negativer Zyklus. \hfill $\square$
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 10: Schrittfolge Bonus-Zyklus
+	% -----------------------------------------------------------------------------
+	\section[Zyklen]{Negative Zyklen und Vorgängerbaum}
+	
+	\begin{frame}{Ein Bonus lässt Michels Wegkosten weiter sinken}
+		\centering
+		\begin{tikzpicture}[x=.92cm,y=.92cm]
+			\node[vertex] (s) at (0,0) {S};
+			\node[warm vertex] (a) at (2.2,0) {A};
+			\node[warm vertex] (b) at (4.9,0) {B};
+			\draw[arc] (s) -- node[above,font=\small,text=slate] {$1$} (a);
+			\draw[arc] (a) to[bend left=24] node[above,font=\small,text=slate] {$-3$} (b);
+			\draw[arc] (b) to[bend left=24] node[below,font=\small,text=slate] {$1$} (a);
+			\draw<4->[overlay,arc,skip edge] (a) to[bend left=24] (b);
+			\draw<4->[overlay,arc,skip edge] (b) to[bend left=24] (a);
+		\end{tikzpicture}
+		
+		\smallskip
+		\small
+		\renewcommand{\arraystretch}{1.22}
+		\begin{tabular}{@{}lrrl@{}}
+			\toprule
+			Durchlauf & $d[\text{A}]$ & $d[\text{B}]$ & Details (Reihenfolge: S$\to$A, A$\to$B, B$\to$A) \\
+			\midrule
+			Start & $\infty$ & $\infty$ & $d[\text{S}] = 0$ \\
+			\stepvalue{2}{Runde 1} & \stepvalue{2}{$-1$} & \stepvalue{2}{$-2$} & \stepvalue{2}{A: $0+1=1$, B: $1-3=-2$, A: $-2+1=-1$} \\
+			\stepvalue{3}{Runde 2} & \stepvalue{3}{$-3$} & \stepvalue{3}{$-4$} & \stepvalue{3}{B: $-1-3=-4$, A: $-4+1=-3$} \\
+			\stepvalue{4}{Kontrolle} & \stepvalue{4}{\textcolor{rust}{$-5$}} & \stepvalue{4}{\textcolor{rust}{$-6$}} & \stepvalue{4}{Verbesserung in Runde $n = 3$: neg.\ Zyklus!} \\
+			\bottomrule
+		\end{tabular}
+		\figurecaption{Ein einziger Durchlauf des Zyklus $(\text{A}, \text{B}, \text{A})$ senkt die Kosten um $2$. Die Kontrollrunde erkennt das zuverlässig.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 11: Vorgängergraph bei Bellman-Ford
+	% -----------------------------------------------------------------------------
+	\begin{frame}[shrink=6]{Wann bildet der Vorgängergraph $E_p$ einen Baum?}
+		\small
+		Betrachte die Kanten $E_p := \{(p[v], v) : v \in V,\, p[v] \neq \text{--}\}$.
+		
+		\begin{block}{Satz (Vorgängerbaum ohne negative Zyklen)}
+			Gibt es keinen von $s$ erreichbaren negativen Zyklus, so ist $E_p$ zu \emph{jedem} Zeitpunkt kreisfrei. Nach Konvergenz (Ende der Runden) ist $E_p$ ein gerichteter \textbf{Kürzeste-Wege-Baum} mit Wurzel $s$ auf allen erreichbaren Knoten.
+		\end{block}
+		
+		\textbf{Beweis (Idee per Teleskopsumme):}
+		\begin{itemize}
+			\item \emph{Kreisfreiheit:} Angenommen, die erste zyklusschließende Relaxation $(u, v)$ mit $d_{\text{vor}}[u] + w(u, v) < d_{\text{alt}}[v]$ setzt $p[v] \gets u$ und schließt einen Zyklus $Z = (v = x_0, x_1, \dots, x_t = u, v)$ in $E_p$. Für jede ältere Kante $(x_{i-1}, x_i)$ von $Z$ wurde $d[x_i]$ seitdem nicht verändert, während $d[x_{i-1}]$ höchstens gefallen ist: also $d_{\text{vor}}[x_i] - d_{\text{vor}}[x_{i-1}] \ge w(x_{i-1}, x_i)$. Aufsummieren ergibt $d_{\text{vor}}[u] - d_{\text{alt}}[v] \ge w(P_{vu})$. Zusammen mit $w(u, v) < d_{\text{alt}}[v] - d_{\text{vor}}[u]$ folgt $w(Z) = w(P_{vu}) + w(u, v) < 0$ -- Widerspruch!
+			\item \emph{Pfadkosten am Ende:} Da keine Kante mehr relaxierbar ist, gilt $d[v] \le d[p[v]] + w(p[v], v) \le d[v]$, also \textbf{Gleichheit}. Rückwärtslaufen ab $v$ kann keinen Zyklus bilden, endet bei $s$ ($d[s] = 0$) und summiert sich zu $d[v] = \operatorname{dist}(s, v)$. \hfill $\square$
+		\end{itemize}
+		\figurecaption{Selbst bei Null-Gewichts-Zyklen bleibt $E_p$ kreisfrei, weil nur \emph{echte} Verbesserungen ($<$) den Vorgänger ändern.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 12: Rekonstruktion eines negativen Zyklus
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Bonus: Einen negativen Zyklus direkt rekonstruieren}
+		\small
+		In der Kontrollrunde ($r = n$) wird eine Kante $(u, v)$ noch echt relaxiert ($d[v] \gets d[u] + w(u, v)$, $p[v] \gets u$). Wie liest man daraus einen konkreten negativen Zyklus $Z$ ab?
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Genau $n$ Schritte rückwärts:} Starte bei $z \gets v$ und wiederhole $n$-mal $z \gets p[z]$.
+			\item \textbf{Zyklus ablaufen:} Speichere $z_0 \gets z$ und folge $p$ erneut rückwärts, bis $z_0$ wieder erreicht wird (Liste umdrehen liefert Laufrichtung).
+		\end{enumerate}
+		
+		\medskip
+		\begin{block}{Warum funktioniert das sicher?}
+			\begin{itemize}
+				\item Würde das Rückwärtslaufen ohne Knotenwiederholung bei $s$ (mit $p[s] = \text{--}$ und $d[s] = 0$) enden, entstünde ein einfacher Pfad $P$ mit $\le n - 1$ Kanten und $d[v] \ge d[s] + w(P) \ge \operatorname{dist}_{n-1}(s, v) \ge d^{(n-1)}[v]$ -- Widerspruch zur strikten Verbesserung in Runde~$n$!
+				\item Nach dem Schubfachprinzip muss die Kette aus $n + 1$ Knoten einen Zyklus $Z$ in $E_p$ betreten. Nach demselben Argument wie auf Folie~11 (für die zuletzt geänderte Kante auf $Z$) gilt garantiert $w(Z) < 0$. \hfill $\square$
+			\end{itemize}
+		\end{block}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 13: Algorithmus-Vergleich
+	% -----------------------------------------------------------------------------
+	\section[Ausblick]{Vergleich und Ausblick Floyd-Warshall}
+	
+	\begin{frame}{Vergleich der drei Kürzeste-Wege-Verfahren}
+		\centering
+		\small
+		\renewcommand{\arraystretch}{1.42}
+		\begin{tabular}{@{}lcccc@{}}
+			\toprule
+			Verfahren & Kantengewichte & Neg.\ Zyklen? & Zeit (einf.\ Graph) & Speicher \\
+			\midrule
+			\textbf{BFS} (Block~2) & alle gleich ($1$) & nein & $O(n + m)$ & $O(n)$ \\
+			\textbf{Dijkstra} (Block~4) & $w(e) \ge 0$ & nein & $O((n+m)\log(n+1))$ & $O(n + m)$ \\
+			\textbf{Bellman-Ford} (heute) & beliebig ($w \in \mathbb{R}$) & ja (Erkennung) & $O(nm)$ & $O(n + m)$ \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{itemize}
+			\item Bei dünnen Graphen ($m \approx n$) benötigt Bellman-Ford etwa $O(n^2)$ Zeit -- spürbar langsamer als Dijkstra ($O(n \log n)$).
+			\item Bei dichten Graphen ($m \approx n^2$) steigt Bellman-Ford sogar auf $O(n^3)$ -- genauso groß wie das Alle-Paare-Verfahren auf der nächsten Folie!
+		\end{itemize}
+		\figurecaption{Die Laufzeiten entsprechen dem Kostenmodell aus dem Begleitskript (Adjazenzliste bzw.\ Kantenliste).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 14: Ausblick Floyd-Warshall (Idee)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Ausblick: Alle-Paare-Problem mit Floyd-Warshall}
+		{\small\color{slate}\emph{Ergänzung über den Basiskurs hinaus:} Gesucht sind $\operatorname{dist}(i, j)$ für \textbf{alle} Paare $(i, j) \in V \times V$.}
+		
+		\medskip
+		Nummeriere die Knoten $V = \{1, 2, \dots, n\}$. Definiere für $k \in \{0, 1, \dots, n\}$:
+		\[
+		D^{(k)}[i, j] := \text{kleinste Kosten eines Pfades von } i \text{ nach } j \text{ mit Zwischenknoten nur aus } \{1, \dots, k\}.
+		\]
+		
+		\begin{block}{Dynamische Programmierung (Rekursion)}
+			\begin{itemize}
+				\item \textbf{Start ($k = 0$, keine Zwischenknoten):}
+				$D^{(0)}[i, j] = \begin{cases} 0, & i = j, \\ w(i, j), & (i, j) \in E, \\ \infty, & \text{sonst.} \end{cases}$
+				\item \textbf{Übergang ($k = 1, \dots, n$):} Ein optimaler Pfad meidet Knoten $k$ oder nutzt $k$ genau einmal:
+				\[
+				D^{(k)}[i, j] = \min\!\Big(D^{(k-1)}[i, j],\; D^{(k-1)}[i, k] + D^{(k-1)}[k, j]\Big).
+				\]
+			\end{itemize}
+		\end{block}
+		\figurecaption{Aufwand: $n$ Durchläufe über alle $n^2$ Paare $\implies$ exakt $O(n^3)$ Zeit und $O(n^2)$ Speicher (Matrix-Darstellung).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 15: Ausblick Floyd-Warshall (Beispiel & Diagonale)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Floyd-Warshall auf Katthult--Gibberyd--Kirche}
+		{\small Gerichtete Gewichte mit $1 = \text{A}$ (Katthult), $2 = \text{B}$ (Gibberyd), $3 = \text{C}$ (Kirche): $(1,2)=2$, $(2,3)=3$, $(1,3)=7$.}
+		
+		\medskip
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.47\textwidth}
+				\centering
+				\textbf{Start $D^{(0)}$ (und $D^{(1)} = D^{(0)}$)}\\[0.35em]
+				\[
+				D^{(0)} = \begin{pmatrix}
+					0 & 2 & 7 \\
+					\infty & 0 & 3 \\
+					\infty & \infty & 0
+				\end{pmatrix}
+				\]
+			\end{column}
+			\begin{column}{.47\textwidth}
+				\centering
+				\textbf{Nach $k = 2$ (Umweg über B; $D^{(3)} = D^{(2)}$)}\\[0.35em]
+				\[
+				D^{(2)} = \begin{pmatrix}
+					0 & 2 & \textcolor{teal}{\mathbf{5}} \\
+					\infty & 0 & 3 \\
+					\infty & \infty & 0
+				\end{pmatrix}
+				\]
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{alertblock}{Negative Zyklen erkennen (Diagonale!)}
+			Existiert \emph{irgendwo} in $G$ (auch ohne gemeinsamen Startknoten!) ein negativer Zyklus, sinkt am Ende mindestens ein Diagonaleintrag unter $0$: \textbf{$D^{(n)}[i, i] < 0$} für ein $i \in \{1, \dots, n\}$.
+		\end{alertblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 16: Übungsphase
+	% -----------------------------------------------------------------------------
+	\section[Aufgaben]{Übungen und Übergang}
+	
+	\begin{frame}{Übungsphase (Partnerarbeit, ca.\ 15 Minuten)}
+		\small
+		\begin{enumerate}
+			\item \textbf{Andere Kantenreihenfolge:} Führe Bellman-Ford auf \text{S--X--Y} ($\text{S}\to\text{X}: 2$, $\text{S}\to\text{Y}: 3$, $\text{Y}\to\text{X}: -2$) mit der Liste $(\text{S}, \text{Y}, 3)$, $(\text{Y}, \text{X}, -2)$, $(\text{S}, \text{X}, 2)$ aus. Wann ist $d[\text{X}] = 1$, und wann greift der frühzeitige Abbruch?
+			\medskip
+			\item \textbf{Worst-Case-Reihenfolge:} Betrachte den gerichteten Pfad $v_0 \to v_1 \to v_2 \to v_3$ mit Kantengewicht jeweils $1$ ($n = 4$, $m = 3$) und Start $s = v_0$. Gib eine Kantenreihenfolge an, bei der Bellman-Ford tatsächlich alle $n - 1 = 3$ Runden benötigt.
+			\medskip
+			\item \textbf{Unerreichbarer negativer Zyklus:} Betrachte die Kanten $(\text{S}, \text{A}, 1)$, $(\text{A}, \text{B}, 2)$, $(\text{B}, \text{A}, 1)$ sowie die abgetrennte Komponente $(\text{X}, \text{Y}, -1)$, $(\text{Y}, \text{X}, -1)$. Was meldet Bellman-Ford ab S -- und was zeigt Floyd-Warshall auf der Diagonale?
+			\medskip
+			\item \textbf{Knobelaufgabe (Wechselkurs-Arbitrage):} Zwischen $n$ Währungen gelten positive Kurse $r(u, v) > 0$. Eine Gewinn-Rundreise erfüllt $\prod_{i=1}^{k} r(v_{i-1}, v_i) > 1$. Modelliere das Problem mit Kantengewichten $w(u, v)$, sodass Bellman-Ford genau eine solche Arbitrage findet.
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 17: Lösungsskizzen 1 und 2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 1 und 2)}
+		\small
+		\textbf{Aufgabe 1: Kantenliste $(\text{S},\text{Y},3)$, $(\text{Y},\text{X},-2)$, $(\text{S},\text{X},2)$}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Runde 1: $(\text{S},\text{Y},3)$ setzt $d[\text{Y}]=3$; danach sofort $(\text{Y},\text{X},-2)$ setzt $d[\text{X}]=3-2=\mathbf{1}$ ($p[\text{X}]=\text{Y}$); $(\text{S},\text{X},2)$ liefert $2 \not< 1$. Ergebnis: $(0, 1, 3)$.
+				\item Runde 2: Keine Kante verbessert mehr einen Wert $\implies$ \textbf{frühzeitiger Abbruch} (kein negativer Zyklus erreichbar). Gute Kantenreihenfolge spart Runden, ändert aber nicht die Korrektheit.
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 2: Alle $n - 1 = 3$ Runden ausreizen}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Wähle die Kanten \textbf{rückwärts}: $(v_2, v_3, 1)$, $(v_1, v_2, 1)$, $(v_0, v_1, 1)$.
+				\item Start: $(0, \infty, \infty, \infty)$ $\to$ Runde 1: $(0, 1, \infty, \infty)$ $\to$ Runde 2: $(0, 1, 2, \infty)$ $\to$ Runde 3: $(0, 1, 2, 3)$.
+				\item In jeder Runde wird nur \emph{ein} neuer Knoten erreicht: Die Schranke $n - 1$ Runden (und damit $O(nm)$) ist scharf.
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 18: Lösungsskizzen 3 und 4
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 3 und 4)}
+		\small
+		\textbf{Aufgabe 3: Unerreichbarer negativer Zyklus}
+		\uncover<2->{%
+			\begin{itemize}
+				\item \textbf{Bellman-Ford ab S:} X und Y bleiben dauerhaft auf $d = \infty$, daher werden $(\text{X}, \text{Y})$ und $(\text{Y}, \text{X})$ nie relaxiert. Im erreichbaren Teil hat $(\text{A}, \text{B}, \text{A})$ Gewicht $2 + 1 = 3 > 0$. Ergebnis: $d[\text{S}] = 0, d[\text{A}] = 1, d[\text{B}] = 3$, \textbf{kein} erreichbarer negativer Zyklus.
+				\item \textbf{Floyd-Warshall:} Prüft alle Paare und findet $D^{(n)}[\text{X}, \text{X}] = D^{(n)}[\text{Y}, \text{Y}] = -2 < 0$ -- erkennt also auch unerreichbare negative Zyklen.
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 4: Wechselkurs-Arbitrage via Logarithmus}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Setze \textbf{$w(u, v) := -\ln r(u, v)$} (jede Basis $> 1$ funktioniert).
+				\item Dann gilt:
+				\[
+				\prod_{i=1}^{k} r(v_{i-1}, v_i) > 1
+				\iff \sum_{i=1}^{k} \ln r(v_{i-1}, v_i) > 0
+				\iff \sum_{i=1}^{k} w(v_{i-1}, v_i) < 0.
+				\]
+				\item Eine Gewinn-Rundreise entspricht exakt einem \textbf{negativen Zyklus} (um alle Währungen zu erreichen, ergänze einen künstlichen Startknoten $s$ mit Kanten $(s, u, 0)$).
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 19: Übergang in Pause und CS-Teil
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Übergang in die Pause und \texttt{04\_shortest\_paths}}
+		\centering
+		\renewcommand{\arraystretch}{1.28}
+		\small
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			Mathematik (gerade bewiesen) & Informatik (gleich in \texttt{04\_shortest\_paths}) \\
+			\midrule
+			$n - 1$ Runden über alle Kanten & Kantenliste aufbauen ($O(n+m)$) und durchlaufen \\
+			Frühzeitiger Abbruch ohne Änderung & \texttt{changed}-Flag in der Schleife \\
+			Kontrollrunde meldet neg.\ Zyklus & \texttt{ValueError} im Kurscode \\
+			Ungerichtet mit $w < 0$ unzulässig & Eingabeprüfung weist negative Kanten ab \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Jetzt: 20 Minuten Pause}
+			Danach folgen die Implementierung von Bellman-Ford in \texttt{exercises/04\_shortest\_paths/task.py}, die Animationen und der Laufzeitvergleich BFS vs.\ Dijkstra auf Gittern.
+		\end{exampleblock}
+	\end{frame}
+	
+\end{document}

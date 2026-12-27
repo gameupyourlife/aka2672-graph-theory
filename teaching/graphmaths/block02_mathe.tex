@@ -1,0 +1,555 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Kopfzeile ohne die (hier immer leere) Unterabschnittsleiste
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme{Berlin}
+
+% --- Platz auf den Folien: schmalere Ränder, kompaktere Abstände ---
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\AtBeginDocument{%
+	\setlength{\medskipamount}{4pt plus 2pt minus 2pt}%
+	\setlength{\smallskipamount}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{4pt plus 2pt minus 2pt}\setlength\belowdisplayskip{4pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}}
+\g@addto@macro\small{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt minus 1pt}}
+\makeatother
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Farbpalette und Stile passend zu teaching/graphalgorithmen.tex und block01_mathe.tex
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black,bg=navy!5!white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black,bg=teal!6!white}
+\setbeamercolor{block title alerted}{fg=white,bg=rust}
+\setbeamercolor{block body alerted}{fg=black,bg=rust!6!white}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+		\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+	\end{beamercolorbox}%
+}
+
+\tikzset{
+	vertex/.style={circle,draw=navy,fill=navy!6,minimum size=8.5mm,inner sep=0pt},
+	mini/.style={circle,draw=navy,fill=navy!6,minimum size=6.2mm,inner sep=0pt,font=\footnotesize},
+	selected vertex/.style={vertex,draw=teal,fill=teal!14},
+	warm vertex/.style={vertex,draw=rust,fill=rust!14},
+	edge/.style={draw=slate,semithick},
+	chosen/.style={draw=teal,very thick},
+	skip edge/.style={draw=rust,very thick,dashed},
+	arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+	\draw#2[overlay,chosen] (#1.center) circle[radius=5.4mm];%
+}
+
+\newcommand{\searchnodes}{%
+	\node[vertex] (a) at (0,0) {A};
+	\node[vertex] (b) at (2.1,1) {B};
+	\node[vertex] (c) at (2.1,-1) {C};
+	\node[vertex] (d) at (4.2,1) {D};
+}
+
+\title[Graphentheorie -- Block 2 (Mathe)]{Graphentheorie: Block 2}
+\subtitle{Mathematischer Teil: Breiten- und Tiefensuche}
+\author{Graphentheorie-Kurs der Aka Kunterbunt}
+\institute{Winterakademie 26/27 Teil 2 \textperiodcentered{} Oberwesel}
+\date{}
+
+\begin{document}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 1: Titel
+	% -----------------------------------------------------------------------------
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 2: Einordnung & Leitfragen
+	% -----------------------------------------------------------------------------
+	\section[Erreichbarkeit]{Erreichbarkeit und Komponenten}
+	
+	\begin{frame}{Leitfragen für Block 2 (Mathematischer Teil)}
+		Wir arbeiten weiter mit einfachen Graphen $G = (V, E)$, $n = |V|$, $m = |E|$ und der Nachbaranzahl $d(u)$.
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Erreichbarkeit \& Komponenten:} Welche Knoten gehören zusammen, und warum zerfällt ein ungerichteter Graph sauber in Komponenten?
+			\medskip
+			\item \textbf{Kürzeste Wege in Kantenanzahl:} Warum liefert die Breitensuche (BFS) stets den echten Abstand $\operatorname{dist}(s, v)$?
+			\medskip
+			\item \textbf{Kreise \& Bäume:} Wie erkennen wir Kreise mit dem aktiven Pfad (DFS), und warum gilt in jedem Baum $m = n - 1$?
+		\end{enumerate}
+		
+		\figurecaption{Warteschlange, Stapel, Pseudocode und Programmierübung \texttt{02\_bfs\_dfs} folgen im anschließenden CS-Teil.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 3: Problemanker Bullerbü
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Problemanker: Wege durch Bullerbü}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.92cm,y=.92cm]
+					\searchnodes
+					\draw[edge] (a) -- (b) -- (d) (a) -- (c);
+				\end{tikzpicture}
+				\figurecaption{Ungerichtetes Wegenetz:\\
+					A Mittelhof, B Schule, C Südhof, D Kaufladen.}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\begin{block}{Fragestellung}
+					Lisa startet am \textbf{Mittelhof (A)} und möchte den \textbf{Kaufladen (D)} mit \textbf{möglichst wenigen Wegabschnitten} erreichen.
+				\end{block}
+				\medskip
+				\small
+				\begin{itemize}
+					\item Hier gibt es nur den Pfad $(\text{A}, \text{B}, \text{D})$ mit $2$ Kanten.
+					\item Was passiert, wenn auch C und D verbunden wären? Dann gibt es zwei kürzeste Wege gleicher Länge.
+					\item Im \emph{gerichteten} Graphen darf ein Weg nur ausgehenden Kanten folgen.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 4: Erreichbarkeit als Äquivalenzrelation
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Erreichbarkeit als Äquivalenzrelation}
+		Wir schreiben $u \rightsquigarrow v$, wenn es in $G$ einen Kantenzug (und damit auch einen Pfad) von $u$ nach $v$ gibt.
+		
+		\medskip
+		\begin{block}{Satz}
+			In jedem \textbf{ungerichteten} Graphen $G = (V, E)$ ist $\rightsquigarrow$ eine \textbf{Äquivalenzrelation} auf $V$.
+		\end{block}
+		
+		\small
+		\uncover<2->{%
+			\textbf{Beweis:}
+			\begin{itemize}
+				\item<2-> \textbf{Reflexiv:} $u \rightsquigarrow u$ über den trivialen Pfad $(u)$ der Länge $0$.
+				\item<3-> \textbf{Symmetrisch:} Zu einem Pfad $(v_0, v_1, \dots, v_k)$ von $u$ nach $v$ ist $(v_k, \dots, v_1, v_0)$ ein Pfad von $v$ nach $u$, da jede Kante in beiden Richtungen gilt.
+				\item<4-> \textbf{Transitiv:} Hängt man einen Pfad von $u$ nach $v$ an einen Pfad von $v$ nach $w$, erhält man einen Kantenzug (und durch Kürzen von Wiederholungen einen Pfad) von $u$ nach $w$. \hfill $\square$
+			\end{itemize}
+		}
+		\figurecaption{Im \emph{gerichteten} Graphen gilt die Symmetrie im Allgemeinen nicht (z.\,B.\ Lisa $\rightsquigarrow$ Inga, aber Inga $\not\rightsquigarrow$ Lisa).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 5: Zusammenhangskomponenten
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Folgerung: Zerlegung in Zusammenhangskomponenten}
+		\centering
+		\begin{tikzpicture}[x=.92cm,y=.92cm]
+			\node[vertex] (a) at (0,0) {A};
+			\node[vertex] (b) at (1.4,0) {B};
+			\node[vertex] (c) at (2.8,0) {C};
+			\node[vertex] (d) at (5.1,0) {D};
+			\node[vertex] (e) at (6.5,0) {E};
+			\node[vertex] (f) at (8.8,0) {F};
+			\draw[chosen] (a) -- (b) -- (c);
+			\draw[chosen] (d) -- (e);
+			\draw[slate,dashed,rounded corners=5pt] (-0.6,-0.65) rectangle (3.4,0.65);
+			\draw[slate,dashed,rounded corners=5pt] (4.5,-0.65) rectangle (7.1,0.65);
+			\draw[slate,dashed,rounded corners=5pt] (8.2,-0.65) rectangle (9.4,0.65);
+		\end{tikzpicture}
+		\figurecaption{Drei Zusammenhangskomponenten: $\{\text{A},\text{B},\text{C}\}$, $\{\text{D},\text{E}\}$ und $\{\text{F}\}$.}
+		
+		\medskip
+		\small
+		\begin{itemize}
+			\item Als Äquivalenzklassen von $\rightsquigarrow$ zerlegen die \textbf{Zusammenhangskomponenten} $V$ in paarweise disjunkte, nichtleere Teilmengen.
+			\item Jede Komponente ist durch einen beliebigen Startknoten $s$ eindeutig festgelegt: $C = \{v \in V : s \rightsquigarrow v\}$.
+			\item Ein isolierter Knoten ($d(\text{F}) = 0$) bildet eine Komponente $\{\text{F}\}$ mit einem einzelnen Element.
+			\item Ein nichtleerer ungerichteter Graph ist genau dann \textbf{zusammenhängend}, wenn es genau eine Komponente gibt.
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 6: Abstand und Schichten
+	% -----------------------------------------------------------------------------
+	\section[Breitensuche]{Breitensuche (BFS)}
+	
+	\begin{frame}{Abstand in Kanten und Schichten}
+		\small
+		Für $s, v \in V$ ist der \textbf{Abstand} $\operatorname{dist}(s, v)$ die kleinste Kantenanzahl eines Kantenzugs von $s$ nach $v$ (bzw.\ $\infty$, falls $v$ nicht erreichbar ist). Die \textbf{Schicht $L_i$} ist:
+		\[
+		L_i := \{v \in V : \operatorname{dist}(s, v) = i\} \qquad (i = 0, 1, 2, \dots).
+		\]
+		
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.82cm,y=.82cm]
+					\searchnodes
+					\draw[edge] (a) -- (b) -- (d) (a) -- (c);
+					\node[below=5mm,font=\footnotesize,text=teal] at (a) {$L_0$};
+					\node[below=5mm,font=\footnotesize,text=teal] at (c) {$L_1$};
+					\node[above=5mm,font=\footnotesize,text=teal] at (b) {$L_1$};
+					\node[above=5mm,font=\footnotesize,text=teal] at (d) {$L_2$};
+				\end{tikzpicture}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\begin{block}{Schicht-Lemma (ungerichtet)}
+					Für jede Kante $\{u, v\} \in E$ zwischen erreichbaren Knoten $u \in L_i$ und $v \in L_j$ gilt $|i - j| \le 1$.
+				\end{block}
+				{\footnotesize\color{slate}\textbf{Beweis:} Wäre $j \ge i + 2$, ergäbe ein kürzester Pfad nach $u$ plus $\{u, v\}$ einen Kantenzug der Länge $i + 1 < j$ nach $v$ -- Widerspruch zu $\operatorname{dist}(s,v) = j$. \hfill $\square$}
+			\end{column}
+		\end{columns}
+		\figurecaption{Gerichtet gilt für jede Kante $(u, v) \in E$ entsprechend $\operatorname{dist}(s, v) \le \operatorname{dist}(s, u) + 1$; Rücksprünge in frühere Schichten sind dort möglich.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 7: Monotonie-Invariante der Warteschlange
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Invariante der schichtweisen Erkundung (BFS)}
+		\small
+		Die Breitensuche startet mit $d[s] = 0$, $p[s] = \text{--}$ und legt $s$ in die offene Warteschlange. Sie entnimmt stets den \textbf{ältesten} offenen Knoten $u$ und vergibt für jeden noch unentdeckten Nachbarn $v$ sofort $d[v] = d[u] + 1$, $p[v] = u$ (hinten anfügen).
+		
+		\medskip
+		\begin{block}{Invariante der Warteschlange}
+			Enthält die Warteschlange zu irgendeinem Zeitpunkt die Knoten $(u_1, u_2, \dots, u_r)$ von vorn nach hinten, so gilt:
+			\[
+			d[u_1] \le d[u_2] \le \dots \le d[u_r] \qquad \text{und} \qquad d[u_r] \le d[u_1] + 1.
+			\]
+		\end{block}
+		
+		\begin{itemize}
+			\item \textbf{Start:} Nur $s$ mit $d[s] = 0$ ist eingereiht -- beide Ungleichungen gelten.
+			\item \textbf{Entnehmen von $u_1$:} Die Restliste bleibt monoton; wegen $d[u_1] \le d[u_2]$ bleibt $d[u_r] \le d[u_2] + 1$.
+			\item \textbf{Einreihen eines Nachbarn $v$ von $u_1$:} Es gilt $d[v] = d[u_1] + 1$. War die Liste leer, haben alle neuen Nachbarn denselben Wert; sonst gilt $d[u_r] \le d[u_1] + 1 = d[v] \le d[u_2] + 1$. \hfill $\square$
+		\end{itemize}
+		\figurecaption{\textbf{Direkte Folge:} Auch die $d$-Werte der nacheinander \emph{verarbeiteten} Knoten nehmen nie ab.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 8: Optimalität der Breitensuche
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Satz: Optimalität der Breitensuche}
+		\begin{block}{Satz}
+			Nach Ende der Breitensuche ab $s$ wird jeder Knoten $v \in V$ genau dann entdeckt, wenn $s \rightsquigarrow v$, und es gilt dann $d[v] = \operatorname{dist}(s, v)$.
+		\end{block}
+		
+		\small
+		\uncover<2->{%
+			\textbf{Beweis (Widerspruch über kleinsten Abstand):}
+			\begin{itemize}
+				\item<2-> \textbf{Obere Schranke ($\operatorname{dist}(s, v) \le d[v]$):} Per Induktion über die Entdeckung belegt die Vorgängerkette über $p$ einen realen Kantenzug der Länge $d[v]$ von $s$ nach $v$. Jeder entdeckte Knoten ist also erreichbar.
+				\item<3-> \textbf{Erreichbarkeit \& Gleichheit:} Angenommen, ein erreichbarer Knoten $v$ bleibt unentdeckt oder erfüllt $d[v] > \operatorname{dist}(s, v)$. Wähle ein solches $v$ mit \textbf{minimalem} $k := \operatorname{dist}(s, v)$.
+				\item<4-> Wegen $d[s] = 0$ ist $k \ge 1$. Auf einem kürzesten Pfad von $s$ nach $v$ hat der Vorgänger $u$ von $v$ Abstand $k - 1$; nach Minimalität wurde $u$ entdeckt mit $d[u] = k - 1$.
+				\item<5-> Beim Prüfen der Kante von $u$ nach $v$: Ist $v$ noch unentdeckt, erhält es $d[v] = d[u] + 1 = k$. Wurde $v$ schon früher über einen Knoten $u'$ entdeckt, liefert die Monotonie $d[u'] \le d[u]$, also $d[v] = d[u'] + 1 \le k$ -- Widerspruch. \hfill $\square$
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 9: Rekonstruktion & Vorgängerbaum
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Vorgängerbaum und Grenzen der Kantenzählung}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.92cm,y=.92cm]
+					\node[vertex] (a) at (0,0) {A};
+					\node[vertex] (b) at (2.1,0) {B};
+					\node[selected vertex] (d) at (4.2,0) {D};
+					\draw[arc,chosen] (d) -- (b);
+					\draw[arc,chosen] (b) -- (a);
+				\end{tikzpicture}
+				\figurecaption{Vorgänger: $p[\text{D}] = \text{B}$, $p[\text{B}] = \text{A}$, $p[\text{A}] = \text{--}$.\\
+					Umdrehen liefert: Mittelhof -- Schule -- Kaufladen ($2$ Kanten).}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\begin{block}{Eigenschaft der Vorgängerkanten}
+					Die Vorgängerkanten bilden einen Baum auf allen von $s$ erreichbaren Knoten. Jeder Pfad von $s$ zu $v$ darin hat Länge $d[v] = \operatorname{dist}(s, v)$.
+				\end{block}
+				{\footnotesize\color{slate}Denn für jedes $v \neq s$ gilt $d[p[v]] = d[v] - 1$: Rückwärtslaufen verringert $d$ streng monoton, schließt Kreise aus und endet bei $s$.}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{alertblock}{Ausblick auf Einheit 4 (Kantengewichte)}
+			BFS minimiert ausschließlich die \textbf{Anzahl der Kanten}. Bei verschiedenen Gehminuten (z.\,B.\ direkter Weg $7$ vs.\ Umweg $2 + 3 = 5$ in Lönneberga) ist ein anderes Verfahren nötig.
+		\end{alertblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 10: Tiefensuche und die drei Knotenzustände
+	% -----------------------------------------------------------------------------
+	\section[Tiefensuche]{Tiefensuche und Kreise}
+	
+	\begin{frame}{Tiefensuche (DFS) und die drei Knotenzustände}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.46\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.82cm,y=.82cm]
+					\searchnodes
+					\draw[edge] (a) -- (b) -- (d) (a) -- (c);
+					\draw[chosen] (a) -- (b) -- (d);
+					\draw[edge,dashed,teal] (a) -- (c);
+				\end{tikzpicture}
+				\figurecaption{Start A (B vor C):\\
+					BFS: A, B, C, D \quad\textbar\quad DFS: A, B, D, C.}
+			\end{column}
+			\begin{column}{.50\textwidth}
+				\small
+				BFS und DFS besuchen ab $s$ \textbf{dieselben erreichbaren Knoten}, nur in anderer Reihenfolge:
+				{\footnotesize\color{slate}(Wäre ein erreichbarer Knoten unbesucht, gäbe es auf einem Pfad ab $s$ eine Kante von einem besuchten zu einem unbesuchten Knoten -- unmöglich nach Abschluss aller Nachbarprüfungen.)}
+				
+				\medskip
+				\textbf{Drei Zustände während der DFS:}
+				\begin{itemize}
+					\item \textbf{unbesucht:} noch nicht betreten.
+					\item \textbf{aktiv:} auf dem aktuellen DFS-Pfad (Nachbarn werden noch geprüft).
+					\item \textbf{abgeschlossen:} alle Nachbarn vollständig geprüft.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		\figurecaption{\textbf{Pfad-Invariante:} Zu jedem Zeitpunkt bilden die \emph{aktiven} Knoten einen einfachen Pfad vom aktuellen Startknoten bis zum gerade bearbeiteten Knoten.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 11: Gerichtete Kreiserkennung
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Gerichtete Kreiserkennung mit dem aktiven Pfad}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.86cm,y=.86cm]
+					\node[vertex] (a) at (0,0) {A};
+					\node[vertex] (b) at (1.4,1.35) {B};
+					\node[vertex] (c) at (2.8,0) {C};
+					\draw[arc,chosen] (a) -- (b);
+					\draw[arc,chosen] (b) -- (c);
+					\draw[arc,skip edge] (c) -- (a);
+					\currentvertex<1->{a}
+					\currentvertex<1->{b}
+					\currentvertex<1->{c}
+				\end{tikzpicture}
+				\figurecaption{A ist noch \textbf{aktiv}: Kante C $\to$ A schließt den Zyklus (A, B, C, A).}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.86cm,y=.86cm]
+					\node[vertex] (a) at (0,0) {A};
+					\node[vertex] (b) at (1.4,1.35) {B};
+					\node[vertex] (c) at (2.8,0) {C};
+					\draw[arc] (a) -- (b);
+					\draw[arc,chosen] (a) -- (c);
+					\draw[arc,dashed] (c) -- (b);
+					\currentvertex<1->{a}
+					\currentvertex<1->{c}
+				\end{tikzpicture}
+				\figurecaption{B ist bereits \textbf{abgeschlossen}: Kante C $\to$ B bildet \emph{keinen} Zyklus.}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{block}{Satz (Gerichtete Kreiserkennung)}
+			Ein gerichteter Graph enthält genau dann einen Zyklus, wenn eine DFS (mit Neustart bei jedem unbesuchten Knoten) eine Kante $(u, v)$ zu einem noch \textbf{aktiven} Knoten $v$ findet.
+		\end{block}
+		{\small\textbf{Beweis ($\Leftarrow$):} Da $v$ noch aktiv ist, liegt $v$ vor $u$ auf dem aktiven Pfad $v \to \dots \to u$. Mit $(u, v)$ entsteht der gerichtete Zyklus $(v, \dots, u, v)$.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 12: Beweis (Hinrichtung) & ungerichteter Fall
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis der Kreiserkennung und ungerichteter Fall}
+		\small
+		\begin{block}{Beweis ($\Rightarrow$, gerichteter Fall)}
+			Enthält $G$ einen Zyklus $Z = (z_0, z_1, \dots, z_{r-1}, z_0)$, sei $z_i$ der Knoten von $Z$, den DFS als \textbf{ersten} betritt. In diesem Moment sind alle weiteren Knoten auf dem Weg $z_i = x_0 \to x_1 \to \dots \to x_{r-1} = z_{i-1}$ unbesucht.
+			Wären nicht alle $x_j$ besucht, bevor $z_i$ abgeschlossen wird, wähle das kleinste solche $j \ge 1$: Dann wird $x_{j-1}$ abgeschlossen, während $z_i$ aktiv ist, und muss dabei $(x_{j-1}, x_j)$ prüfen -- Widerspruch.
+			Also wird $z_{i-1}$ besucht und prüft $(z_{i-1}, z_i)$, solange $z_i$ noch \textbf{aktiv} ist. \hfill $\square$
+		\end{block}
+		
+		\medskip
+		\begin{exampleblock}{Ungerichteter Fall (einfacher Graph)}
+			\begin{itemize}
+				\item Jede Kante $\{u, v\}$ ist in beiden Richtungen lesbar: Die unmittelbare Vorgängerkante $\{u, p[u]\}$ wird \textbf{übersprungen}.
+				\item Ein Kreis entsteht genau dann, wenn DFS auf einen bereits besuchten Nachbarn $w \neq p[u]$ trifft.
+				\item {\footnotesize\color{slate}(Beweis: Wird im Kreis $Z$ ($r \ge 3$) zuerst $z_i$ und als nächster Kreisnachbar $z_{i+1}$ betreten, erreicht DFS $z_{i-1}$ über den unbesuchten Restpfad noch vor Abschluss von $z_{i+1}$ -- also gilt $p[z_{i-1}] \neq z_i$, und $\{z_{i-1}, z_i\}$ wird erkannt. Umgekehrt ist jeder besuchte Nachbar $w \neq p[u]$ noch aktiv.)}
+			\end{itemize}
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 13: Charakterisierung von Bäumen
+	% -----------------------------------------------------------------------------
+	\section[Bäume]{Bäume und Wälder}
+	
+	\begin{frame}{Bäume: Vier äquivalente Beschreibungen}
+		Zur Erinnerung aus Block~1: Ein \textbf{Wald} ist ein kreisfreier ungerichteter Graph; ein zusammenhängender Wald heißt \textbf{Baum}.
+		
+		\medskip
+		\begin{block}{Satz (Charakterisierung von Bäumen)}
+			Für einen einfachen ungerichteten Graphen $G = (V, E)$ mit $n \ge 1$ Knoten und $m$ Kanten sind äquivalent:
+			\begin{enumerate}
+				\item $G$ ist ein \textbf{Baum} (zusammenhängend und kreisfrei).
+				\item $G$ ist \textbf{zusammenhängend} und hat genau $m = n - 1$ Kanten.
+				\item $G$ ist \textbf{kreisfrei} und hat genau $m = n - 1$ Kanten.
+				\item Zwischen je zwei Knoten $u, v \in V$ existiert \textbf{genau ein} Pfad.
+			\end{enumerate}
+		\end{block}
+		\figurecaption{Anschauung: Ein Baum ist minimal zusammenhängend (keine Kante verzichtbar) und maximal kreisfrei (jede neue Kante schließt einen Kreis).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 14: Blatt-Lemma & Beweis (1) => (2)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Blatt-Lemma und Beweis von $(1) \Rightarrow (2)$}
+		\small
+		\begin{block}{Lemma (Blätter in Bäumen)}
+			Jeder Baum $T$ mit $n \ge 2$ Knoten besitzt mindestens zwei \textbf{Blätter} (Knoten mit $d(u) = 1$).
+		\end{block}
+		\textbf{Beweis:} Wähle einen Pfad $(v_0, v_1, \dots, v_k)$ maximaler Länge in $T$. Wegen $n \ge 2$ und Zusammenhang gilt $k \ge 1$, also $v_0 \neq v_k$. Ein zweiter Nachbar $w \neq v_1$ von $v_0$ kann weder außerhalb des Pfades liegen (sonst wäre der Pfad verlängerbar) noch darauf (sonst entstünde ein Kreis). Also $d(v_0) = 1$; analog $d(v_k) = 1$. \hfill $\square$
+		
+		\medskip
+		\begin{exampleblock}{Beweis von $(1) \Rightarrow (2)$ per Induktion über $n$}
+			\begin{itemize}
+				\item \textbf{Induktionsanfang ($n = 1$):} Ein einfacher Graph mit $1$ Knoten hat $m = 0 = 1 - 1$ Kanten.
+				\item \textbf{Induktionsschritt ($n - 1 \to n$, $n \ge 2$):} Nach dem Lemma hat $T$ ein Blatt $v$. Löscht man $v$ und seine einzige Kante, bleibt $T' = T - v$ kreisfrei und zusammenhängend (kein Pfad zwischen anderen Knoten läuft über ein Blatt). Nach Induktionsvoraussetzung hat $T'$ genau $(n - 1) - 1$ Kanten, also gilt $m = n - 1$. \hfill $\square$
+			\end{itemize}
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 15: Wald-Formel & restliche Äquivalenzen
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Wald-Formel und Abschluss des Baumsatzes}
+		\small
+		\begin{block}{Folgerung (Wald-Formel -- Grundlage für Einheit 3)}
+			Besteht ein Wald $F$ aus $c$ Zusammenhangskomponenten (Bäumen) mit Knotenzahlen $n_1, \dots, n_c$, so gilt:
+			\[
+			m = \sum_{i=1}^{c} (n_i - 1) = n - c.
+			\]
+		\end{block}
+		
+		\begin{itemize}
+			\item \textbf{$(3) \Rightarrow (1)$:} Ist $G$ kreisfrei (also ein Wald) mit $m = n - 1$, liefert $n - c = n - 1$ sofort $c = 1$: $G$ ist zusammenhängend.
+			\item \textbf{$(2) \Rightarrow (1)$:} Entferne aus einem zusammenhängenden $G$ wiederholt Kanten aus Kreisen (der Zusammenhang bleibt erhalten), bis ein Baum $T$ entsteht. Nach $(1) \Rightarrow (2)$ hat $T$ genau $n - 1$ Kanten. Da schon $m = n - 1$ galt, wurde keine Kante entfernt -- $G$ war bereits kreisfrei.
+			\item \textbf{$(1) \Leftrightarrow (4)$:} Bei $(1) \Rightarrow (4)$ sichert Zusammenhang die Existenz eines Pfads; zwei verschiedene Pfade von $u$ nach $v$ bilden ab dem ersten Auseinandergehen bis zum nächsten Treffen einen Kreis. Bei $(4) \Rightarrow (1)$ sichert Existenz den Zusammenhang; ein Kreis lieferte zwei verschiedene Pfade. \hfill $\square$
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 16: Übungsphase
+	% -----------------------------------------------------------------------------
+	\section[Aufgaben]{Übungen und Übergang}
+	
+	\begin{frame}{Übungsphase (Partnerarbeit, ca.\ 15 Minuten)}
+		\small
+		\begin{enumerate}
+			\item \textbf{Zwei kürzeste Wege in Bullerbü:} Ergänze im Weggraphen $(\text{A} - \text{B} - \text{D},\; \text{A} - \text{C})$ die Kante $\{\text{C}, \text{D}\}$ (Südhof -- Kaufladen). Bestimme die Schichten $L_0, L_1, L_2$ ab A. Welche Werte kann $p[\text{D}]$ annehmen, und hängt $d[\text{D}]$ von der Nachbarreihenfolge ab?
+			\medskip
+			\item \textbf{Wald-Formel:} Ein einfacher ungerichteter Graph hat $n = 9$ Knoten, $m = 6$ Kanten und keinen Kreis. Wie viele Zusammenhangskomponenten hat er? Wie viele Kanten müssen mindestens ergänzt werden, damit ein Baum entsteht?
+			\medskip
+			\item \textbf{Gerichtet vs.\ ungerichtet:} Betrachte den gerichteten Graphen mit den Kanten $(\text{A}, \text{B})$, $(\text{A}, \text{C})$, $(\text{C}, \text{B})$. Erkläre, warum er \emph{keinen} gerichteten Zyklus hat, der zugrundeliegende ungerichtete Graph jedoch einen Kreis enthält.
+			\medskip
+			\item \textbf{Knobelaufgabe (Handschlaglemma):} Zeige ohne längsten Pfad -- nur mithilfe von $\sum_{u \in V} d(u) = 2m$ und $m = n - 1$ --, dass jeder Baum mit $n \ge 2$ Knoten mindestens zwei Blätter hat.
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 17: Lösungsskizzen 1 und 2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 1 und 2)}
+		\small
+		\textbf{Aufgabe 1: Bullerbü mit zusätzlicher Kante $\{\text{C}, \text{D}\}$}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Schichten ab Mittelhof (A): $L_0 = \{\text{A}\}$, $L_1 = \{\text{B}, \text{C}\}$, $L_2 = \{\text{D}\}$.
+				\item $p[\text{D}]$ ist entweder \textbf{B} (falls B vor C verarbeitet wird) oder \textbf{C} (falls C vor B verarbeitet wird).
+				\item Der Abstand $d[\text{D}] = 2 = \operatorname{dist}(\text{A}, \text{D})$ bleibt unabhängig von der Reihenfolge immer gleich; D wird beim ersten Erreichen markiert und nicht ein zweites Mal eingereiht.
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 2: Wald mit $n = 9$ und $m = 6$}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Nach der Wald-Formel $m = n - c$ gilt $6 = 9 - c$, also \textbf{$c = 3$ Zusammenhangskomponenten}.
+				\item Ein Baum auf $9$ Knoten hat genau $n - 1 = 8$ Kanten. Es fehlen also mindestens \textbf{$2$ Kanten} (jede muss zwei verschiedene Komponenten verbinden, sonst entsteht ein Kreis).
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 18: Lösungsskizzen 3 und 4
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 3 und 4)}
+		\small
+		\textbf{Aufgabe 3: Gerichtetes Dreieck ohne Zyklus}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Im gerichteten Graphen hat A nur ausgehende, B nur eingehende Kanten. Keine Knotenfolge führt zu einem Startknoten zurück.
+				\item Bei einer DFS ab A (erst B, dann C) ist B bereits \textbf{abgeschlossen}, wenn C die Kante $(\text{C}, \text{B})$ prüft -- kein aktiver Nachbar, also kein Zyklus.
+				\item Ungerichtet gelten alle drei Kanten in beiden Richtungen: $(\text{A}, \text{B}, \text{C}, \text{A})$ ist ein Kreis der Länge $3$.
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 4: Mindestens zwei Blätter über das Handschlaglemma}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Ein Baum mit $n \ge 2$ ist zusammenhängend, also hat jeder Knoten $d(u) \ge 1$.
+				\item Sei $k$ die Anzahl der Blätter ($d(u) = 1$). Die übrigen $n - k$ Knoten haben jeweils $d(u) \ge 2$.
+				\item Mit $m = n - 1$ und dem Handschlaglemma folgt:
+				$2(n - 1) = 2m = \sum_{u \in V} d(u) \ge k \cdot 1 + (n - k) \cdot 2 = 2n - k \implies k \ge 2$. \hfill $\square$
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 19: Übergang in Pause und CS-Teil
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Übergang in die Pause und \texttt{02\_bfs\_dfs}}
+		\centering
+		\renewcommand{\arraystretch}{1.28}
+		\small
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			Mathematik (gerade bewiesen) & Informatik (gleich in \texttt{02\_bfs\_dfs}) \\
+			\midrule
+			Äquivalenzklassen von $\rightsquigarrow$ & Komponenten mit gemeinsamer Besuchsmenge \\
+			Schichten $L_i$, $\operatorname{dist}(s, v)$ & BFS mit Warteschlange (\texttt{d}, \texttt{p}) \\
+			Aktiver Pfad vs.\ abgeschlossen & DFS mit Stapelrahmen, Rückkanten-Test \\
+			Bäume \& Wälder ($m = n - c$) & Grundlage für Spannbäume in Block~3 \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Jetzt: 20 Minuten Pause}
+			Danach folgen die Informatik-Folien zu Einheit~2, die Animationen (\texttt{demo\_animation.py}) und die Übung \texttt{exercises/02\_bfs\_dfs/task.py}.
+		\end{exampleblock}
+	\end{frame}
+	
+\end{document}

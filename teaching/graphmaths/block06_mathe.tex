@@ -1,0 +1,619 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Kopfzeile ohne die (hier immer leere) Unterabschnittsleiste
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme{Berlin}
+
+% --- Platz auf den Folien: schmalere Ränder, kompaktere Abstände ---
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\AtBeginDocument{%
+	\setlength{\medskipamount}{4pt plus 2pt minus 2pt}%
+	\setlength{\smallskipamount}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{4pt plus 2pt minus 2pt}\setlength\belowdisplayskip{4pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}}
+\g@addto@macro\small{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt minus 1pt}}
+\makeatother
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Farbpalette und Stile passend zu teaching/graphalgorithmen.tex sowie Block 1--5
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black,bg=navy!5!white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black,bg=teal!6!white}
+\setbeamercolor{block title alerted}{fg=white,bg=rust}
+\setbeamercolor{block body alerted}{fg=black,bg=rust!6!white}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+		\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+	\end{beamercolorbox}%
+}
+
+\tikzset{
+	vertex/.style={circle,draw=navy,fill=navy!6,minimum size=8.5mm,inner sep=0pt},
+	mini/.style={circle,draw=navy,fill=navy!6,minimum size=6.6mm,inner sep=0pt,font=\footnotesize},
+	selected vertex/.style={vertex,draw=teal,fill=teal!14},
+	warm vertex/.style={vertex,draw=rust,fill=rust!14},
+	edge/.style={draw=slate,semithick},
+	chosen/.style={draw=teal,very thick},
+	skip edge/.style={draw=rust,very thick,dashed},
+	arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+
+% Pippis erster Gartenplan (Euler): A Veranda, B Baum, C Gartenhaus, D Tor
+\newcommand{\eulergarden}{%
+	\node[warm vertex] (d) at (0,0.9) {D};
+	\node[warm vertex] (a) at (1.8,0.9) {A};
+	\node[vertex] (b) at (3.5,1.8) {B};
+	\node[vertex] (c) at (3.5,0) {C};
+	\draw[edge] (d) -- (a) (a) -- (b) (b) -- (c) (c) -- (a);
+}
+
+% Pippis zweiter Gartenplan (Hamilton): Quadrat A-B-C-D mit Diagonale A-C
+\newcommand{\hamiltongarden}{%
+	\node[vertex] (a) at (0,1.8) {A};
+	\node[vertex] (b) at (2.2,1.8) {B};
+	\node[vertex] (c) at (2.2,0) {C};
+	\node[vertex] (d) at (0,0) {D};
+	\draw[edge] (a) -- (b) -- (c) -- (d) -- (a) (a) -- (c);
+}
+
+\title[Graphentheorie -- Block 6 (Mathe)]{Graphentheorie: Block 6}
+\subtitle{Mathematischer Teil: Euler- und Hamiltonprobleme}
+\author{Graphentheorie-Kurs der Aka Kunterbunt}
+\institute{Winterakademie 26/27 Teil 2 \textperiodcentered{} Oberwesel}
+\date{}
+
+\begin{document}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 1: Titel
+	% -----------------------------------------------------------------------------
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 2: Leitfragen
+	% -----------------------------------------------------------------------------
+	\section[Euler]{Eulerwege und Eulerkreise}
+	
+	\begin{frame}{Leitfragen für Block 6 (Mathematischer Teil)}
+		Zwei fast identisch klingende Aufgaben auf einfachen ungerichteten Graphen $G = (V, E)$ ($n = |V|$, $m = |E|$, Nachbaranzahl $d(u)$) trennen Welten der Mathematik:
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Eulerprobleme (jede \emph{Kante} genau einmal):} Warum genügen Zusammenhang und Parität von $d(u)$ für eine vollständige Antwort -- bewiesen nach Euler und Hierholzer?
+			\medskip
+			\item \textbf{Hamiltonprobleme (jeder \emph{Knoten} genau einmal):} Welche notwendigen und hinreichenden Bedingungen (Ore, Dirac) kennen wir?
+			\medskip
+			\item \textbf{Leicht vs.\ schwer:} Warum entscheidet man Euler in $O(n+m)$, während für Hamiltonkreise keine schnelle allgemeine Charakterisierung bekannt ist?
+		\end{enumerate}
+		\figurecaption{Python-Prüfungen (\texttt{has\_euler\_trail}, \texttt{has\_euler\_circuit}), Backtracking und \texttt{05\_euler\_hamilton} folgen im CS-Teil.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 3: Problemanker Pippis erster Gartenplan
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Problemanker: Pippi geht alle Gartenwege ab}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.95cm,y=.95cm]
+					\eulergarden
+					\draw<2->[overlay,chosen] (d) -- (a);
+					\draw<2->[overlay,chosen] (a) -- (b) -- (c) -- (a);
+				\end{tikzpicture}
+				\figurecaption{A Veranda, B Baum, C Gartenhaus, D Tor.\\
+					Grade: $d(\text{D}) = 1$, $d(\text{A}) = 3$, $d(\text{B}) = d(\text{C}) = 2$.}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\textbf{Ziel:} Pippi will jeden der $4$ Gartenwege \textbf{genau einmal} abgehen. Stationen dürfen mehrfach besucht werden.
+				
+				\medskip
+				\uncover<2->{%
+					\begin{exampleblock}{Lösung (offener Zug)}
+						$\text{D} \to \text{A} \to \text{B} \to \text{C} \to \text{A}$ (Tor -- Veranda -- Baum -- Gartenhaus -- Veranda).\\
+						Start $\neq$ Ende: \emph{kein} geschlossener Kreis!
+					\end{exampleblock}
+				}
+				
+				\medskip
+				{\footnotesize\color{slate}\textbf{Historisch (Euler 1736):} Das \emph{Königsberger Brückenproblem} (4 Landmassen, 7 Brücken, Grade $5, 3, 3, 3$; ein Multigraph) nutzt exakt dasselbe Gradargument.}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 4: Definition Eulerzug, Eulerkreis und V_+
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Definition: Eulerzug, Eulerkreis und relevante Knoten}
+		Sei $G = (V, E)$ ein endlicher einfacher ungerichteter Graph. Aus Block~1 kennen wir den \textbf{Zug} (\emph{trail}): ein Kantenzug ohne doppelte Kanten.
+		
+		\begin{block}{Definition}
+			\begin{itemize}
+				\item Ein \textbf{Eulerzug} ist ein Zug in $G$, der \textbf{jede Kante aus $E$ genau einmal} enthält.
+				\item Ein \textbf{Eulerkreis} ist ein \textbf{geschlossener} Eulerzug (Startknoten $=$ Endknoten).
+				\item Bezeichne $V_+ := \{u \in V : d(u) \ge 1\}$ die Menge aller \textbf{nicht isolierten Knoten} und
+				\[
+				u_{\mathrm{odd}} := |\{u \in V : d(u) \text{ ist ungerade}\}|.
+				\]
+			\end{itemize}
+		\end{block}
+		\figurecaption{Isolierte Knoten besitzen keine Kante und stören einen Eulerzug nicht. Für den kantenlosen Sonderfall $E = \emptyset$ ($V_+ = \emptyset$) gilt der leere Zug (Länge $0$) sowohl als Eulerzug als auch als Eulerkreis.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 5: Satz von Euler
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Satz von Euler (Charakterisierung)}
+		\begin{block}{Satz (Euler / Hierholzer)}
+			Sei $G = (V, E)$ ein einfacher ungerichteter Graph mit $m \ge 1$. Genau dann besitzt $G$:
+			\begin{enumerate}
+				\item einen \textbf{Eulerkreis}, wenn alle Knoten in $V_+$ in derselben Zusammenhangskomponente liegen \textbf{und} $u_{\mathrm{odd}} = 0$ gilt;
+				\item einen \textbf{offenen Eulerzug} (Start $\neq$ Ende), wenn alle Knoten in $V_+$ in derselben Komponente liegen \textbf{und} $u_{\mathrm{odd}} = 2$ gilt (Start und Ende sind dann exakt die beiden Knoten ungeraden Grades).
+			\end{enumerate}
+		\end{block}
+		
+		\medskip
+		\begin{itemize}
+			\item Nach dem Handschlaglemma (Block~1) ist $u_{\mathrm{odd}}$ stets \textbf{gerade} -- der Fall $u_{\mathrm{odd}} = 1$ tritt nie auf.
+			\item Bei $u_{\mathrm{odd}} \ge 4$ oder mehreren Komponenten mit Kanten existiert weder ein Eulerzug noch ein Eulerkreis.
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 6: Beweis Notwendigkeit (=>)
+	% -----------------------------------------------------------------------------
+	\section[Hierholzer]{Hierholzer und Brücken}
+	
+	\begin{frame}{Beweis ($\Rightarrow$): Warum die Bedingungen notwendig sind}
+		\small
+		Sei $T = (v_0, v_1, \dots, v_m)$ ein Eulerzug in $G$ ($m \ge 1$).
+		
+		\medskip
+		\begin{itemize}
+			\item \textbf{Zusammenhang auf $V_+$:} Jeder Knoten $u \in V_+$ ist mit mindestens einer Kante $e \in E$ inzident. Da $e$ in $T$ vorkommt, liegt $u$ auf $T$. Je zwei Knoten aus $V_+$ sind über ein Teilstück von $T$ verbunden -- also liegen alle in \emph{einer} Komponente.
+			
+			\medskip
+			\item \textbf{Gradbilanz durch Zählen von Ein- und Austritten:}
+			\begin{itemize}
+				\item Jeder \emph{innere} Durchlauf ($v_i = u$ mit $1 \le i \le m - 1$) nutzt die zwei verschiedenen Kanten $\{v_{i-1}, v_i\}$ und $\{v_i, v_{i+1}\}$ $\implies$ Beitrag \textbf{$2$} zu $d(u)$.
+				\item Das Auftreten als Startknoten $v_0$ bzw.\ Endknoten $v_m$ nutzt je \textbf{$1$} Kante.
+				\item Da jede Kante aus $E$ genau einmal in $T$ steht, zählt diese Bilanz $d(u)$ exakt:
+				\begin{itemize}
+					\item Ist $v_0 = v_m$ (Eulerkreis): $v_0$ erhält $1 + 1 = 2$ plus $2$ pro innerem Besuch $\implies$ \emph{alle} Grade sind gerade ($u_{\mathrm{odd}} = 0$).
+					\item Ist $v_0 \neq v_m$ (offener Zug): genau $v_0$ und $v_m$ haben ungeraden Grad, alle übrigen geraden ($u_{\mathrm{odd}} = 2$). \hfill $\square$
+				\end{itemize}
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 7: Kreis-Lemma & Hierholzers Idee
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis ($\Leftarrow$, 1/2): Kreis-Lemma und Hierholzers Idee}
+		\small
+		\begin{block}{Lemma (Kreis bei lauter geraden Graden)}
+			Hat ein endlicher einfacher Graph $H = (V, E_H)$ mit $E_H \neq \emptyset$ ausschließlich gerade Knotengrade, so enthält $H$ mindestens einen Kreis.
+		\end{block}
+		\textbf{Beweis:} Wähle einen Pfad $(u_0, \dots, u_k)$ maximaler Länge in $H$. Wegen $E_H \neq \emptyset$ gilt $k \ge 1$. Da $d_H(u_k) \ge 1$ gerade ist, folgt $d_H(u_k) \ge 2$: Es gibt einen Nachbarn $w \neq u_{k-1}$ von $u_k$. Wegen der Maximalität muss $w = u_j$ für ein $0 \le j \le k - 2$ auf dem Pfad liegen -- damit ist $(u_j, \dots, u_k, u_j)$ ein Kreis. \hfill $\square$
+		
+		\medskip
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.56\textwidth}
+				\textbf{Idee von Hierholzer (1873):}
+				\begin{itemize}
+					\item Finde einen geschlossenen Zug $C$.
+					\item Fehlen noch Kanten ($E_H = E \setminus E_C \neq \emptyset$), starte an einem gemeinsamen Knoten $x \in V(C)$ mit $d_H(x) \ge 1$ einen weiteren geschlossenen Zug $C'$ in $H$.
+					\item \textbf{Setze $C'$ bei $x$ in $C$ ein} -- der Zug wächst!
+				\end{itemize}
+			\end{column}
+			\begin{column}{.40\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.78cm,y=.78cm]
+					\node[mini] (a) at (0,1.4) {A};
+					\node[mini] (b) at (0,0) {B};
+					\node[mini,draw=teal,fill=teal!14] (x) at (1.6,0.7) {$x$};
+					\node[mini] (d) at (3.2,1.4) {D};
+					\node[mini] (e) at (3.2,0) {E};
+					\draw[chosen] (a) -- (b) -- (x) -- (a);
+					\draw[skip edge] (x) -- (d) -- (e) -- (x);
+					\node[font=\footnotesize,text=teal] at (0.5,1.65) {$C$};
+					\node[font=\footnotesize,text=rust] at (2.7,1.65) {$C'$};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 8: Beweis (<=, 2/2) Splicing & Abschluss
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis ($\Leftarrow$, 2/2): Einsetzen und Maximalität}
+		\small
+		Voraussetzung: $m \ge 1$, $V_+$ liegt in einer Komponente, alle $d(u)$ sind gerade.
+		
+		\begin{enumerate}
+			\item \textbf{Maximalen Zug wählen:} Nach dem Kreis-Lemma existiert ein geschlossener Zug in $G$. Wähle unter allen geschlossenen Zügen in $G$ einen Zug $C$ mit \textbf{maximaler Kantenzahl} $|E_C| \le m$.
+			\item \textbf{Widerspruch annehmen:} Sei $E_H := E \setminus E_C \neq \emptyset$ und $H := (V, E_H)$.
+			\begin{itemize}
+				\item \emph{Gerade Restgrade:} Da $C$ geschlossen ist, zählt jede Kante von $C$ paarweise an jedem Knoten $\implies d_H(u) = d_G(u) - d_C(u)$ ist \textbf{gerade} für alle $u \in V$.
+				\item \emph{Berührpunkt $x \in V(C)$:} Wähle $e = \{a, b\} \in E_H$ und einen Pfad $P$ in $G$ von $a$ zu einem beliebigen Knoten von $C$. Der \emph{erste} Knoten $x$ von $P$, der zu $V(C)$ gehört, ist inzident zu einer Kante aus $E_H$ (zu $e$, falls $x = a$, sonst zur vorherigen Kante auf $P$). Also $d_H(x) \ge 2$.
+				\item \emph{Neuer Zug $C'$ ab $x$:} Verlasse $x$ über eine Kante in $H$ und folge jeweils beliebigen unbenutzten Kanten aus $H$. Bei jedem anderen Knoten $v \neq x$ sind die bisher genutzten Kanten ungerade, wegen geradem $d_H(v)$ gibt es stets eine freie Ausgangskante. Da $E_H$ endlich ist, endet der Zug zwangsläufig wieder in $x$: ein nichtleerer geschlossener Zug $C'$ in $H$.
+			\end{itemize}
+			\item \textbf{Einsetzen:} Durchlaufe $C$ bis $x$, füge $C'$ ein und beende $C$. Der neue geschlossene Zug hat $|E_C| + |E_{C'}| > |E_C|$ Kanten -- \textbf{Widerspruch!} Also $E_C = E$. \hfill $\square$
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 9: Offener Eulerzug (Unterteilungs-Trick)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis des offenen Eulerzugs ($u_{\mathrm{odd}} = 2$)}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.56\textwidth}
+				\small
+				Voraussetzung: $V_+$ zusammenhängend, genau zwei Knoten $a \neq b$ haben ungeraden Grad.
+				
+				\medskip
+				\textbf{Unterteilungs-Trick (bleibt \emph{einfach}!):}
+				\begin{enumerate}
+					\item Füge einen \textbf{neuen} Hilfsknoten $z \notin V$ und die zwei Kanten $\{a, z\}$, $\{z, b\}$ ein $\implies$ Graph $G'$.
+					\item Selbst falls $\{a, b\} \in E$ schon existiert, bleibt $G'$ frei von Mehrfachkanten!
+					\item Alle Grade in $G'$ sind gerade ($d_{G'}(z) = 2$), und $V_+ \cup \{z\}$ ist zusammenhängend.
+					\item Nach dem Eulerkreis-Satz hat $G'$ einen Eulerkreis $C'$. Darin tritt $z$ genau einmal als $(a, z, b)$ (oder $(b, z, a)$) auf.
+					\item \textbf{Streiche $z$ und beide Hilfskanten:} Übrig bleibt ein offener Eulerzug von $G$ zwischen $a$ und $b$. \hfill $\square$
+				\end{enumerate}
+			\end{column}
+			\begin{column}{.40\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.84cm,y=.84cm]
+					\node[warm vertex] (d) at (0,0.9) {D};
+					\node[warm vertex] (a) at (1.8,0.9) {A};
+					\node[vertex] (b) at (3.5,1.8) {B};
+					\node[vertex] (c) at (3.5,0) {C};
+					\node[selected vertex] (z) at (0.9,2.1) {$z$};
+					\draw[edge] (d) -- (a) (a) -- (b) (b) -- (c) (c) -- (a);
+					\draw[skip edge,teal] (d) -- (z) -- (a);
+				\end{tikzpicture}
+				\figurecaption{Pippis Gartenplan mit Hilfsknoten $z$: alle Grade gerade ($d(z)=2$, $d(\text{D})=2$, $d(\text{A})=4$).}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 10: Brücken-Lemma, Fleury & gerichtet
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Brücken-Lemma, Fleury vs.\ Hierholzer und gerichtet}
+		\small
+		Eine Kante $e \in E$ heißt \textbf{Brücke}, wenn $G - e$ echt mehr Zusammenhangskomponenten hat als $G$ (äquivalent: $e$ liegt auf \emph{keinem} Kreis).
+		
+		\medskip
+		\begin{block}{Brücken-Lemma für gerade Grade}
+			In einem zusammenhängenden Graphen mit lauter geraden Knotengraden ist \textbf{keine Kante eine Brücke}.
+			{\footnotesize\color{slate}\textbf{Beweis:} Wäre $e = \{u, v\}$ eine Brücke, hätte $u$ in seiner neuen Komponente von $G - e$ ungeraden Grad $d_G(u) - 1$, alle anderen Knoten blieben gerade -- Widerspruch zur Paritätsfolgerung (Block~1). \hfill $\square$}
+		\end{block}
+		
+		\medskip
+		\begin{itemize}
+			\item \textbf{Fleury (Anschauung) vs.\ Hierholzer:} Fleury vermeidet Brücken im Restgraphen, solange eine andere Kante existiert (aufwendige Brückentests). Hierholzer baut geschlossene Züge und setzt sie in insgesamt \textbf{$O(n + m)$} Zeit zusammen.
+			\item \textbf{Gerichtetes Gegenstück} (mit $d(u)$ aus- und $d^-(u)$ eingehend aus Block~1):\\
+			Ein gerichteter Eulerkreis existiert genau dann, wenn $V_+$ schwach zusammenhängend ist und $d(u) = d^-(u)$ für alle $u \in V$ gilt. (Offener Zug $a \to b$: $d(a) = d^-(a)+1$, $d^-(b) = d(b)+1$, sonst Gleichheit.)
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 11: Problemanker Hamiltonkreis
+	% -----------------------------------------------------------------------------
+	\section[Hamilton]{Hamiltonkreise}
+	
+	\begin{frame}{Problemanker: Pippis Runde durch alle Stationen}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.95cm,y=.95cm]
+					\hamiltongarden
+					\draw<2>[overlay,skip edge] (a) -- (c) -- (b);
+					\draw<3->[overlay,chosen] (a) -- (b) -- (c) -- (d) -- (a);
+				\end{tikzpicture}
+				\figurecaption{Zweiter Gartenplan: Quadrat mit Diagonale $\{A, C\}$.}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\textbf{Definition:}
+				\begin{itemize}
+					\item Ein \textbf{Hamiltonpfad} besucht jeden Knoten aus $V$ \emph{genau einmal}.
+					\item Ein \textbf{Hamiltonkreis} ist ein Kreis, der alle Knoten aus $V$ genau einmal besucht (erfordert $n \ge 3$).
+				\end{itemize}
+				
+				\medskip
+				\small
+				\uncover<2->{\textbf{Sackgasse (z.\,B.\ $\text{A} \to \text{C} \to \text{B}$):} Kein freier Nachbar mehr -- umkehren! {\color{slate}(Genauso $\text{A} \to \text{C} \to \text{D}$.)}}
+				
+				\medskip
+				\uncover<3->{\begin{exampleblock}{Treffer}
+						$\text{A} \to \text{B} \to \text{C} \to \text{D} \to \text{A}$ (Kante $\{D, A\}$ schließt den Kreis!).
+				\end{exampleblock}}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 12: Vergleich Euler vs. Hamilton
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Euler vs.\ Hamilton auf einen Blick}
+		\centering
+		\small
+		\renewcommand{\arraystretch}{1.38}
+		\begin{tabular}{@{}p{3.4cm}p{4.8cm}p{4.8cm}@{}}
+			\toprule
+			Eigenschaft & \textbf{Eulerzug / Eulerkreis} & \textbf{Hamiltonpfad / Hamiltonkreis} \\
+			\midrule
+			Pflichtbesuch & jede \textbf{Kante} genau einmal & jeder \textbf{Knoten} genau einmal \\
+			Wiederholungen & Knoten mehrfach erlaubt & Kanten dürfen ausgelassen werden \\
+			Isolierte Knoten & stören nicht (nur $V_+$ zählt) & schließen Lösung sofort aus \\
+			Charakterisierung & vollständig bekannt (Grad + Zus.) & \emph{keine} einfache bekannt \\
+			Entscheidungsaufwand & $O(n + m)$ (DFS + Gradprüfung) & kein schnelles Verf.\ bekannt ($O(n!)$) \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{alertblock}{Kontrollfrage (Skript)}
+			Warum muss beim Prüfen eines Hamiltonkreises die \textbf{letzte Kante} überprüft werden?\\
+			\uncover<2->{Ein Pfad durch alle $n$ Knoten ist nur ein Hamilton\emph{pfad}. Erst die Kante vom letzten Knoten zurück zum Startknoten schließt ihn zum Hamilton\emph{kreis}.}
+		\end{alertblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 13: Notwendige Bedingungen für Hamiltonkreise
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Notwendige Bedingungen (Hamiltonkreis \emph{ausschließen})}
+		Bezeichne $c(H)$ die Anzahl der Zusammenhangskomponenten eines Graphen $H$ und $\delta(G) := \min_{u \in V} d(u)$ den Minimalgrad.
+		
+		\begin{block}{Satz (Komponentenschranke)}
+			Besitzt ein einfacher Graph $G = (V, E)$ einen Hamiltonkreis, so gilt $n \ge 3$, $\delta(G) \ge 2$ sowie für \textbf{jede} nichtleere echte Teilmenge $S \subsetneq V$:
+			\[
+			c(G - S) \;\le\; |S|.
+			\]
+		\end{block}
+		
+		\small
+		\textbf{Beweis:} Enthält $G$ einen Hamiltonkreis $C$, so zerfällt $C$ beim Löschen von $k := |S|$ Knoten in höchstens $k$ Pfadabschnitte ($c(C - S) \le k$). Alle übrigen Kanten von $G - S$ können Komponenten nur \emph{verschmelzen}, nicht trennen $\implies c(G - S) \le c(C - S) \le |S|$. \hfill $\square$
+		
+		\medskip
+		\begin{itemize}
+			\item \textbf{Spezialfall $|S| = 1$:} Kein Gelenkpunkt (Artikulationspunkt) und (für $n \ge 3$) keine Brücke!
+			\item \textbf{Bipartite Graphen ($V = A \cup B$):} Gilt $|A| > |B|$, wähle $S = B$ $\implies c(G - B) = |A| > |B|$: \emph{nicht} hamiltonsch!
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 14: Sätze von Ore und Dirac
+	% -----------------------------------------------------------------------------
+	\section[Komplexität]{Ore, Dirac und Komplexität}
+	
+	\begin{frame}{Hinreichende Bedingungen: Ore (1960) und Dirac (1952)}
+		\begin{block}{Satz von Ore (1960)}
+			Sei $G = (V, E)$ ein einfacher Graph mit $n \ge 3$. Gilt für \textbf{jedes Paar nicht benachbarter} Knoten $u \neq v$ ($\{u, v\} \notin E$):
+			\[
+			d(u) + d(v) \;\ge\; n,
+			\]
+			so besitzt $G$ einen Hamiltonkreis.
+		\end{block}
+		
+		\medskip
+		\begin{exampleblock}{Korollar: Satz von Dirac (1952)}
+			Gilt in einem einfachen Graphen mit $n \ge 3$ für \emph{jeden} Knoten $d(u) \ge \frac{n}{2}$, so besitzt $G$ einen Hamiltonkreis.
+			{\footnotesize\color{slate}(Beweis: Für alle $u \neq v$ gilt direkt $d(u) + d(v) \ge \frac{n}{2} + \frac{n}{2} = n$ $\implies$ anwenden von Ore. \hfill $\square$)}
+		\end{exampleblock}
+		
+		\medskip
+		{\small\textbf{Achtung (nur hinreichend, nicht notwendig!):} Der Kreis $C_5$ ($n = 5$, alle $d(u) = 2$) verletzt beide Bedingungen ($2 < 2{,}5$ und $2+2 = 4 < 5$) -- und ist dennoch trivial hamiltonsch.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 15: Beweis von Ore
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis des Satzes von Ore (Schubfachprinzip)}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.60\textwidth}
+				\footnotesize
+				Angenommen, es gibt ein Gegenbeispiel ($n \ge 3$). Ergänze Kanten, solange der Graph \emph{nicht} hamiltonsch bleibt (die Gradbedingung bleibt erhalten!). Das ergibt einen kantenmaximalen nicht-hamiltonschen Graphen $G^*$.
+				
+				\smallskip
+				Da $K_n$ hamiltonsch ist, gibt es ein nicht benachbartes Paar $\{u, v\}$ in $G^*$. Nach Maximalität hat $G^* + \{u, v\}$ einen Hamiltonkreis, der $\{u, v\}$ nutzt -- also hat $G^*$ einen Hamiltonpfad $P = (v_1, v_2, \dots, v_n)$ mit $v_1 = u$, $v_n = v$.
+				
+				\smallskip
+				Definiere zwei Teilmengen von $\{2, \dots, n\}$ (Größe $n - 1$):
+				\[
+				I := \{i : \{v_1, v_i\} \in E_{G^*}\}, \quad
+				J := \{i : \{v_{i-1}, v_n\} \in E_{G^*}\}.
+				\]
+				\begin{itemize}
+					\item Es gilt $|I| = d_{G^*}(v_1)$ und $|J| = d_{G^*}(v_n)$.
+					\item Nach Voraussetzung gilt $|I| + |J| \ge n > n - 1 = |\{2, \dots, n\}|$.
+					\item Nach dem \textbf{Schubfachprinzip} existiert ein $i \in I \cap J$ (wegen $\{v_1, v_n\} \notin E_{G^*}$ ist $3 \le i \le n - 1$).
+					\item Dann ist $(v_1, \dots, v_{i-1}, v_n, \dots, v_i, v_1)$ ein Hamiltonkreis in $G^*$ -- \textbf{Widerspruch!} \hfill $\square$
+				\end{itemize}
+			\end{column}
+			\begin{column}{.36\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.74cm,y=.84cm]
+					\node[mini] (v1) at (0,0) {$v_1$};
+					\node[font=\footnotesize] at (0.85,0) {$\cdots$};
+					\node[mini] (vim1) at (1.9,0) {$v_{i-1}$};
+					\node[mini] (vi) at (3.4,0) {$v_i$};
+					\node[font=\footnotesize] at (4.45,0) {$\cdots$};
+					\node[mini] (vn) at (5.3,0) {$v_n$};
+					\draw[chosen] (v1) -- (0.55,0) (1.15,0) -- (vim1);
+					\draw[skip edge] (vim1) -- (vi);
+					\draw[chosen] (vi) -- (4.15,0) (4.75,0) -- (vn);
+					\draw[chosen] (v1) to[bend left=42] node[above,font=\scriptsize,text=teal] {$i \in I$} (vi);
+					\draw[chosen] (vim1) to[bend right=42] node[below,font=\scriptsize,text=teal] {$i \in J$} (vn);
+				\end{tikzpicture}
+				\figurecaption{Die Kante $\{v_{i-1}, v_i\}$ wird durch $\{v_1, v_i\}$ und $\{v_{i-1}, v_n\}$ ersetzt: Der Pfad schließt sich zum Kreis.}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 16: Ausblick Komplexität
+	% -----------------------------------------------------------------------------
+	\begin{frame}[shrink=4]{Ausblick: Warum Euler leicht und Hamilton schwer ist}
+		\small
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\begin{exampleblock}{Eulerkreis (in \textbf{P})}
+					\begin{itemize}
+						\item Entscheidung: Zusammenhang auf $V_+$ und $u_{\mathrm{odd}} = 0$.
+						\item Aufwand: \textbf{$O(n + m)$} (linear!).
+						\item Verifikation einer Route: jede Kante genau einmal, aufeinanderfolgende Paare verbunden.
+					\end{itemize}
+				\end{exampleblock}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\begin{alertblock}{Hamiltonkreis (\textbf{NP-vollständig})}
+					\begin{itemize}
+						\item \emph{Verifikation} eines Kandidaten: schnell in $O(n)$ (alle Knoten verschieden, alle Kanten inkl.\ Rückkante vorhanden).
+						\item \emph{Suche} bei festem Start: bis zu $(n - 1)!$ Reihenfolgen ($\frac{(n-1)!}{2}$ verschiedene ungerichtete Runden) $\implies O(n!)$.
+					\end{itemize}
+				\end{alertblock}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\centering
+		\renewcommand{\arraystretch}{1.05}
+		\begin{tabular}{@{}rrr@{}}
+			\toprule
+			Knotenzahl $n$ & linearer Aufwand ($n$) & Suchraum $(n - 1)!$ \\
+			\midrule
+			$4$ (Villa Kunterbunt) & $4$ & $6$ \\
+			$10$ & $10$ & $362\,880$ \\
+			$15$ & $15$ & $\approx 8{,}7 \cdot 10^{10}$ \\
+			$20$ & $20$ & $\approx 1{,}2 \cdot 10^{17}$ \\
+			\bottomrule
+		\end{tabular}
+		\figurecaption{\textbf{Verwandtes Problem:} Die gewichtete Minimalvariante des Hamiltonkreises ist das \emph{Problem des Handlungsreisenden (TSP)}.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 17: Übungsphase
+	% -----------------------------------------------------------------------------
+	\section[Aufgaben]{Übungen und Übergang}
+	
+	\begin{frame}{Übungsphase (Partnerarbeit, ca.\ 15 Minuten)}
+		\small
+		\begin{enumerate}
+			\item \textbf{Euler-Prüfungen:}
+			\begin{itemize}
+				\item[(a)] Besteht ein Graph aus zwei getrennten Dreiecken ($\text{A--B--C--A}$ und $\text{D--E--F--D}$), so gilt $u_{\mathrm{odd}} = 0$. Gibt es einen Eulerzug oder Eulerkreis?
+				\item[(b)] Im vollständigen Graphen $K_4$ ($4$ Knoten, alle $d(u) = 3$): Wie viele Kanten musst du mindestens \emph{entfernen}, um einen Eulerzug bzw.\ einen Eulerkreis zu erhalten?
+			\end{itemize}
+			\medskip
+			\item \textbf{Hierholzer \& Hamilton auf der \enquote{Fliege}:} Betrachte die beiden Dreiecke $\text{A--B--C--A}$ und $\text{C--D--E--C}$ ($n = 5, m = 6$). Konstruiere einen Eulerkreis per Einsetzen ab $C = (\text{A}, \text{B}, \text{C}, \text{A})$. Besitzt der Graph einen Hamiltonkreis?
+			\medskip
+			\item \textbf{Notwendig vs.\ hinreichend:} Zeige mit $c(G - S) \le |S|$, dass der vollständig bipartite Graph $K_{2,3}$ keinen Hamiltonkreis besitzt. Prüfe außerdem Dirac und Ore für Pippis zweiten Gartenplan ($n = 4$, Quadrat mit Diagonale) und für $C_5$.
+			\medskip
+			\item \textbf{Knobelaufgabe (Verallgemeinerung von Euler):} Zeige: Ein zusammenhängender einfacher Graph mit genau $2k$ ($k \ge 1$) Knoten ungeraden Grades lässt sich in genau $k$ kantendisjunkte Züge zerlegen -- und in \emph{nicht weniger} als $k$.
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 18: Lösungsskizzen 1 und 2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 1 und 2)}
+		\small
+		\textbf{Aufgabe 1: Euler-Prüfungen}
+		\uncover<2->{%
+			\begin{itemize}
+				\item[(a)] \textcolor{rust}{\textbf{Nein}} zu beidem: Zwar sind alle Grade gerade ($u_{\mathrm{odd}} = 0$), aber $V_+$ zerfällt in zwei Komponenten -- der Zusammenhangstest schlägt fehl.
+				\item[(b)] $K_4$ hat $u_{\mathrm{odd}} = 4$. \emph{Eulerzug:} \textbf{1 Kante} entfernen (zwei Knoten sinken auf Grad $2$, die anderen bleiben bei $3$, zusammenhängend $\implies u_{\mathrm{odd}} = 2$). \emph{Eulerkreis:} \textbf{2 disjunkte Kanten} entfernen (z.\,B.\ $\{A,B\}$ und $\{C,D\}$) $\implies$ es entsteht der Kreis $C_4$ ($u_{\mathrm{odd}} = 0$). {\color{slate}(In einem Multigraphen ginge analog: 2 disjunkte Kanten verdoppeln.)}
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 2: Hierholzer und Hamilton auf der \enquote{Fliege}}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Restgraph $H$ nach $C = (\text{A}, \text{B}, \text{C}, \text{A})$ enthält genau das Dreieck $C' = (\text{C}, \text{D}, \text{E}, \text{C})$.
+				\item Einsetzen bei $\text{C}$ liefert den Eulerkreis \textbf{$(\text{A}, \text{B}, \text{C}, \text{D}, \text{E}, \text{C}, \text{A})$} (alle $6$ Kanten einmal).
+				\item \textbf{Kein Hamiltonkreis:} Mit $S = \{\text{C}\}$ gilt $c(G - S) = 2 > 1 = |S|$ (Gelenkpunkt C!).
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 19: Lösungsskizzen 3 und 4
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 3 und 4)}
+		\small
+		\textbf{Aufgabe 3: $K_{2,3}$, Pippis zweiter Plan und $C_5$}
+		\uncover<2->{%
+			\begin{itemize}
+				\item $K_{2,3}$ ($|A| = 2$, $|B| = 3$): Löscht man $S = A$, bleiben die $3$ isolierten Knoten aus $B$ übrig. Also $c(G - A) = 3 > 2 = |A|$ $\implies$ \textcolor{rust}{\textbf{nicht hamiltonsch}}.
+				\item Pippis zweiter Plan ($n = 4$, Grade $3, 2, 3, 2$): \textbf{Dirac gilt} ($\delta = 2 \ge 4/2 = 2$) und \textbf{Ore gilt} (einziges nicht benachbartes Paar $\{B, D\}$: $2 + 2 = 4 \ge 4$).
+				\item $C_5$ ($n = 5$, alle Grade $2$): Weder Dirac ($2 < 2{,}5$) noch Ore ($2 + 2 = 4 < 5$) greifen -- trotzdem hamiltonsch!
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 4: Zerlegung in genau $k$ kantendisjunkte Züge}
+		\uncover<3->{%
+			\begin{itemize}
+				\item \emph{Untere Schranke ($\ge k$):} Jeder Zug hat höchstens $2$ Endknoten ungeraden Grades. Damit alle $2k$ Knoten ungeraden Grades abgedeckt werden, braucht man mindestens $2k / 2 = k$ Züge.
+				\item \emph{Konstruktion ($= k$):} Paare die $2k$ Knoten zu $(a_1, b_1), \dots, (a_k, b_k)$ und füge je einen neuen Hilfsknoten $z_i$ mit Kanten $\{a_i, z_i\}, \{z_i, b_i\}$ hinzu. Der entstehende einfache Graph $G'$ ist zusammenhängend mit lauter geraden Graden und besitzt einen Eulerkreis $C'$. Entfernen aller $z_i$ zerschneidet $C'$ in genau $k$ nichtleere kantendisjunkte Züge (kein $z_i$ ist zu einem $z_j$ benachbart!). \hfill $\square$
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 20: Übergang in Pause und CS-Teil
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Übergang in die Pause und \texttt{05\_euler\_hamilton}}
+		\centering
+		\renewcommand{\arraystretch}{1.28}
+		\small
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			Mathematik (gerade bewiesen) & Informatik (gleich in \texttt{05\_euler\_hamilton}) \\
+			\midrule
+			Zusammenhang auf $V_+$ (Sonderfall $E = \emptyset$) & DFS ab einem Knoten mit Kante \\
+			$u_{\mathrm{odd}} = 0$ bzw.\ $u_{\mathrm{odd}} \in \{0, 2\}$ & \texttt{has\_euler\_circuit()} / \texttt{has\_euler\_trail()} \\
+			Pfad + Rückkante zum Startknoten & Backtracking mit Liste \& Menge (optional) \\
+			$O(n + m)$ vs.\ $O(n!)$ & Validierung \& kleine Testgraphen \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Jetzt: 20 Minuten Pause}
+			Danach folgen die Informatik-Folien zu Einheit~5, \texttt{demo\_animation.py} und die Übung \texttt{exercises/05\_euler\_hamilton/task.py}.
+		\end{exampleblock}
+	\end{frame}
+	
+\end{document}

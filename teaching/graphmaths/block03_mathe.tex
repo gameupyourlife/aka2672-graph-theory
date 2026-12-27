@@ -1,0 +1,558 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Kopfzeile ohne die (hier immer leere) Unterabschnittsleiste
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme{Berlin}
+
+% --- Platz auf den Folien: schmalere Ränder, kompaktere Abstände ---
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\AtBeginDocument{%
+	\setlength{\medskipamount}{4pt plus 2pt minus 2pt}%
+	\setlength{\smallskipamount}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{4pt plus 2pt minus 2pt}\setlength\belowdisplayskip{4pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}}
+\g@addto@macro\small{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt minus 1pt}}
+\makeatother
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Farbpalette und Stile passend zu teaching/graphalgorithmen.tex sowie Block 1 und 2
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black,bg=navy!5!white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black,bg=teal!6!white}
+\setbeamercolor{block title alerted}{fg=white,bg=rust}
+\setbeamercolor{block body alerted}{fg=black,bg=rust!6!white}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+		\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+	\end{beamercolorbox}%
+}
+
+\tikzset{
+	vertex/.style={circle,draw=navy,fill=navy!6,minimum size=8.5mm,inner sep=0pt},
+	mini/.style={circle,draw=navy,fill=navy!6,minimum size=6.2mm,inner sep=0pt,font=\footnotesize},
+	selected vertex/.style={vertex,draw=teal,fill=teal!14},
+	warm vertex/.style={vertex,draw=rust,fill=rust!14},
+	edge/.style={draw=slate,semithick},
+	chosen/.style={draw=teal,very thick},
+	skip edge/.style={draw=rust,very thick,dashed},
+	arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+
+\newcommand{\weightednodes}{%
+	\node[vertex] (a) at (0,0) {A};
+	\node[vertex] (b) at (2.2,1.5) {B};
+	\node[vertex] (c) at (4.4,0) {C};
+}
+
+\newcommand{\weightededges}{%
+	\draw[edge] (a) -- node[above left,font=\small,text=slate] {2} (b);
+	\draw[edge] (b) -- node[above right,font=\small,text=slate] {3} (c);
+	\draw[edge] (a) -- node[below,font=\small,text=slate] {7} (c);
+}
+
+\title[Graphentheorie -- Block 3 (Mathe)]{Graphentheorie: Block 3}
+\subtitle{Mathematischer Teil: Spannbäume und Kruskal}
+\author{Graphentheorie-Kurs der Aka Kunterbunt}
+\institute{Winterakademie 26/27 Teil 2 \textperiodcentered{} Oberwesel}
+\date{}
+
+\begin{document}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 1: Titel
+	% -----------------------------------------------------------------------------
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 2: Leitfragen
+	% -----------------------------------------------------------------------------
+	\section[Spannwälder]{Spannbäume und Spannwälder}
+	
+	\begin{frame}{Leitfragen für Block 3 (Mathematischer Teil)}
+		Aus Block~2 wissen wir: Ein Wald mit $n$ Knoten und $c$ Komponenten hat genau $m = n - c$ Kanten (ein Baum: $m = n - 1$). Heute betrachten wir \textbf{ungerichtete, gewichtete} einfache Graphen $G = (V, E)$ mit $w : E \to \mathbb{R}$.
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Minimaler Spannwald:} Was genau suchen wir, und existiert immer eine optimale Lösung?
+			\medskip
+			\item \textbf{Schnitt-Eigenschaft:} Woran erkennen wir eine Kante, die \emph{sicher} zu einer optimalen Lösung gehört?
+			\medskip
+			\item \textbf{Korrektheit von Kruskal:} Warum findet die gierige Auswahl stets ein globales Minimum -- auch bei negativen Gewichten?
+		\end{enumerate}
+		\figurecaption{Union-Find, Pseudocode, Laufzeit und Programmierübung \texttt{03\_spanning\_trees} folgen im anschließenden CS-Teil.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 3: Problemanker Lönneberga
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Problemanker: Ein Grundnetz rund um Katthult}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.9cm,y=.9cm]
+					\weightednodes
+					\weightededges
+				\end{tikzpicture}
+				\figurecaption{A Katthult, B Gibberyd, C Kirche.\\
+					Gewichte: Gehminuten (ungerichtet).}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\textbf{Ziel:} Alle drei Orte mit möglichst geringer \textbf{Summe der Gehminuten} verbinden.
+				
+				\medskip
+				\small
+				\renewcommand{\arraystretch}{1.28}
+				\begin{tabular}{@{}lcr@{}}
+					\toprule
+					Spannbaum & Kanten & Summe \\
+					\midrule
+					\textcolor{teal}{\textbf{optimal}} & $\{A,B\},\, \{B,C\}$ & \textcolor{teal}{\textbf{5}} \\
+					Variante 2 & $\{A,B\},\, \{A,C\}$ & 9 \\
+					Variante 3 & $\{B,C\},\, \{A,C\}$ & 10 \\
+					\bottomrule
+				\end{tabular}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		{\small\textbf{Frage:} Bei vielen Knoten explodiert die Anzahl der Spannbäume. Wie finden wir einen optimalen, ohne alle auszuprobieren?}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 4: Definition Spannwald und MST
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Definition: Minimaler Spannbaum und Spannwald}
+		Sei $G = (V, E)$ ein endlicher einfacher ungerichteter Graph mit $w : E \to \mathbb{R}$ und $c$ Zusammenhangskomponenten.
+		
+		\begin{block}{Definition}
+			\begin{itemize}
+				\item Ein \textbf{Spannwald} von $G$ ist ein kreisfreier aufspannender Teilgraph $F = (V, E_F)$ ($E_F \subseteq E$), der \textbf{dieselben Zusammenhangskomponenten} wie $G$ besitzt. (Äquivalent: kreisfrei mit $|E_F| = n - c$.)
+				\item Sein \textbf{Gesamtgewicht} ist $\displaystyle w(F) := \sum_{e \in E_F} w(e)$.
+				\item $F$ heißt \textbf{minimaler Spannwald (MSF)}, wenn $w(F) \le w(F')$ für jeden Spannwald $F'$ von $G$ gilt. Ist $G$ zusammenhängend ($c = 1$), heißt $F$ \textbf{minimaler Spannbaum (MST)}.
+			\end{itemize}
+		\end{block}
+		\figurecaption{Die Knotenmenge $V$ stammt unverändert aus $G$: Ein isolierter Ort bleibt auch ohne Kante Teil von $F$.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 5: Existenz und Warnung
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Existenz und warum Kreiskontrolle allein nicht reicht}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\begin{block}{Existenz}
+					Jeder endliche ungerichtete Graph $G$ besitzt mindestens einen minimalen Spannwald.
+				\end{block}
+				{\small\textbf{Begründung:} Entferne in $G$ wiederholt Kanten aus Kreisen (das erhält alle Komponenten), bis kein Kreis mehr vorliegt. So existiert mindestens ein Spannwald. Da $E$ endlich ist, gibt es nur endlich viele Spannwälder; mindestens einer nimmt das kleinste Gesamtgewicht an. \hfill $\square$}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\begin{alertblock}{Achtung: Kreiskontrolle genügt nicht!}
+					Im Katthult-Graph bilden auch $\{A,C\}$ (7) und $\{B,C\}$ (3) einen gültigen, kreisfreien Spannbaum -- aber mit Gesamtgewicht $10$ statt $5$.
+				\end{alertblock}
+				\medskip
+				{\small\color{slate}\textbf{Zwei getrennte Aufgaben:}
+					\begin{itemize}
+						\item \emph{Kreisfreiheit} sichert die \textbf{Zulässigkeit}.
+						\item \emph{Gewichtswahl} sichert die \textbf{Minimalität}.
+				\end{itemize}}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 6: Schnitte
+	% -----------------------------------------------------------------------------
+	\section[Schnitte]{Schnitt-Eigenschaft und Eindeutigkeit}
+	
+	\begin{frame}{Schnitte und überquerende Kanten}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.50\textwidth}
+				\small
+				\begin{block}{Definition (Schnitt)}
+					Eine Zerlegung von $V$ in zwei nichtleere, disjunkte Mengen $S$ und $V \setminus S$ heißt \textbf{Schnitt} $(S, V \setminus S)$.
+					\[
+					\delta(S) := \{\{u, v\} \in E : u \in S,\; v \in V \setminus S\}
+					\]
+					ist die Menge aller Kanten, die den Schnitt \textbf{überqueren}.
+				\end{block}
+				\medskip
+				Im Bild gilt $S = \{A, B\}$ und $V \setminus S = \{C, D\}$.
+				\begin{itemize}
+					\item $\delta(S) = \{\{A,C\},\, \{A,D\},\, \{B,D\}\}$.
+					\item Leichteste Schnittkante: \textcolor{teal}{\textbf{$\{A,D\}$ (Gewicht $3$)}}.
+				\end{itemize}
+			\end{column}
+			\begin{column}{.46\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.92cm,y=.92cm]
+					\node[selected vertex] (a) at (0,0.9) {A};
+					\node[selected vertex] (b) at (0,-0.9) {B};
+					\node[vertex] (c) at (3.2,0.9) {C};
+					\node[vertex] (d) at (3.2,-0.9) {D};
+					\draw[edge] (a) -- node[left,font=\small,text=slate] {2} (b);
+					\draw[edge] (c) -- node[right,font=\small,text=slate] {4} (d);
+					\draw[edge] (a) -- node[above,pos=.74,font=\small,text=slate] {5} (c);
+					\draw[chosen] (a) -- node[above right,pos=.72,font=\small,text=teal] {\textbf{3}} (d);
+					\draw[edge] (b) -- node[below,pos=.74,font=\small,text=slate] {6} (d);
+					\draw[skip edge,slate] (1.6,-1.55) -- (1.6,1.55);
+					\node[font=\small,text=teal] at (0.2,1.6) {$S$};
+					\node[font=\small,text=navy] at (3.0,1.6) {$V \setminus S$};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 7: Satz Schnitt-Eigenschaft
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Satz: Die Schnitt-Eigenschaft (\emph{Cut Property})}
+		\begin{block}{Satz (Schnitt-Eigenschaft)}
+			Sei $(S, V \setminus S)$ ein Schnitt in $G$ mit $\delta(S) \neq \emptyset$, und sei $e^* \in \delta(S)$ eine Kante \textbf{minimalen Gewichts} in $\delta(S)$ (also $w(e^*) \le w(e)$ für alle $e \in \delta(S)$).
+			\smallskip
+			Ist $T^*$ ein minimaler Spannwald von $G$, der $e^*$ nicht enthält, so gibt es eine Kante $f \in E_{T^*} \cap \delta(S)$, sodass auch
+			\[
+			T' := (T^* \setminus \{f\}) \cup \{e^*\}
+			\]
+			ein minimaler Spannwald von $G$ ist (mit $w(T') = w(T^*)$).
+		\end{block}
+		
+		\medskip
+		\begin{exampleblock}{Direkte Folgerung (Erweiterungsregel)}
+			Liegt eine Kantenmenge $A \subseteq E_{T^*}$ vollständig \emph{außerhalb} von $\delta(S)$ (d.\,h.\ $A \cap \delta(S) = \emptyset$), so gilt $f \notin A$ und damit \textbf{$A \cup \{e^*\} \subseteq E_{T'}$}: Die Kante $e^*$ darf \textbf{sicher} ergänzt werden!
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 8: Beweis Schnitt-Eigenschaft
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis der Schnitt-Eigenschaft (Austauschargument)}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.56\textwidth}
+				\small
+				Sei $e^* = \{u, v\}$ mit $u \in S$ und $v \in V \setminus S$.
+				\begin{enumerate}
+					\item Da $e^* \in E$ und $T^*$ dieselben Komponenten wie $G$ hat, gibt es in $T^*$ einen eindeutigen Pfad $P$ von $u$ nach $v$.
+					\item Weil $P$ in $S$ beginnt und in $V \setminus S$ endet, überquert mindestens eine Kante $f \in E_P$ den Schnitt ($f \in E_{T^*} \cap \delta(S)$).
+					\item Hinzufügen von $e^*$ schließt den eindeutigen Kreis $C = P \cup \{e^*\}$; Entfernen von $f$ bricht $C$ wieder auf. Damit ist $T' = (T^* \setminus \{f\}) \cup \{e^*\}$ ein Spannwald von $G$.
+					\item Wegen $w(e^*) \le w(f)$ gilt:
+					$w(T') = w(T^*) - w(f) + w(e^*) \le w(T^*)$.
+					Da $T^*$ minimal ist, folgt $w(T') = w(T^*)$. \hfill $\square$
+				\end{enumerate}
+			\end{column}
+			\begin{column}{.40\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.88cm,y=.88cm]
+					\node[selected vertex] (u) at (0.3,0.9) {$u$};
+					\node[selected vertex] (x) at (0.3,-0.9) {$x$};
+					\node[vertex] (y) at (3.3,-0.9) {$y$};
+					\node[vertex] (v) at (3.3,0.9) {$v$};
+					\draw[chosen] (u) -- node[above,pos=.35,font=\small,text=teal] {$e^*$} (v);
+					\draw[edge,thick,navy] (u) -- node[left,font=\small,text=navy] {$P$} (x);
+					\draw[skip edge] (x) -- node[below,pos=.35,font=\small,text=rust] {$f$} (y);
+					\draw[edge,thick,navy] (y) -- node[right,font=\small,text=navy] {$P$} (v);
+					\draw[skip edge,slate] (1.8,-1.55) -- (1.8,1.55);
+					\node[font=\small,text=teal] at (0.3,1.6) {$S$};
+					\node[font=\small,text=navy] at (3.3,1.6) {$V \setminus S$};
+				\end{tikzpicture}
+				\figurecaption{Kreis $C = P \cup \{e^*\}$.\\
+					$f$ raus, $e^*$ rein $\implies$ gleicher Zusammenhang, kreisfrei.}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 9: Eindeutigkeit und gleiche Gewichte
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Wann ist der minimale Spannwald eindeutig?}
+		\begin{block}{Satz (Eindeutigkeit)}
+			Sind alle Kantengewichte in $G$ \textbf{paarweise verschieden}, so besitzt $G$ \textbf{genau einen} minimalen Spannwald.
+		\end{block}
+		
+		\small
+		\textbf{Beweis:} Angenommen, $T_1 \neq T_2$ wären zwei verschiedene MSF. Wähle die leichteste Kante $e$ in der symmetrischen Differenz $E_{T_1} \triangle E_{T_2}$, o.\,B.\,d.\,A.\ $e \in E_{T_1} \setminus E_{T_2}$.
+		Lösche $e$ aus $T_1$ und wähle $S$ als eine der beiden dadurch getrennten Hälften ihrer Komponente. Dann ist $e$ die \emph{einzige} Kante aus $T_1$ in $\delta(S)$.
+		Der Pfad in $T_2$ zwischen den Endpunkten von $e$ muss eine Kante $f \in E_{T_2} \cap \delta(S)$ enthalten. Da $f \neq e$, liegt $f \in E_{T_2} \setminus E_{T_1}$.
+		Nach Wahl von $e$ und Verschiedenheit der Gewichte gilt $w(e) < w(f)$. Also hat $(T_2 \setminus \{f\}) \cup \{e\}$ echt kleineres Gewicht als $T_2$ -- Widerspruch! \hfill $\square$
+		
+		\medskip
+		\begin{alertblock}{Gleiche Gewichte}
+			Haben z.\,B.\ alle drei Kanten des Dreiecks A--B--C das Gewicht $2$, so ergeben \textbf{alle drei} Kantenpaare optimale Spannbäume (Gewicht $4$). Die Reihenfolge entscheidet dann, welcher entsteht.
+		\end{alertblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 10: Kruskals Auswahlregel & Schrittfolge
+	% -----------------------------------------------------------------------------
+	\section[Kruskal]{Kruskals Algorithmus und Beweis}
+	
+	\begin{frame}{Kruskals Auswahlregel auf Katthult--Gibberyd--Kirche}
+		{\small Sortiere alle Kanten aufsteigend: $w(e_1) \le w(e_2) \le \dots \le w(e_m)$. Starte mit $A_0 := \emptyset$.\\
+			In Schritt $i$: Nimm $e_i$ genau dann in $A_i$ auf, wenn $e_i$ zwei \emph{verschiedene} Komponenten von $(V, A_{i-1})$ verbindet (sonst überspringen).}
+		
+		\medskip
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.45\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.88cm,y=.88cm]
+					\weightednodes
+					\weightededges
+					\draw<2->[overlay,chosen] (a) -- (b);
+					\draw<3->[overlay,chosen] (b) -- (c);
+					\draw<4->[overlay,skip edge] (a) -- (c);
+				\end{tikzpicture}
+			\end{column}
+			\begin{column}{.51\textwidth}
+				\centering
+				\small
+				\renewcommand{\arraystretch}{1.28}
+				\begin{tabular}{@{}llll@{}}
+					\toprule
+					Schritt & Kante & Entscheidung & Komponenten \\
+					\midrule
+					Start & -- & -- & A, B, C \\
+					\stepvalue{2}{1} & \stepvalue{2}{A--B (2)} & \stepvalue{2}{übernehmen} & \stepvalue{2}{AB, C} \\
+					\stepvalue{3}{2} & \stepvalue{3}{B--C (3)} & \stepvalue{3}{übernehmen} & \stepvalue{3}{ABC} \\
+					\stepvalue{4}{3} & \stepvalue{4}{A--C (7)} & \stepvalue{4}{überspringen} & \stepvalue{4}{ABC} \\
+					\bottomrule
+				\end{tabular}
+			\end{column}
+		\end{columns}
+		\figurecaption{\uncover<4->{A--C würde einen Kreis schließen: Katthult und die Kirche sind über Gibberyd bereits verbunden. Gesamtgewicht: $2 + 3 = 5$.}}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 11: Korrektheitsbeweis Kruskal (Teil 1)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Korrektheit von Kruskal (1/2): Invariante und Schnitt}
+		\begin{block}{Schleifeninvariante}
+			Nach jedem Schritt $i \in \{0, \dots, m\}$ ist $A_i$ kreisfrei, und es existiert ein minimaler Spannwald $T^*$ von $G$ mit $A_i \subseteq E_{T^*}$.
+		\end{block}
+		
+		\small
+		\begin{itemize}
+			\item \textbf{Induktionsanfang ($i = 0$):} $A_0 = \emptyset$ ist kreisfrei und in jedem existierenden MSF $T^*$ enthalten.
+			\item \textbf{Schritt ($i - 1 \to i$):} Betrachte $e_i = \{u, v\}$ und einen MSF $T^*$ mit $A_{i-1} \subseteq E_{T^*}$.
+			\begin{itemize}
+				\item \emph{Fall 1:} $u, v$ liegen schon in derselben Komponente von $(V, A_{i-1})$. Dann wird $e_i$ übersprungen ($A_i = A_{i-1}$), die Invariante gilt sofort weiter.
+				\item \emph{Fall 2:} $u, v$ liegen in verschiedenen Komponenten von $(V, A_{i-1})$. Setze $S :=$ Komponente von $u$ in $(V, A_{i-1})$. Dann gilt $u \in S$, $v \in V \setminus S$ (also $e_i \in \delta(S)$) und $A_{i-1} \cap \delta(S) = \emptyset$.
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 12: Korrektheitsbeweis Kruskal (Teil 2)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Korrektheit von Kruskal (2/2): Optimalität und Abschluss}
+		\small
+		\textbf{Fortsetzung Fall 2:} Warum hat $e_i$ \emph{minimales Gewicht} in $\delta(S)$?
+		\begin{itemize}
+			\item Betrachte eine beliebige Kante $e_j = \{x, y\} \in \delta(S)$. Wäre $j < i$, hätte Kruskal beim Prüfen von $e_j$ die Knoten $x$ und $y$ bereits in derselben Komponente von $(V, A_j)$ gehabt (egal ob $e_j$ aufgenommen oder übersprungen wurde).
+			\item Wegen $A_j \subseteq A_{i-1}$ lägen $x$ und $y$ dann in derselben Komponente von $(V, A_{i-1})$ -- Widerspruch zu $e_j \in \delta(S)$.
+			\item Also gilt $j \ge i$ für jedes $e_j \in \delta(S)$ und wegen der Sortierung $w(e_i) \le w(e_j)$.
+			\item Nach der \textbf{Schnitt-Eigenschaft} (Folgerung) existiert ein MSF $T'$ mit $A_i = A_{i-1} \cup \{e_i\} \subseteq E_{T'}$.
+		\end{itemize}
+		
+		\medskip
+		\begin{block}{Abschluss ($i = m$)}
+			Nach Schritt $m$ liegen die Endpunkte \emph{jeder} Kante aus $E$ in derselben Komponente von $F = (V, A_m)$. Damit hat $F$ dieselben $c$ Komponenten wie $G$ und ist kreisfrei -- also ein Spannwald mit $|A_m| = n - c$.
+			Nach der Invariante gilt $A_m \subseteq E_{T^*}$ für einen MSF $T^*$; wegen $|E_{T^*}| = n - c = |A_m|$ folgt $A_m = E_{T^*}$. \hfill $\square$
+		\end{block}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 13: Spannwälder & negative Gewichte
+	% -----------------------------------------------------------------------------
+	\section[Vertiefung]{Spannwälder, Kreise und Prim}
+	
+	\begin{frame}{Mehrere Komponenten und negative Kantengewichte}
+		\centering
+		\begin{tikzpicture}[x=.92cm,y=.92cm]
+			\node[vertex] (a) at (0,0) {A};
+			\node[vertex] (b) at (1.5,1.0) {B};
+			\node[vertex] (c) at (3.0,0) {C};
+			\node[vertex] (d) at (4.9,0) {D};
+			\node[vertex] (e) at (6.4,0) {E};
+			\node[vertex] (f) at (8.2,0) {F};
+			\draw[chosen] (a) -- (b) -- (c);
+			\draw[edge,dashed] (a) -- (c);
+			\draw[chosen] (d) -- (e);
+		\end{tikzpicture}
+		\figurecaption{Spannwald bei $n = 6$, $c = 3$: genau $n - c = 3$ Kanten. Vimmerby (F) bleibt als isolierter Knoten erhalten.}
+		
+		\medskip
+		\begin{block}{Warum erlaubt Kruskal negative Gewichte?}
+			\begin{itemize}
+				\item Im Beweis der Schnitt-Eigenschaft wurde nirgends $w(e) \ge 0$ vorausgesetzt.
+				\item Anders als bei Wegen (Block~4) darf keine Kante in einem Wald mehrfach durchlaufen werden.
+				\item \textbf{Konstanten-Trick:} Addiert man $K \in \mathbb{R}$ zu \emph{jeder} Kante, steigt das Gewicht \emph{jedes} Spannwalds um genau $(n - c) \cdot K$ -- die optimalen Spannwälder bleiben unverändert.
+			\end{itemize}
+		\end{block}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 14: Kreis-Eigenschaft (Cycle Property)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Duales Prinzip: Die Kreis-Eigenschaft (\emph{Cycle Property})}
+		\begin{block}{Satz (Kreis-Eigenschaft)}
+			Sei $C$ ein Kreis in $G$ und $e_{\max} \in E_C$ eine Kante \textbf{maximalen Gewichts} auf $C$. Dann existiert ein minimaler Spannwald $T^*$ von $G$, der $e_{\max}$ \textbf{nicht} enthält.
+			Ist $e_{\max}$ die \emph{streng schwerste} Kante auf $C$, so liegt sie in \emph{keinem} minimalen Spannwald.
+		\end{block}
+		
+		\small
+		\textbf{Beweis (Austauschargument):} Angenommen, $e_{\max} = \{u, v\}$ liegt in einem MSF $T^*$.
+		Löscht man $e_{\max}$ aus $T^*$, zerfällt ihre Komponente in zwei Mengen $S$ und $V \setminus S$ mit $u \in S$ und $v \in V \setminus S$.
+		Der Restpfad $C \setminus \{e_{\max}\}$ verbindet $u$ mit $v$ und muss daher eine Kante $f \in E_C \setminus \{e_{\max}\}$ enthalten, die $(S, V \setminus S)$ überquert.
+		Setze $T' := (T^* \setminus \{e_{\max}\}) \cup \{f\}$: Dies ist ein Spannwald mit
+		\[
+		w(T') = w(T^*) - w(e_{\max}) + w(f) \le w(T^*).
+		\]
+		Bei $w(f) < w(e_{\max})$ ergibt das einen Widerspruch zur Minimalität von $T^*$. \hfill $\square$
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 15: Vergleich Kruskal, Prim, Reverse-Delete
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Drei Greedy-Sichtweisen auf denselben Satz}
+		\centering
+		\small
+		\renewcommand{\arraystretch}{1.4}
+		\begin{tabular}{@{}p{2.6cm}p{3.6cm}p{3.8cm}p{2.7cm}@{}}
+			\toprule
+			Verfahren & Zwischenzustand & Auswahlregel & Grundlage \\
+			\midrule
+			\textbf{Kruskal} & Wald (viele Komponenten) & leichteste Kante zwischen zwei Komponenten & Schnitt-Eigenschaft \\
+			\textbf{Prim} & ein wachsender Baum $S$ (ab Startknoten $s$) & leichteste Kante aus $\delta(S)$ & Schnitt-Eigenschaft \\
+			\textbf{Reverse-Delete} & Start mit ganzem $G$, absteigend prüfen & schwerste Kante löschen, falls sie auf einem Kreis liegt & Kreis-Eigenschaft \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Kruskal vs.\ Prim in einem Satz}
+			Kruskal und Prim sind beide \textbf{Spezialfälle derselben Schnitt-Eigenschaft}: Prim baut einen einzelnen Baum pro Komponente auf (Neustart für weitere Komponenten nötig), Kruskal verbindet global alle Komponenten zugleich zu einem Spannwald.
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 16: Übungsphase
+	% -----------------------------------------------------------------------------
+	\section[Aufgaben]{Übungen und Übergang}
+	
+	\begin{frame}{Übungsphase (Partnerarbeit, ca.\ 15 Minuten)}
+		\small
+		\begin{enumerate}
+			\item \textbf{Erweiterung rund um Katthult:} Ergänze Katthult--Gibberyd--Kirche ($\{A,B\}=2$, $\{B,C\}=3$, $\{A,C\}=7$) um einen Ort $D$ mit den Kanten $\{B,D\}=4$ und $\{C,D\}=4$. Bestimme \emph{alle} minimalen Spannbäume samt Gewicht. Welche Kanten liegen in \emph{jedem} MST?
+			\medskip
+			\item \textbf{Negative Gewichte:} Gegeben ist $\{A,B\}=-5$, $\{B,C\}=-1$, $\{C,D\}=2$, $\{A,C\}=3$, $\{B,D\}=4$. Bestimme den minimalen Spannbaum (eindeutig?) und prüfe dein Ergebnis, indem du überall $K = 6$ addierst.
+			\medskip
+			\item \textbf{Maximaler Spannwald:} Erkläre kurz, wie du mit demselben Kruskal-Verfahren einen Spannwald mit \emph{möglichst großem} Gesamtgewicht berechnest, und begründe die Korrektheit.
+			\medskip
+			\item \textbf{Umkehrung der Schnitt-Eigenschaft:} Beweise oder widerlege: \enquote{Liegt eine Kante $e$ in einem minimalen Spannwald $T^*$, so gibt es einen Schnitt $(S, V \setminus S)$, auf dem $e$ minimales Gewicht in $\delta(S)$ hat.}
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 17: Lösungsskizzen 1 und 2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 1 und 2)}
+		\small
+		\textbf{Aufgabe 1: Erweiterter Graph ($n = 4$, $m = 5$)}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Sortierte Kanten: $\{A,B\}(2)$, $\{B,C\}(3)$, $\{B,D\}(4)$, $\{C,D\}(4)$, $\{A,C\}(7)$.
+				\item Beide optimalen Lösungen haben Gesamtgewicht $2 + 3 + 4 = \mathbf{9}$:
+				$T_1 = \{\{A,B\}, \{B,C\}, \{B,D\}\}$ und $T_2 = \{\{A,B\}, \{B,C\}, \{C,D\}\}$.
+				\item $\{A,B\}$ und $\{B,C\}$ liegen in jedem MST (jeweils streng leichteste Schnittkante von $\delta(\{A\})$ bzw.\ $\delta(\{A,B\})$). Die Kanten mit Gewicht $4$ sind austauschbar; $\{A,C\}(7)$ liegt nie in einem MST.
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 2: Negative Gewichte und Verschiebung $K = 6$}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Sortiert: $\{A,B\}(-5)$, $\{B,C\}(-1)$, $\{C,D\}(2)$, $\{A,C\}(3)$, $\{B,D\}(4)$.
+				\item Kruskal wählt den Pfad $A - B - C - D$ mit Gewicht $-5 + (-1) + 2 = \mathbf{-4}$. Da alle Gewichte verschieden sind, ist der MST \textbf{eindeutig}.
+				\item Mit $+6$ lauten die Gewichte $1, 5, 8, 9, 10$: exakt derselbe MST mit Gewicht $1 + 5 + 8 = 14 = -4 + 3 \cdot 6$ (da jeder Spannbaum $n - 1 = 3$ Kanten hat).
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 18: Lösungsskizzen 3 und 4
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 3 und 4)}
+		\small
+		\textbf{Aufgabe 3: Maximaler Spannwald}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Ersetze jedes Gewicht durch $w'(e) := -w(e)$ und führe Kruskal darauf aus (äquivalent: Kanten \emph{absteigend} nach $w$ sortieren und kreisfrei aufnehmen).
+				\item Da für jeden Spannwald $F$ gilt $w'(F) = -w(F)$, minimiert Kruskal genau dann $w'(F)$, wenn $w(F)$ maximiert wird.
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 4: Umkehrung der Schnitt-Eigenschaft}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Die Aussage ist \textcolor{teal}{\textbf{wahr}}.
+				\item \textbf{Beweis:} Lösche $e = \{u, v\}$ aus dem MSF $T^*$. Dadurch zerfällt die zugehörige Baumkomponente in zwei Teilmengen $S$ und $V \setminus S$ mit $u \in S$ und $v \in V \setminus S$ (restliche Komponenten beliebig auf eine Seite legen).
+				\item Wäre eine Kante $f \in \delta(S)$ echt leichter als $e$ ($w(f) < w(e)$), so wäre $(T^* \setminus \{e\}) \cup \{f\}$ ein Spannwald mit Gewicht $w(T^*) - w(e) + w(f) < w(T^*)$ -- Widerspruch! Also gilt $w(e) \le w(f)$ für alle $f \in \delta(S)$. \hfill $\square$
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 19: Übergang in Pause und CS-Teil
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Übergang in die Pause und \texttt{03\_spanning\_trees}}
+		\centering
+		\renewcommand{\arraystretch}{1.28}
+		\small
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			Mathematik (gerade bewiesen) & Informatik (gleich in \texttt{03\_spanning\_trees}) \\
+			\midrule
+			Komponenten von $(V, A_{i-1})$ & \texttt{UnionFind} (Größe \& Pfadkompression) \\
+			Aufsteigende Kantenreihenfolge & Sortieren in $O(m \log(m+1))$ \\
+			Spannwald, inkl.\ isolierter Orte & \texttt{kruskal(graph)} \& \texttt{spanning\_tree\_weight()} \\
+			Negative Gewichte zulässig & kein Fehler wie später bei Dijkstra \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Jetzt: 20 Minuten Pause}
+			Danach folgen die Informatik-Folien zu Einheit~3, \texttt{demo\_animation.py} und die Übung \texttt{exercises/03\_spanning\_trees/task.py}.
+		\end{exampleblock}
+	\end{frame}
+	
+\end{document}

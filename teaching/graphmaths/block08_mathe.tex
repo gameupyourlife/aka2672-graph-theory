@@ -1,0 +1,607 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Kopfzeile ohne die (hier immer leere) Unterabschnittsleiste
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme{Berlin}
+
+% --- Platz auf den Folien: schmalere Ränder, kompaktere Abstände ---
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\AtBeginDocument{%
+	\setlength{\medskipamount}{4pt plus 2pt minus 2pt}%
+	\setlength{\smallskipamount}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{4pt plus 2pt minus 2pt}\setlength\belowdisplayskip{4pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}}
+\g@addto@macro\small{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt minus 1pt}}
+\makeatother
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Farbpalette und Stile passend zu teaching/graphalgorithmen.tex sowie Block 1--7
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black,bg=navy!5!white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black,bg=teal!6!white}
+\setbeamercolor{block title alerted}{fg=white,bg=rust}
+\setbeamercolor{block body alerted}{fg=black,bg=rust!6!white}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+		\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+	\end{beamercolorbox}%
+}
+
+\tikzset{
+	vertex/.style={circle,draw=navy,fill=navy!6,minimum size=8.5mm,inner sep=0pt},
+	mini/.style={circle,draw=navy,fill=navy!6,minimum size=6.6mm,inner sep=0pt,font=\footnotesize},
+	selected vertex/.style={vertex,draw=teal,fill=teal!14},
+	warm vertex/.style={vertex,draw=rust,fill=rust!14},
+	navy vertex/.style={vertex,draw=navy,fill=navy!18},
+	edge/.style={draw=slate,semithick},
+	chosen/.style={draw=teal,very thick},
+	skip edge/.style={draw=rust,very thick,dashed},
+	arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+	\draw#2[overlay,chosen] (#1.center) circle[radius=5.4mm];%
+}
+
+\title[Graphentheorie -- Block 8 (Mathe)]{Graphentheorie: Block 8}
+\subtitle{Mathematischer Teil: Graphfärbung II (Bipartite Graphen)}
+\author{Graphentheorie-Kurs der Aka Kunterbunt}
+\institute{Winterakademie 26/27 Teil 2 \textperiodcentered{} Oberwesel}
+\date{}
+
+\begin{document}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 1: Titel
+	% -----------------------------------------------------------------------------
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 2: Leitfragen
+	% -----------------------------------------------------------------------------
+	\section[Bipartitheit]{Bipartite Graphen und Zweifärbung}
+	
+	\begin{frame}{Leitfragen für Block 8 (Einheit 6b -- Mathematischer Teil)}
+		In Block~7 haben wir gesehen: Liefert Greedy $3$ oder mehr Farben, bleibt offen, ob nicht doch $2$ Tische genügen (Beispiel: \texttt{A--B--C--D} mit \texttt{A, D, B, C}). Heute klären wir den Fall \textbf{zweier Farben} vollständig auf einfachen ungerichteten Graphen $G = (V, E)$.
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Bipartite Graphen:} Was kennzeichnet eine Zerlegung $V = A \sqcup B$, und warum ist die Zweifärbung pro Komponente bis auf Tauschen eindeutig?
+			\medskip
+			\item \textbf{Satz der ungeraden Kreise (König):} Warum ist $G$ genau dann zweifärbbar, wenn $G$ \emph{keinen ungeraden Kreis} enthält?
+			\medskip
+			\item \textbf{Zertifikat \& Anwendungen:} Wie gewinnt man aus einem BFS-Konflikt einen einfachen ungeraden Kreis, und welche Sätze (Mantel, Hall) folgen daraus?
+		\end{enumerate}
+		\figurecaption{Der BFS-Zweifarben-Test und die optionale Kreisrückgabe in \texttt{06\_graph\_coloring} folgen im CS-Teil.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 3: Problemanker Pippi vs. Kling/Donner-Karlsson/Blom
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Problemanker: Wann reichen zwei Tische -- und wann nicht?}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.47\textwidth}
+				\centering
+				\textbf{Zwei Tische genügen}\par\medskip
+				\begin{tikzpicture}[x=.82cm,y=.82cm]
+					\node[selected vertex] (a) at (0,0) {A};
+					\node[warm vertex] (b) at (1.8,0) {B};
+					\node[selected vertex] (c) at (3.6,0) {C};
+					\draw[edge] (a) -- (b) -- (c);
+					\node[above=4.8mm,font=\footnotesize,text=teal] at (a) {0};
+					\node[above=4.8mm,font=\footnotesize,text=rust] at (b) {1};
+					\node[above=4.8mm,font=\footnotesize,text=teal] at (c) {0};
+				\end{tikzpicture}
+				\figurecaption{Pippi (A) und Annika (C) an Tisch \textcolor{teal}{\textbf{0}},\\
+					Tommy (B) an Tisch \textcolor{rust}{\textbf{1}}.}
+			\end{column}
+			\begin{column}{.49\textwidth}
+				\centering
+				\textbf{Zwei Tische reichen \emph{nicht}}\par\medskip
+				\begin{tikzpicture}[x=.82cm,y=.82cm]
+					\node[selected vertex] (a) at (0,1.5) {A};
+					\node[warm vertex] (b) at (-1.4,0) {B};
+					\node[warm vertex] (c) at (1.4,0) {C};
+					\draw[edge] (a) -- (b) (a) -- (c) (b) -- (c);
+					\draw<2->[overlay,draw=rust,very thick] (b.center) circle[radius=5.5mm];
+					\draw<2->[overlay,draw=rust,very thick] (c.center) circle[radius=5.5mm];
+					\draw<3->[overlay,skip edge] (b) -- (c);
+					\node[above=4.8mm,font=\footnotesize,text=teal] at (a) {0};
+					\node[below=4.8mm,font=\footnotesize,text=rust] at (b) {1};
+					\node[below=4.8mm,font=\footnotesize,text=rust] at (c) {1};
+				\end{tikzpicture}
+				\figurecaption{Kling (A) an Tisch \textcolor{teal}{\textbf{0}};\uncover<2->{ Donner-Karlsson (B) und Blom (C) müssen an Tisch \textcolor{rust}{\textbf{1}}.}\uncover<3->{ \textcolor{rust}{Konflikt auf $\{\text{B}, \text{C}\}$!}}}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		{\small\textbf{Beobachtung:} Bei nur zwei Farben gibt es keine Wahlfreiheit mehr -- jede Kante \emph{erzwingt} am Nachbarn die Gegenfarbe.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 4: Definition bipartit & K_{r,s}
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Definition: Bipartite Graphen und Zweifärbbarkeit}
+		\begin{block}{Definition}
+			Ein einfacher ungerichteter Graph $G = (V, E)$ heißt \textbf{bipartit}, wenn sich $V$ in zwei disjunkte Teilmengen $A, B \subseteq V$ ($V = A \sqcup B$, leer erlaubt) zerlegen lässt, sodass jede Kante $\{u, v\} \in E$ genau einen Endpunkt in $A$ und einen in $B$ hat:
+			\[
+			\forall \{u, v\} \in E:\quad (u \in A \land v \in B) \;\lor\; (u \in B \land v \in A).
+			\]
+			Das Paar $(A, B)$ heißt \textbf{Bipartition} von $G$.
+		\end{block}
+		
+		\small
+		\begin{itemize}
+			\item \textbf{Äquivalenz zu $2$-färbbar:} Bipartit $\iff \chi(G) \le 2$. Eine Bipartition entspricht über $A = f^{-1}(0)$, $B = f^{-1}(1)$ exakt einer gültigen $2$-Färbung $f : V \to \{0, 1\}$.
+			\item \textbf{Sonderfälle:} Ein kantenloser Graph ($m = 0$) ist bipartit (jede Zerlegung $V = A \sqcup B$ funktioniert, z.\,B.\ $B = \emptyset$). Isolierte Knoten sind frei wählbar.
+			\item \textbf{Vollständig bipartit ($K_{r,s}$):} $|A| = r$, $|B| = s$, alle $r \cdot s$ Kanten zwischen $A$ und $B$ ($n = r + s$, $m = rs$; z.\,B.\ der Stern $K_{1,r}$ aus Block~7).
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 5: Eindeutigkeit pro Komponente
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lemma: Eindeutigkeit der Zweifärbung pro Komponente}
+		\begin{block}{Lemma}
+			Ist $G = (V, E)$ ein \textbf{zusammenhängender} bipartiter Graph und wählen wir für einen Startknoten $s \in V$ die Farbe $f(s) \in \{0, 1\}$, so ist jede gültige $2$-Färbung $f : V \to \{0, 1\}$ eindeutig bestimmt durch:
+			\[
+			f(v) \;=\; \big(f(s) + \operatorname{dist}(s, v)\big) \bmod 2 \qquad \forall v \in V.
+			\]
+		\end{block}
+		
+		\small
+		\textbf{Beweis:} Sei $P = (s = v_0, v_1, \dots, v_k = v)$ ein kürzester Pfad von $s$ nach $v$ mit Länge $k = \operatorname{dist}(s, v)$. Für jede Kante $\{v_{i-1}, v_i\}$ auf $P$ erzwingt $f(v_i) \neq f(v_{i-1})$ mit Werten in $\{0, 1\}$:
+		\[
+		f(v_i) \;=\; 1 - f(v_{i-1}) \;\equiv\; f(v_{i-1}) + 1 \pmod 2.
+		\]
+		Induktion über $i$ liefert $f(v_k) \equiv f(s) + k \pmod 2$. \hfill $\square$
+		
+		\medskip
+		\begin{exampleblock}{Folgerung für mehrere Komponenten}
+			Ein Graph ist genau dann bipartit, wenn \textbf{jede} Zusammenhangskomponente bipartit ist. Besitzt ein bipartiter Graph $c$ Komponenten, gibt es genau \textbf{$2^c$ gültige $2$-Färbungen} (bzw.\ $2^{c-1}$ ungeordnete Bipartitionen $\{A, B\}$).
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 6: Satz von König (Odd-Cycle-Charakterisierung)
+	% -----------------------------------------------------------------------------
+	\section[Odd-Cycle-Satz]{Satz der ungeraden Kreise}
+	
+	\begin{frame}{Satz: Charakterisierung bipartiter Graphen (König 1916)}
+		\begin{block}{Satz (Odd-Cycle-Charakterisierung)}
+			Für jeden endlichen einfachen ungerichteten Graphen $G = (V, E)$ sind die folgenden drei Aussagen äquivalent:
+			\begin{enumerate}
+				\item $G$ ist \textbf{bipartit} (d.\,h.\ $2$-färbbar, $\chi(G) \le 2$).
+				\item $G$ enthält \textbf{keinen geschlossenen Kantenzug ungerader Länge}.
+				\item $G$ enthält \textbf{keinen (einfachen) Kreis ungerader Länge}.
+			\end{enumerate}
+		\end{block}
+		
+		\medskip
+		\small
+		\textbf{Beweisstruktur (Ringschluss):}
+		\begin{itemize}
+			\item \textbf{$(1) \Rightarrow (2)$:} Entlang jedes geschlossenen Kantenzugs wechselt die Farbe in jedem Schritt.
+			\item \textbf{$(2) \Rightarrow (3)$:} Unmittelbar, da jeder Kreis ein geschlossener Kantenzug ist.
+			\item \textbf{$(3) \Rightarrow (1)$:} Kontraposition über eine \textbf{BFS-Schichtfärbung} -- jeder Farbkonflikt liefert explizit einen einfachen ungeraden Kreis!
+		\end{itemize}
+		\figurecaption{Anschauung: Ein einziges \enquote{Paritätsproblem} (wie ein Dreieck oder $C_5$) genügt, um jede $2$-Färbung zu zerstören -- und wenn keines existiert, geht es immer!}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 7: Beweis (1) => (2) => (3)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis von $(1) \Rightarrow (2) \Rightarrow (3)$}
+		\small
+		\begin{block}{Notwendigkeit: $(1) \Rightarrow (2)$}
+			Sei $f : V \to \{0, 1\}$ eine gültige $2$-Färbung von $G$, und sei $W = (v_0, v_1, \dots, v_\ell)$ ein beliebiger geschlossener Kantenzug ($v_\ell = v_0$) der Länge $\ell \ge 0$ in $G$.
+			
+			\smallskip
+			Da für jedes $i \in \{1, \dots, \ell\}$ die Kante $\{v_{i-1}, v_i\} \in E$ vorliegt, gilt $f(v_i) \neq f(v_{i-1})$, also
+			\[
+			f(v_i) \;\equiv\; f(v_{i-1}) + 1 \pmod 2.
+			\]
+			Aufaddieren (Induktion über $i = 1, \dots, \ell$) ergibt:
+			\[
+			f(v_\ell) \;\equiv\; f(v_0) + \ell \pmod 2.
+			\]
+			Wegen $v_\ell = v_0$ kürzt sich $f(v_0)$ heraus: $\ell \equiv 0 \pmod 2$. Die Länge $\ell$ ist also stets \textbf{gerade}.
+		\end{block}
+		
+		\medskip
+		\begin{exampleblock}{Schritt $(2) \Rightarrow (3)$}
+			Jeder (einfache) Kreis ungerader Länge ist insbesondere ein geschlossener Kantenzug ungerader Länge. Aus (2) folgt daher unmittelbar (3). \hfill $\square$
+		\end{exampleblock}
+		\figurecaption{Direkte Anwendung: Enthält $G$ ein Dreieck, ein $C_5$ oder ein $C_{2r+1}$, so gilt sofort $\chi(G) \ge 3$.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 8: Beweis (3) => (1), Teil 1 (BFS-Schichten)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis von $(3) \Rightarrow (1)$ (1/2): BFS-Schichtfärbung}
+		\small
+		Wir zeigen die \textbf{Kontraposition}: Ist $G$ \emph{nicht} bipartit, so enthält $G$ einen einfachen ungeraden Kreis.
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Komponente wählen:} Da Bipartitheit komponentenweise gilt, besitzt $G$ eine Zusammenhangskomponente $K$, die nicht $2$-färbbar ist.
+			\item \textbf{BFS ab $s \in K$:} Starte eine Breitensuche in $K$ (Block~2). Sie liefert die Schichten
+			\[
+			L_i := \{v \in K : \operatorname{dist}(s, v) = i\} \qquad (i = 0, 1, 2, \dots)
+			\]
+			sowie den BFS-Vorgängerbaum mit Elternzeigern $p[v]$ ($p[s] = \text{--}$).
+			\item \textbf{Paritätsfärbung testen:} Definiere $f(v) := \operatorname{dist}(s, v) \bmod 2$ für alle $v \in K$ (alle Knoten in geraden Schichten erhalten $0$, in ungeraden $1$).
+			\item \textbf{Konfliktkante erzwingen:} Weil $K$ nicht $2$-färbbar ist, kann $f$ nicht gültig sein. Es gibt also mindestens eine Kante $\{u, v\} \in E$ in $K$ mit $f(u) = f(v)$.
+			Nach dem \textbf{Schicht-Lemma (Block~2)} gilt für $u \in L_i$, $v \in L_j$ stets $|i - j| \le 1$.
+			Gleiche Parität schließt $|i - j| = 1$ aus $\implies$ \textbf{$i = j$}!
+			Wegen $|L_0| = |\{s\}| = 1$ und Schleifenfreiheit ($u \neq v$) gilt zudem \textbf{$i \ge 1$}.
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 9: Beweis (3) => (1), Teil 2 (LCA & ungerader Kreis)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Beweis von $(3) \Rightarrow (1)$ (2/2): Einfacher Kreis über den LCA}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.58\textwidth}
+				\footnotesize
+				Für die Konfliktkante $\{u, v\} \in E$ mit $u \neq v$ in derselben Schicht $L_i$ ($i \ge 1$) liefern die eindeutigen Pfade im BFS-Baum ab $s$:
+				\[
+				P_u = (s = a_0, a_1, \dots, a_i = u), \qquad
+				P_v = (s = b_0, b_1, \dots, b_i = v),
+				\]
+				mit $a_t, b_t \in L_t$ für alle $t \in \{0, \dots, i\}$.
+				
+				\smallskip
+				\begin{itemize}
+					\item Wegen $a_0 = b_0 = s$ und $a_i = u \neq v = b_i$ existiert ein \textbf{größter} Index $r \in \{0, \dots, i - 1\}$ mit $a_r = b_r =: w$ (niedrigster gemeinsamer Vorfahre, \textbf{LCA}).
+					\item \textbf{Knotendisjunkt bis auf $w$:} Für $t > r$ gilt $a_t \neq b_t$ (Maximalität von $r$); für $t \neq t'$ gilt $a_t \neq b_{t'}$, weil die Schichten $L_t$ und $L_{t'}$ \emph{disjunkt} sind!
+					\item \textbf{Ungerader Kreis:} Setze die beiden Baumäste mit $\{u, v\}$ zusammen:
+					\[
+					C = (w, a_{r+1}, \dots, a_i = u,\; v = b_i, b_{i-1}, \dots, b_{r+1}, w).
+					\]
+					Alle Knoten (außer Start $=$ Ende $= w$) sind verschieden, und die Kantenanzahl ist $(i - r) + 1 + (i - r) = \mathbf{2(i - r) + 1} \ge 3$ -- ungerade! \hfill $\square$
+				\end{itemize}
+			\end{column}
+			\begin{column}{.38\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.76cm,y=.78cm]
+					\draw[slate!45,dashed] (-0.25,3.0) -- (3.85,3.0);
+					\draw[slate!45,dashed] (-0.25,2.0) -- (3.85,2.0);
+					\draw[slate!45,dashed] (-0.25,0.0) -- (3.85,0.0);
+					\node[left,font=\scriptsize,text=slate] at (-0.2,3.0) {$L_0$};
+					\node[left,font=\scriptsize,text=slate] at (-0.2,2.0) {$L_r$};
+					\node[left,font=\scriptsize,text=slate] at (-0.2,0.0) {$L_i$};
+					\node[mini] (s) at (1.95,3.0) {$s$};
+					\node[mini,draw=navy,fill=navy!16] (w) at (1.95,2.0) {$w$};
+					\node[mini] (ar) at (1.05,1.05) {$a_{r+1}$};
+					\node[mini] (br) at (2.85,1.05) {$b_{r+1}$};
+					\node[mini,draw=teal,fill=teal!14] (u) at (0.6,0.0) {$u$};
+					\node[mini,draw=teal,fill=teal!14] (v) at (3.3,0.0) {$v$};
+					\draw[edge,dashed,slate] (s) -- (w);
+					\draw[chosen] (w) -- (ar);
+					\draw[chosen,dashed] (ar) -- (u);
+					\draw[chosen] (w) -- (br);
+					\draw[chosen,dashed] (br) -- (v);
+					\draw[skip edge] (u) -- node[below,font=\scriptsize,text=rust] {Konflikt} (v);
+				\end{tikzpicture}
+				\figurecaption{Länge: $2(i-r)+1$ (für $r = i-1$ ein Dreieck).}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 10: Rekonstruktion eines ungeraden Kreises am Beispiel
+	% -----------------------------------------------------------------------------
+	\section[Rekonstruktion]{Kreisrekonstruktion und BFS-Analyse}
+	
+	\begin{frame}[shrink=7]{Beispiel: Den ungeraden Kreis über Vorgänger ablesen}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.42\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.82cm,y=.84cm]
+					\node[selected vertex] (s) at (0,0.95) {S};
+					\node[warm vertex] (a) at (1.6,0.95) {A};
+					\node[selected vertex] (b) at (3.2,1.85) {B};
+					\node[selected vertex] (c) at (3.2,0.05) {C};
+					\draw[edge] (s) -- (a);
+					\draw[chosen] (a) -- (b) (a) -- (c);
+					\draw[skip edge] (b) -- (c);
+					\node[above=4.8mm,font=\scriptsize,text=teal] at (s) {$L_0$: 0};
+					\node[above=4.8mm,font=\scriptsize,text=rust] at (a) {$L_1$: 1};
+					\node[above=4.8mm,font=\scriptsize,text=teal] at (b) {$L_2$: 0};
+					\node[below=4.8mm,font=\scriptsize,text=teal] at (c) {$L_2$: 0};
+				\end{tikzpicture}
+				\figurecaption{Konfliktkante $\{\text{B}, \text{C}\}$ in Schicht $L_2$.\\
+					Ohne Stiel \texttt{S}: Kling (A), Donner-Karlsson (B), Blom (C).}
+			\end{column}
+			\begin{column}{.54\textwidth}
+				\small
+				\textbf{Rückwärtslauf entlang der BFS-Vorgänger $p$:}
+				\begin{itemize}
+					\item $p[\text{B}] = \text{A}$,\; $p[\text{A}] = \text{S}$ \quad ($\text{B} \to \text{A} \to \text{S}$).
+					\item $p[\text{C}] = \text{A}$,\; $p[\text{A}] = \text{S}$ \quad ($\text{C} \to \text{A} \to \text{S}$).
+					\item \textbf{Erster Treffpunkt (LCA):} $w = \mathbf{A}$ (nicht S!).
+					\item \textbf{Ergebnis:} $(\text{A}, \text{B}, \text{C}, \text{A})$ -- Länge $2(2-1)+1 = 3$.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{exampleblock}{Schöne BFS-Eigenschaft für die Implementierung}
+			Wird während einer laufenden BFS beim Entnehmen von $u \in L_i$ eine Kante $\{u, v\}$ zu einem bereits gefärbten $v$ mit $f[v] = f[u]$ gefunden, liegt $v$ wegen $|d[v] - d[u]| \le 1$ und gleicher Parität \textbf{automatisch in derselben Schicht $L_i$}. Man kann beide Zeiger einfach \emph{im Gleichschritt} ($u \gets p[u]$, $v \gets p[v]$) zurückführen, bis $u = v$ gilt!
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 11: Minimallängen-Lemma & DFS-Variante
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Ergänzung: Ungerader Kantenzug vs.\ Kreis und DFS-Test}
+		\small
+		\begin{block}{Lemma (Ungerader Kantenzug enthält ungeraden Kreis)}
+			Enthält ein einfacher Graph $G$ einen geschlossenen Kantenzug ungerader Länge, so enthält er einen \textbf{einfachen Kreis ungerader Länge}.
+		\end{block}
+		\textbf{Beweis:} Wähle einen geschlossenen Kantenzug $W = (v_0, v_1, \dots, v_\ell)$ ($v_\ell = v_0$) mit \textbf{minimaler ungerader} Länge $\ell$. Wegen Schleifenfreiheit ist $\ell \ge 3$. Wäre $W$ kein einfacher Kreis, existierten $0 \le i < j < \ell$ mit $v_i = v_j$. Das zerlegt $W$ in zwei kürzere geschlossene Kantenzüge der Längen $\ell_1 = j - i$ und $\ell_2 = \ell - \ell_1$ (beide in $\{1, \dots, \ell - 1\}$). Da $\ell_1 + \ell_2 = \ell$ ungerade ist, muss eine der beiden Längen \textbf{ungerade} sein -- Widerspruch zur Minimalität! \hfill $\square$
+		
+		\medskip
+		\begin{itemize}
+			\item \textbf{Zweifärben mit DFS statt BFS:} Auch DFS färbt Nachbarn mit $1 - f[u]$ und erkennt Konflikte exakt dann, wenn $G$ nicht bipartit ist.
+			\item \emph{Unterschied bei der Kreisrekonstruktion:} In einer DFS verbindet eine Konfliktkante $\{u, v\}$ Knoten auf dem aktiven Pfad (unterschiedliche Tiefen möglich) -- der Abschnitt von $v$ bis $u$ auf dem aktiven Pfad plus $\{u, v\}$ liefert direkt einen ungeraden Kreis.
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 12: Laufzeit & Auflösung Kontrollfrage Block 7
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Laufzeit des BFS-Zweifarb-Tests und Abgrenzung zu Greedy}
+		\small
+		\begin{itemize}
+			\item \textbf{Laufzeit $O(n + m)$:} Eine äußere Schleife über $V$ (erfasst alle Komponenten inkl.\ isolierter Knoten) startet je eine BFS pro ungefärbtem Knoten. Jeder Knoten gelangt höchstens einmal in die Warteschlange, jede ungerichtete Kante $\{u, v\}$ wird höchstens zweimal geprüft.
+			\item \textbf{Zusatzspeicher $O(n)$:} Farbwörterbuch $f$, Warteschlange $Q$ (und optional Vorgänger $p$) speichern je höchstens $n$ Einträge.
+		\end{itemize}
+		
+		\medskip
+		\centering
+		\renewcommand{\arraystretch}{1.38}
+		\begin{tabular}{@{}p{3.4cm}p{4.3cm}p{4.9cm}@{}}
+			\toprule
+			Ergebnis & \textbf{Greedy-Färbung} (Block~7) & \textbf{BFS-Zweifärbung} (heute) \\
+			\midrule
+			$\le 2$ Farben & sicher bipartit (gültig) & sicher bipartit (liefert Bipartition) \\
+			$\ge 3$ Farben / Konflikt & \textcolor{rust}{\textbf{unentschieden!}} (s.\ Pfad \texttt{A,D,B,C}) & \textcolor{teal}{\textbf{sicher nicht bipartit}} (+ ungerader Kreis) \\
+			Laufzeit & $O(n + m)$ & $O(n + m)$ \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		{\small\color{slate}\textbf{Fazit zur Komplexität:} $2$-Färbbarkeit liegt in \textbf{P} (linearzeitlich und mit kurzem Gegenbeispiel-Zertifikat), während $3$-Färbbarkeit schon NP-vollständig ist!}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 13: Strukturelle Eigenschaften (Gradsummen, Mantel, fast-bipartit)
+	% -----------------------------------------------------------------------------
+	\section[Eigenschaften]{Struktur, Gitter und Ausblick}
+	
+	\begin{frame}{Strukturelle Eigenschaften bipartiter Graphen}
+		\small
+		Sei $G = (A \sqcup B, E)$ bipartit mit $n = |A| + |B|$ und $m = |E|$.
+		
+		\begin{itemize}
+			\item \textbf{Doppeltes Abzählen:} Jede Kante hat genau einen Endpunkt in $A$ und einen in $B$:
+			\[
+			\sum_{u \in A} d(u) \;=\; m \;=\; \sum_{v \in B} d(v).
+			\]
+			\emph{Folge:} Ist $G$ $k$-regulär mit $k \ge 1$, so gilt $k|A| = k|B|$, also zwingend \textbf{$|A| = |B|$} (und $n$ gerade).
+			
+			\medskip
+			\item \textbf{Maximale Kantenzahl (Schranke von Mantel 1907):} Mit $a := |A|$ gilt $|B| = n - a$ und
+			\[
+			m \;\le\; a(n - a) \;=\; \frac{n^2}{4} - \left(a - \frac{n}{2}\right)^2 \;\le\; \frac{n^2}{4}
+			\quad\implies\quad
+			m \;\le\; \left\lfloor \frac{n^2}{4} \right\rfloor.
+			\]
+			Gleichheit gilt genau für den ausgeglichenen Graphen $K_{\lfloor n/2 \rfloor,\, \lceil n/2 \rceil}$. {\footnotesize\color{slate}(Mantel zeigte: Dies gilt sogar für \emph{jeden} dreiecksfreien Graphen -- z.\,B.\ $C_5$ mit $m = 5 \le 6$.)}
+		\end{itemize}
+		
+		\medskip
+		\begin{exampleblock}{Schnelle Folgerung für $\chi(G)$ (aus dem Odd-Cycle-Satz)}
+			Besitzt $G$ mindestens einen ungeraden Kreis, aber eine Kante $e = \{u, v\}$, die auf \emph{jedem} ungeraden Kreis liegt (z.\,B.\ genau ein ungerader Kreis), so gilt \textbf{$\chi(G) = 3$}: Nach dem Satz ist $G - e$ bipartit (Farben $0, 1$); umfärben von $u$ auf $2$ ergibt eine gültige $3$-Färbung von $G$.
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 14: Gitter, Schachbrett und Brücke zu Block 6
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Gitter, Schachbrett und Brücke zurück zu Block 6}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.56\textwidth}
+				\small
+				\textbf{Jedes Gitter ist bipartit:}\\
+				Für Knoten $(x, y)$ mit Nachbarn $(x \pm 1, y)$ und $(x, y \pm 1)$ setze:
+				\[
+				f(x, y) := (x + y) \bmod 2.
+				\]
+				Jede Gitterkante ändert genau eine Koordinate um $1$ -- die Parität wechselt immer!
+				
+				\medskip
+				\textbf{Brücke zu Block~6 (Hamiltonkreise):}
+				\begin{itemize}
+					\item Ein Hamiltonkreis wechselt in einem bipartiten Graphen strikt zwischen $A$ und $B$.
+					\item Daher ist \textbf{$|A| = |B|$} (mit $|A| \ge 2$) \emph{notwendig}!
+					\item Auf dem Schachbrett ohne zwei gegenüberliegende Ecken gilt $|A| = 30 \neq 32 = |B|$: weder eine \textbf{Domino-Überdeckung} noch ein \textbf{Hamiltonkreis} existiert!
+				\end{itemize}
+			\end{column}
+			\begin{column}{.38\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=0.68]
+					\foreach \x in {0,...,3} {
+						\foreach \y in {0,...,3} {
+							\pgfmathtruncatemacro{\col}{mod(\x+\y,2)}
+							\ifnum\col=0
+							\fill[teal!26] (\x,\y) rectangle (\x+1,\y+1);
+							\else
+							\fill[navy!12] (\x,\y) rectangle (\x+1,\y+1);
+							\fi
+						}
+					}
+					\draw[slate] (0,0) grid (4,4);
+					\draw[rust,very thick] (0.12,0.12) -- (0.88,0.88) (0.88,0.12) -- (0.12,0.88);
+					\draw[rust,very thick] (3.12,3.12) -- (3.88,3.88) (3.88,3.12) -- (3.12,3.88);
+				\end{tikzpicture}
+				\figurecaption{$4 \times 4$-Ausschnitt: Beide gestrichenen Ecken haben Farbe $0$ ($6$ vs.\ $8$ Felder).}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 15: Ausblick Matchings & Heiratssatz von Hall
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Ausblick: Matchings und der Heiratssatz von Hall}
+		\small
+		Ein \textbf{Matching} (Paarung) in $G$ ist eine Menge $M \subseteq E$ paarweise knotendisjunkter Kanten (Anwendung: Aufgaben, Praktika oder Zimmer zuordnen). Bei $G = (A \sqcup B, E)$ bezeichne $N(S) := \{b \in B : \exists a \in S \text{ mit } \{a, b\} \in E\}$ die Nachbarschaft von $S \subseteq A$.
+		
+		\medskip
+		\begin{block}{Heiratssatz von Hall (1935, Ausblick ohne Beweis)}
+			In einem bipartiten Graphen $G = (A \sqcup B, E)$ existiert genau dann ein Matching, das \textbf{jeden Knoten in $A$} abdeckt, wenn die \emph{Hall-Bedingung} gilt:
+			\[
+			|N(S)| \;\ge\; |S| \qquad \text{für alle Teilmengen } S \subseteq A.
+			\]
+		\end{block}
+		
+		\medskip
+		\begin{exampleblock}{Direkte Anwendung (ohne Beweis des Hauptsatzes)}
+			\textbf{Jeder $k$-reguläre bipartite Graph ($k \ge 1$) besitzt ein perfektes Matching!}\\
+			{\footnotesize\color{slate}Denn für jedes $S \subseteq A$ gehen genau $k|S|$ Kanten von $S$ aus und enden alle in $N(S)$, wo höchstens $k|N(S)|$ Kanten einlaufen: $k|S| \le k|N(S)| \implies |N(S)| \ge |S|$. Wegen $|A| = |B|$ (Folie~13) deckt das Matching ganz $A$ und ganz $B$ ab.}
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 16: Übungsphase
+	% -----------------------------------------------------------------------------
+	\section[Aufgaben]{Übungen und Übergang}
+	
+	\begin{frame}{Übungsphase (Partnerarbeit, ca.\ 15 Minuten)}
+		\small
+		\begin{enumerate}
+			\item \textbf{BFS-Zweifärbung \& LCA:} Betrachte den Graphen mit den Kanten $\{\text{S},\text{A}\}$, $\{\text{A},\text{B}\}$, $\{\text{A},\text{C}\}$, $\{\text{B},\text{D}\}$, $\{\text{C},\text{E}\}$, $\{\text{D},\text{E}\}$. Führe BFS ab $\text{S}$ mit Zweifärbung ($0, 1$, Nachbarn alphabetisch) aus. Finde den Farbkonflikt und rekonstruiere den ungeraden Kreis über die Vorgänger $p$ und den LCA.
+			\medskip
+			\item \textbf{Bipartit prüfen:} Entscheide jeweils: bipartit? Falls \emph{Ja}: Bipartition $(A, B)$ und Anzahl aller gültigen $2$-Färbungen. Falls \emph{Nein}: ein konkreter ungerader Kreis.
+			\begin{itemize}
+				\item[(a)] Würfelgraph $Q_3$ ($V = \{0,1\}^3$, Kante bei genau $1$ unterschiedlicher Koordinate).
+				\item[(b)] Quadrat $C_4 = (\text{A--B--C--D--A})$ zusammen mit einem isolierten Knoten $\text{E}$.
+				\item[(c)] $C_6 = (0 - 1 - 2 - 3 - 4 - 5 - 0)$ einmal mit Diagonale $\{0, 2\}$ und einmal mit $\{0, 3\}$.
+			\end{itemize}
+			\medskip
+			\item \textbf{$K_{r,s}$ (Verbindung zu Block~6):} Für welche Paare $(r, s)$ mit $r, s \ge 1$ besitzt $K_{r,s}$ (a) einen Eulerkreis, (b) einen offenen Eulerzug, (c) einen Hamiltonkreis?
+			\medskip
+			\item \textbf{Knobelaufgabe (Großer bipartiter Teilgraph):} Zeige: Jeder einfache Graph $G = (V, E)$ mit $m \ge 1$ besitzt einen bipartiten Teilgraphen mit \textbf{mindestens $\lceil m/2 \rceil$ Kanten}.\\
+			{\footnotesize\color{slate}(Tipp: Wähle eine Zerlegung $V = A \sqcup B$, die die Kantenzahl zwischen $A$ und $B$ maximiert, und prüfe, ob ein Knoten die Seite wechseln möchte.)}
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 17: Lösungsskizzen 1 und 2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 1 und 2)}
+		\small
+		\textbf{Aufgabe 1: BFS-Zweifärbung ab S}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Schichten \& Farben: $\text{S}\,(L_0, 0)$, $\text{A}\,(L_1, 1,\, p=\text{S})$, $\text{B}\,(L_2, 0,\, p=\text{A})$, $\text{C}\,(L_2, 0,\, p=\text{A})$, $\text{D}\,(L_3, 1,\, p=\text{B})$, $\text{E}\,(L_3, 1,\, p=\text{C})$.
+				\item Beim Entnehmen von \textbf{D} wird Kante $\{\text{D}, \text{E}\}$ geprüft: beide haben Farbe $1$ $\implies$ \textcolor{rust}{\textbf{Konflikt!}}
+				\item Rückwärts im Gleichschritt: $\text{D}\!\to\!\text{B}\!\to\!\text{A}$ und $\text{E}\!\to\!\text{C}\!\to\!\text{A}$ $\implies$ LCA ist \textbf{A}. Ungerader Kreis: \textbf{$(\text{A}, \text{B}, \text{D}, \text{E}, \text{C}, \text{A})$} (Länge $5$; Stiel $\text{S}$ bleibt draußen).
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 2: Bipartit prüfen}
+		\uncover<3->{%
+			\begin{itemize}
+				\item[(a)] $Q_3$: \textcolor{teal}{\textbf{Ja}} ($f(x_1,x_2,x_3) = (x_1+x_2+x_3)\bmod 2$; jede Kante kippt genau ein Bit). $A = \{(0,0,0),(0,1,1),(1,0,1),(1,1,0)\}$, $B =$ Rest; $c = 1 \implies 2$ Färbungen.
+				\item[(b)] $C_4 \sqcup \{\text{E}\}$: \textcolor{teal}{\textbf{Ja}} ($A = \{\text{A},\text{C},\text{E}\}$, $B = \{\text{B},\text{D}\}$); $c = 2$ Komponenten $\implies 2^2 = \mathbf{4}$ gültige $2$-Färbungen.
+				\item[(c)] $C_6 + \{0,2\}$: \textcolor{rust}{\textbf{Nein}}, Dreieck $(0, 1, 2, 0)$. \quad $C_6 + \{0,3\}$: \textcolor{teal}{\textbf{Ja}}, $A = \{0,2,4\}$, $B = \{1,3,5\}$, $2$ Färbungen (beide Endpunkte haben verschiedene Parität).
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 18: Lösungsskizzen 3 und 4
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 3 und 4)}
+		\small
+		\textbf{Aufgabe 3: $K_{r,s}$ ($r, s \ge 1$; zusammenhängend, Grade in $A$ sind $s$, in $B$ sind $r$)}
+		\uncover<2->{%
+			\begin{itemize}
+				\item[(a)] \emph{Eulerkreis:} alle Grade gerade $\iff$ \textbf{$r$ und $s$ beide gerade} ($r, s \ge 2$).
+				\item[(b)] \emph{Offener Eulerzug:} genau $2$ Knoten ungeraden Grades $\iff$ \textbf{$(r=1, s=1)$} oder \textbf{$(r=2,\, s\text{ ungerade})$} oder \textbf{$(s=2,\, r\text{ ungerade})$}.
+				\item[(c)] \emph{Hamiltonkreis:} \textbf{$r = s \ge 2$} (Notwendig: $|A|=|B|$ und $n \ge 3$; hinreichend: $(a_1, b_1, \dots, a_r, b_r, a_1)$).
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 4: Bipartiter Teilgraph mit mindestens $\lceil m/2 \rceil$ Kanten}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Wähle eine Zerlegung $V = A \sqcup B$ (unter endlich vielen), die die Kantenzahl $e(A, B)$ zwischen $A$ und $B$ \textbf{maximiert}.
+				\item Bezeichne für $u \in V$ die Nachbarn auf derselben Seite mit $d_{\text{gleich}}(u)$ und auf der anderen Seite mit $d_{\text{quer}}(u)$. Wäre $d_{\text{gleich}}(u) > d_{\text{quer}}(u)$, würde ein Seitenwechsel von $u$ die Zahl $e(A, B)$ echt erhöhen -- Widerspruch! Also gilt $d_{\text{quer}}(u) \ge d_{\text{gleich}}(u) \implies d_{\text{quer}}(u) \ge d(u)/2$ für alle $u \in V$.
+				\item Aufsummieren mit dem Handschlaglemma (Block~1):
+				$2\,e(A, B) = \sum_{u \in V} d_{\text{quer}}(u) \ge \frac{1}{2}\sum_{u \in V} d(u) = m \implies e(A, B) \ge \lceil m/2 \rceil$. \hfill $\square$
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 19: Übergang in Pause, CS-Teil und Block 9
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Übergang in die Pause und \texttt{06\_graph\_coloring} (Teil 2)}
+		\centering
+		\renewcommand{\arraystretch}{1.28}
+		\small
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			Mathematik (gerade bewiesen) & Informatik (gleich in \texttt{06\_graph\_coloring}) \\
+			\midrule
+			Komponentenweise $f(v) = 1 - f(u)$ & BFS-Zweifarb-Test über alle Komponenten \\
+			Konfliktkante in derselben Schicht $L_i$ & Rückgabe \texttt{False} in $O(n + m)$, Speicher $O(n)$ \\
+			Gleichschritt-Rücklauf via $p$ bis LCA & Optional: konkreten ungeraden Kreis liefern \\
+			Eindeutige Entscheidung ($\le 2$ vs.\ $\ge 3$) & Vergleich mit Greedy \& offene Aufgaben \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Jetzt: 20 Minuten Pause}
+			Danach folgen der Zweifarb-Test in \texttt{exercises/06\_graph\_coloring/task.py}, die Demo-Animationen und Puffer für offene Fragen. Morgen folgt \textbf{Block~9} (Abschlussblock \& Vertiefung)!
+		\end{exampleblock}
+	\end{frame}
+	
+\end{document}

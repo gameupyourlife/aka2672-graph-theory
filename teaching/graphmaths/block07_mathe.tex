@@ -1,0 +1,623 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+% Kopfzeile ohne die (hier immer leere) Unterabschnittsleiste
+\PassOptionsToPackage{subsection=false}{beamerouterthememiniframes}
+\usetheme{Berlin}
+
+% --- Platz auf den Folien: schmalere Ränder, kompaktere Abstände ---
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\AtBeginDocument{%
+	\setlength{\medskipamount}{4pt plus 2pt minus 2pt}%
+	\setlength{\smallskipamount}{2pt plus 1pt minus 1pt}%
+}
+\makeatletter
+\g@addto@macro\normalsize{\setlength\abovedisplayskip{4pt plus 2pt minus 2pt}\setlength\belowdisplayskip{4pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}}
+\g@addto@macro\small{\setlength\abovedisplayskip{3pt plus 2pt minus 2pt}\setlength\belowdisplayskip{3pt plus 2pt minus 2pt}\setlength\abovedisplayshortskip{2pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt minus 1pt}}
+\makeatother
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Farbpalette und Stile passend zu teaching/graphalgorithmen.tex sowie Block 1--6
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black,bg=navy!5!white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black,bg=teal!6!white}
+\setbeamercolor{block title alerted}{fg=white,bg=rust}
+\setbeamercolor{block body alerted}{fg=black,bg=rust!6!white}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+		\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+	\end{beamercolorbox}%
+}
+
+\tikzset{
+	vertex/.style={circle,draw=navy,fill=navy!6,minimum size=8.5mm,inner sep=0pt},
+	mini/.style={circle,draw=navy,fill=navy!6,minimum size=6.6mm,inner sep=0pt,font=\footnotesize},
+	selected vertex/.style={vertex,draw=teal,fill=teal!14},
+	warm vertex/.style={vertex,draw=rust,fill=rust!14},
+	navy vertex/.style={vertex,draw=navy,fill=navy!18},
+	edge/.style={draw=slate,semithick},
+	chosen/.style={draw=teal,very thick},
+	skip edge/.style={draw=rust,very thick,dashed},
+	arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+	\draw#2[overlay,chosen] (#1.center) circle[radius=5.4mm];%
+}
+
+% Pippis Sitzordnung als Pfad: A Pippi, B Tommy, C Annika, D Prusseliese
+\newcommand{\pathguests}{%
+	\node[vertex] (a) at (0,0) {A};
+	\node[vertex] (b) at (1.8,0) {B};
+	\node[vertex] (c) at (3.6,0) {C};
+	\node[vertex] (d) at (5.4,0) {D};
+	\draw[edge] (a) -- (b) -- (c) -- (d);
+}
+
+\title[Graphentheorie -- Block 7 (Mathe)]{Graphentheorie: Block 7}
+\subtitle{Mathematischer Teil: Graphfärbung I (Greedy und Schranken)}
+\author{Graphentheorie-Kurs der Aka Kunterbunt}
+\institute{Winterakademie 26/27 Teil 2 \textperiodcentered{} Oberwesel}
+\date{}
+
+\begin{document}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 1: Titel
+	% -----------------------------------------------------------------------------
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 2: Leitfragen
+	% -----------------------------------------------------------------------------
+	\section[Grundlagen]{Färbungen und chromatische Zahl}
+	
+	\begin{frame}{Leitfragen für Block 7 (Einheit 6a -- Mathematischer Teil)}
+		Wir arbeiten mit einfachen ungerichteten Graphen $G = (V, E)$, $n = |V|$, $m = |E|$ und der Nachbaranzahl $d(u)$. Farben sind nichtnegative ganze Zahlen $0, 1, 2, \dots$ (Tischnummern).
+		
+		\medskip
+		\begin{enumerate}
+			\item \textbf{Chromatische Zahl $\chi(G)$:} Wann ist eine Färbung gültig, und wie bestimmen wir $\chi(G)$ für einfache Graphenfamilien?
+			\medskip
+			\item \textbf{Untere \& obere Schranken:} Welche Größen zwingen viele Farben ($\omega(G)$, $\alpha(G)$), und welche Schranken garantiert ein gieriger Ansatz ($\Delta(G)+1$, $\Delta(G)$)?
+			\medskip
+			\item \textbf{Reihenfolge \& Heuristiken:} Warum hängt Greedy stark von der Knotenreihenfolge ab -- und hilft Welsh-Powell immer?
+		\end{enumerate}
+		\figurecaption{\texttt{greedy\_coloring()}, Validierung und \texttt{06\_graph\_coloring} folgen im CS-Teil; Zweifärbbarkeit (bipartit) folgt in Block~8 (6b).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 3: Problemanker Villa Kunterbunt
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Problemanker: Die Sitzordnung in der Villa Kunterbunt}
+		\centering
+		\begin{tikzpicture}[x=.95cm,y=.95cm]
+			\pathguests
+			\node[below=5.5mm,font=\footnotesize,text=slate] at (a) {Pippi};
+			\node[below=5.5mm,font=\footnotesize,text=slate] at (b) {Tommy};
+			\node[below=5.5mm,font=\footnotesize,text=slate] at (c) {Annika};
+			\node[below=5.5mm,font=\footnotesize,text=slate] at (d) {Prusseliese};
+		\end{tikzpicture}
+		\figurecaption{Eine Kante bedeutet: \enquote{Diese beiden Gäste sitzen an \textbf{verschiedenen Tischen}.}}
+		
+		\medskip
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\begin{exampleblock}{Verteilung 1 (2 Tische: 0 und 1)}
+					A $\mapsto 0$,\; B $\mapsto 1$,\; C $\mapsto 0$,\; D $\mapsto 1$.\\
+					Alle drei Kanten verbinden verschiedene Werte.
+				\end{exampleblock}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\begin{block}{Verteilung 2 (3 Tische: 0, 1 und 2)}
+					A $\mapsto 0$,\; D $\mapsto 0$,\; B $\mapsto 1$,\; C $\mapsto 2$.\\
+					Ebenfalls gültig -- aber ein Tisch zu viel!
+				\end{block}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		{\small\textbf{Fragestellung:} Wie finden wir möglichst wenige Farben, und woran beweisen wir, dass es \emph{noch weniger} unmöglich gibt?}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 4: Definition k-Färbung und chi(G)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Definition: Gültige Färbung und chromatische Zahl $\chi(G)$}
+		\begin{block}{Definition (Knotenfärbung)}
+			Sei $G = (V, E)$ ein endlicher einfacher ungerichteter Graph und $k \in \mathbb{N}_0$.
+			\begin{itemize}
+				\item Eine \textbf{gültige $k$-Färbung} ist eine Abbildung $f : V \to \{0, 1, \dots, k - 1\}$ mit
+				\[
+				f(u) \neq f(v) \qquad \text{für jede Kante } \{u, v\} \in E.
+				\]
+				\item $G$ heißt \textbf{$k$-färbbar}, wenn eine gültige $k$-Färbung existiert.
+				\item Die \textbf{chromatische Zahl} von $G$ ist $\displaystyle \chi(G) := \min\{k \in \mathbb{N}_0 : G \text{ ist } k\text{-färbbar}\}$.
+			\end{itemize}
+		\end{block}
+		
+		\small
+		\begin{itemize}
+			\item \textbf{Farbklassen:} Für jede Farbe $c$ enthält $V_c := \{u \in V : f(u) = c\}$ keine Kante -- $V_c$ ist eine \textbf{unabhängige Menge}. Eine $k$-Färbung zerlegt $V$ also in höchstens $k$ unabhängige Mengen.
+			\item \textbf{Validierung (wie im Skript):} Schlüsselmenge $= V$, keine Kante verbindet gleiche Farben; die Zahl der genutzten Farben ist $|f(V)|$. {\color{slate}(Sonderfall $n = 0$: $\chi = 0$.)}
+		\end{itemize}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 5: Grundlegende Graphenfamilien
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Chromatische Zahl für bekannte Graphenfamilien}
+		\centering
+		\small
+		\renewcommand{\arraystretch}{1.42}
+		\begin{tabular}{@{}lcl@{}}
+			\toprule
+			Graph ($n \ge 1$) & $\chi(G)$ & Kurze Begründung \\
+			\midrule
+			Kantenloser Graph ($m = 0$) & $\mathbf{1}$ & Alle Knoten erhalten Farbe $0$. \\
+			Wald / Baum mit $m \ge 1$ & $\mathbf{2}$ & Pro Komponente per BFS-Schicht: $f(v) := \operatorname{dist}(s, v) \bmod 2$. \\
+			Gerader Kreis $C_{2r}$ ($r \ge 2$) & $\mathbf{2}$ & Wechselnd $0, 1, 0, 1, \dots, 0, 1$; Schließkante gültig. \\
+			Ungerader Kreis $C_{2r+1}$ ($r \ge 1$) & $\mathbf{3}$ & $2$ Farben erzwingen $f(v_0)=f(v_{2r})$; mit $f(v_{2r})=2$ gültig. \\
+			Vollständiger Graph $K_n$ & $\mathbf{n}$ & Alle Paare verbunden $\implies$ paarweise verschiedene Farben. \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Hinweis zur BFS-Schichtfärbung bei Bäumen (aus Block~2)}
+			Nach dem Schicht-Lemma gilt für jede Kante $\{u, v\}$ in einem Baum $|i - j| \le 1$; weil ein Baum kreisfrei ist, liegt keine Kante \emph{innerhalb} einer Schicht ($i \neq j$). Also haben benachbarte Knoten stets verschiedene Parität!
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 6: Untere Schranken omega und alpha
+	% -----------------------------------------------------------------------------
+	\section[Schranken \& Greedy]{Untere Schranken, Greedy und Maximalgrad}
+	
+	\begin{frame}[shrink=8]{Untere Schranken: Clique $\omega(G)$ und Unabhängigkeitszahl $\alpha(G)$}
+		\small
+		Für $G = (V, E)$ mit $n \ge 1$ definieren wir:
+		\begin{itemize}
+			\item \textbf{Cliquenzahl $\omega(G)$:} größte Knotenanzahl $|Q|$ einer Teilmenge $Q \subseteq V$, in der je zwei verschiedene Knoten durch eine Kante verbunden sind.
+			\item \textbf{Unabhängigkeitszahl $\alpha(G)$:} größte Knotenanzahl $|I|$ einer unabhängigen Menge $I \subseteq V$ (keine Kante innerhalb von $I$).
+		\end{itemize}
+		
+		\begin{block}{Satz (Zwei untere Schranken)}
+			Für jeden einfachen Graphen $G$ mit $n \ge 1$ gilt:
+			\[
+			\chi(G) \;\ge\; \omega(G)
+			\qquad \text{und} \qquad
+			\chi(G) \;\ge\; \left\lceil \frac{n}{\alpha(G)} \right\rceil.
+			\]
+		\end{block}
+		
+		\textbf{Beweis:}
+		\begin{itemize}
+			\item \emph{Clique:} In einer Clique $Q$ der Größe $\omega(G)$ müssen alle Farben verschieden sein $\implies |f(V)| \ge |f(Q)| = \omega(G)$.
+			\item \emph{Farbklassen:} Bei einer gültigen $k$-Färbung gilt $|V_c| \le \alpha(G)$ für jede Klasse. Aufsummieren liefert $n = \sum_{c=0}^{k-1} |V_c| \le k \cdot \alpha(G)$, also $k \ge n / \alpha(G)$ und wegen $k \in \mathbb{N}$ sogar $k \ge \lceil n / \alpha(G) \rceil$. \hfill $\square$
+		\end{itemize}
+		\figurecaption{\textbf{Beispiel $C_5$:} $\omega(C_5) = 2$, aber $\alpha(C_5) = 2 \implies \chi(C_5) \ge \lceil 5/2 \rceil = 3$ (die zweite Schranke ist oft stärker!).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 7: Greedy abstrakt & Gültigkeitsbeweis
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Gierige Färbung (Greedy) und ihre Korrektheit}
+		\small
+		Gegeben sei eine feste Reihenfolge $\pi = (v_1, v_2, \dots, v_n)$, in der jeder Knoten aus $V$ genau einmal vorkommt.
+		\begin{itemize}
+			\item Für $i = 1, \dots, n$: Bilde die \textbf{Sperrmenge} der bereits gefärbten Nachbarn:
+			\[
+			S_i := \{\, f(u) : \{u, v_i\} \in E,\; u \in \{v_1, \dots, v_{i-1}\} \,\}.
+			\]
+			\item Weise die \textbf{kleinste freie Farbe} zu: $f(v_i) := \min(\mathbb{N}_0 \setminus S_i)$.
+		\end{itemize}
+		
+		\medskip
+		\begin{block}{Lemma (Invariante und Gültigkeit)}
+			Nach jedem Schritt $i \in \{1, \dots, n\}$ ist $f$ eine gültige Färbung des von $\{v_1, \dots, v_i\}$ induzierten Teilgraphen. Außerdem gilt $f(v_i) \le |S_i|$.
+		\end{block}
+		
+		\textbf{Beweis (Induktion über $i$):} Für $i = 1$ gibt es keine Kanten und $S_1 = \emptyset$, also $f(v_1) = 0 \le 0$. Im Schritt $i - 1 \to i$ bleiben frühere Kanten gültig; jede neue Kante $\{u, v_i\}$ mit früherem $u$ hat $f(u) \in S_i$, während $f(v_i) \notin S_i$ -- also $f(u) \neq f(v_i)$. Unter den $|S_i| + 1$ Zahlen $\{0, 1, \dots, |S_i|\}$ fehlt nach dem Schubfachprinzip mindestens eine in $S_i$, daher $f(v_i) \le |S_i|$. \hfill $\square$
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 8: Obere Schranke Delta(G) + 1
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Obere Schranke: Maximalgrad $\Delta(G) + 1$}
+		Bezeichne $\Delta(G) := \max_{u \in V} d(u)$ den \textbf{Maximalgrad} von $G$ (für $n \ge 1$).
+		
+		\medskip
+		\begin{block}{Satz (Greedy-Schranke)}
+			Für jeden einfachen Graphen $G$ mit $n \ge 1$ liefert Greedy in \textbf{jeder} Reihenfolge eine gültige Färbung mit höchstens $\Delta(G) + 1$ Farben. Insbesondere gilt:
+			\[
+			\omega(G) \;\le\; \chi(G) \;\le\; \Delta(G) + 1.
+			\]
+		\end{block}
+		
+		\small
+		\textbf{Beweis:} Bei jedem Schritt $i$ hat $v_i$ insgesamt $d(v_i)$ Nachbarn, also erst recht höchstens $d(v_i)$ bereits gefärbte Nachbarn:
+		\[
+		f(v_i) \;\le\; |S_i| \;\le\; d(v_i) \;\le\; \Delta(G).
+		\]
+		Damit liegen sämtliche vergebenen Farben in $\{0, 1, \dots, \Delta(G)\}$ -- einer Menge mit genau $\Delta(G) + 1$ Farben. \hfill $\square$
+		
+		\medskip
+		{\small\textbf{Scharf für:} vollständige Graphen $K_n$ ($\Delta = n - 1$, $\chi = n$) und ungerade Kreise $C_{2r+1}$ ($\Delta = 2$, $\chi = 3$).}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 9: Verschärfung Delta(G) & Brooks
+	% -----------------------------------------------------------------------------
+	\begin{frame}[shrink=6]{Verschärfung: Wann reichen sogar $\Delta(G)$ Farben?}
+		\small
+		\begin{block}{Satz (Nicht reguläre zusammenhängende Graphen)}
+			Ist $G$ zusammenhängend und nicht regulär (es gibt also einen Knoten $r \in V$ mit $d(r) < \Delta(G)$), so gilt:
+			\[
+			\chi(G) \;\le\; \Delta(G).
+			\]
+		\end{block}
+		
+		\textbf{Beweis (umgekehrte BFS-Reihenfolge aus Block~2!):}
+		\begin{itemize}
+			\item Wähle $r \in V$ mit $d(r) < \Delta(G)$ (wegen Zusammenhang und Nicht-Regularität gilt $\Delta(G) \ge 1$) und führe BFS ab $r$ aus.
+			\item Ordne $V$ nach \textbf{absteigendem} Abstand $\operatorname{dist}(r, v_1) \ge \dots \ge \operatorname{dist}(r, v_n) = 0$, sodass $v_n = r$.
+			\item Für jedes $i < n$ hat $v_i$ einen BFS-Vorgänger $p[v_i]$ mit echt kleinerem Abstand; $p[v_i]$ wird also erst \emph{nach} $v_i$ gefärbt. Somit sind höchstens $d(v_i) - 1 \le \Delta(G) - 1$ Nachbarn von $v_i$ schon gefärbt $\implies f(v_i) \le \Delta(G) - 1$.
+			\item Zuletzt gilt für $v_n = r$: $|S_n| \le d(r) \le \Delta(G) - 1 \implies f(r) \le \Delta(G) - 1$. Alle Farben liegen in $\{0, \dots, \Delta(G) - 1\}$. \hfill $\square$
+		\end{itemize}
+		
+		\begin{exampleblock}{Ausblick: Satz von Brooks (1941, ohne Beweis)}
+			Für \emph{jeden} zusammenhängenden Graphen gilt $\chi(G) \le \Delta(G)$, \textbf{außer} $G$ ist ein vollständiger Graph $K_n$ oder ein ungerader Kreis $C_{2r+1}$.
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 10: Reihenfolgeabhängigkeit auf Pippis Pfad
+	% -----------------------------------------------------------------------------
+	\section[Reihenfolgen]{Reihenfolgeabhängigkeit und Heuristiken}
+	
+	\begin{frame}{Greedy auf Pippis Sitzordnung: Reihenfolge zählt!}
+		{\small Vergleiche die Reihenfolgen \textbf{(1) A, B, C, D} und \textbf{(2) A, D, B, C} auf demselben Pfad.}
+		
+		\medskip
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.80cm,y=.80cm]
+					\pathguests
+					\currentvertex<2>{a}
+					\currentvertex<3>{d}
+					\currentvertex<4>{b}
+					\currentvertex<5>{c}
+					\node<2->[above=4.8mm,font=\small,text=teal] at (a) {\textbf{0}};
+					\node<3->[above=4.8mm,font=\small,text=teal] at (d) {\textbf{0}};
+					\node<4->[above=4.8mm,font=\small,text=navy] at (b) {\textbf{1}};
+					\node<5->[above=4.8mm,font=\small,text=rust] at (c) {\textbf{2}};
+				\end{tikzpicture}
+				\figurecaption{Reihenfolge (2): \textbf{A, D, B, C}\\
+					\uncover<5->{Farben $\{0, 1, 2\}$ -- \textbf{3 Tische}!}}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\centering
+				\small
+				\renewcommand{\arraystretch}{1.26}
+				\begin{tabular}{@{}clcl@{}}
+					\toprule
+					Schritt & Knoten & Sperrmenge $S_i$ & Farbe \\
+					\midrule
+					\stepvalue{2}{1} & \stepvalue{2}{A} & \stepvalue{2}{$\emptyset$} & \stepvalue{2}{\textbf{0}} \\
+					\stepvalue{3}{2} & \stepvalue{3}{D} & \stepvalue{3}{$\emptyset$ (C frei!)} & \stepvalue{3}{\textbf{0}} \\
+					\stepvalue{4}{3} & \stepvalue{4}{B} & \stepvalue{4}{$\{0\}$ (von A)} & \stepvalue{4}{\textbf{1}} \\
+					\stepvalue{5}{4} & \stepvalue{5}{C} & \stepvalue{5}{$\{0, 1\}$ (D, B)} & \stepvalue{5}{\textcolor{rust}{\textbf{2}}} \\
+					\bottomrule
+				\end{tabular}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{exampleblock}{Reihenfolge (1): A, B, C, D}
+			A $\mapsto 0$ ($S=\emptyset$),\quad B $\mapsto 1$ ($S=\{0\}$),\quad C $\mapsto 0$ ($S=\{1\}$),\quad D $\mapsto 1$ ($S=\{0\}$) $\implies$ nur \textbf{2 Tische}!
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 11: Existenz einer optimalen Greedy-Reihenfolge
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Satz: Es gibt immer eine optimale Greedy-Reihenfolge}
+		\begin{block}{Satz}
+			Für jeden endlichen einfachen Graphen $G = (V, E)$ existiert mindestens eine Knotenreihenfolge $\pi$, bei der Greedy \textbf{exakt $\chi(G)$ Farben} benötigt.
+		\end{block}
+		
+		\small
+		\uncover<2->{%
+			\textbf{Beweis:} Sei $f^* : V \to \{0, 1, \dots, \chi(G) - 1\}$ eine optimale Färbung mit Farbklassen $V_0, V_1, \dots, V_{\chi(G)-1}$.
+			Wähle eine Reihenfolge $\pi$, die zuerst alle Knoten aus $V_0$, dann alle aus $V_1$, usw.\ bis $V_{\chi(G)-1}$ auflistet (Reihenfolge innerhalb einer Klasse beliebig).
+			
+			\medskip
+			Wir zeigen per Induktion entlang $\pi$: Greedy vergibt an jeden Knoten $v$ eine Farbe \textbf{$f(v) \le f^*(v)$}.
+			\begin{itemize}
+				\item Liegt $v \in V_j$ (also $f^*(v) = j$), so können alle \emph{vor} $v$ stehenden Nachbarn $u$ von $v$ nicht in $V_j$ liegen (da $V_j$ unabhängig ist), also liegen sie in $V_0 \cup \dots \cup V_{j-1}$.
+				\item Nach Induktionsvoraussetzung gilt $f(u) \le f^*(u) \le j - 1$ für alle diese Nachbarn.
+				\item Daher liegt $j$ \textbf{nicht} in $S_v$, sodass Greedy $f(v) = \min(\mathbb{N}_0 \setminus S_v) \le j = f^*(v)$ wählt.
+			\end{itemize}
+			Somit nutzt Greedy höchstens (und wegen der Minimalität von $\chi(G)$ \emph{exakt}) $\chi(G)$ Farben. \hfill $\square$
+		}
+		\figurecaption{Haken: Um diese Reihenfolge $\pi$ zu bauen, müsste man eine optimale Färbung $f^*$ bereits kennen!}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 12: Wie schlecht kann Greedy werden? (Kronengraph)
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Wie schlecht kann Greedy werden? Der Kronengraph $H_r$}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.42\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.92cm,y=.95cm]
+					\node[selected vertex] (a1) at (0,1.6) {$a_1$};
+					\node[navy vertex] (a2) at (1.8,1.6) {$a_2$};
+					\node[warm vertex] (a3) at (3.6,1.6) {$a_3$};
+					\node[selected vertex] (b1) at (0,0) {$b_1$};
+					\node[navy vertex] (b2) at (1.8,0) {$b_2$};
+					\node[warm vertex] (b3) at (3.6,0) {$b_3$};
+					\draw[edge] (a1) -- (b2) (a1) -- (b3)
+					(a2) -- (b1) (a2) -- (b3)
+					(a3) -- (b1) (a3) -- (b2);
+					\node[above=4.8mm,font=\footnotesize,text=teal] at (a1) {0};
+					\node[above=4.8mm,font=\footnotesize,text=navy] at (a2) {1};
+					\node[above=4.8mm,font=\footnotesize,text=rust] at (a3) {2};
+					\node[below=4.8mm,font=\footnotesize,text=teal] at (b1) {0};
+					\node[below=4.8mm,font=\footnotesize,text=navy] at (b2) {1};
+					\node[below=4.8mm,font=\footnotesize,text=rust] at (b3) {2};
+				\end{tikzpicture}
+				\figurecaption{$H_3$ ($n=6$, $H_3 \cong C_6$): Kanten $\{a_i, b_j\}$ für alle $i \neq j$.}
+			\end{column}
+			\begin{column}{.54\textwidth}
+				\small
+				Für beliebiges $r \ge 2$ hat $H_r$ die $2r$ Knoten $a_1, \dots, a_r, b_1, \dots, b_r$ und alle Kanten $\{a_i, b_j\}$ mit $i \neq j$.
+				\begin{itemize}
+					\item \textbf{Optimal:} $\chi(H_r) = \mathbf{2}$ (alle $a_i \mapsto 0$, alle $b_j \mapsto 1$).
+					\item \textbf{Schlechte Reihenfolge:} $(a_1, b_1, a_2, b_2, \dots, a_r, b_r)$.
+					\begin{itemize}
+						\item $a_1 \mapsto 0$ und $b_1 \mapsto 0$ (weil $\{a_1, b_1\} \notin E$).
+						\item Per Induktion sieht $a_k$ die Nachbarn $b_1, \dots, b_{k-1}$ (Farben $0, \dots, k-2$) $\implies a_k \mapsto \mathbf{k - 1}$; analog $b_k \mapsto \mathbf{k - 1}$.
+					\end{itemize}
+					\item \textbf{Ergebnis:} Greedy verbraucht \textbf{$r$ Farben} statt $2$!
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		\begin{alertblock}{Fazit}
+			Das Verhältnis $\text{Greedy}(G,\pi) / \chi(G)$ kann \textbf{beliebig groß} ($r/2 \to \infty$) werden!
+		\end{alertblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 13: Welsh-Powell-Heuristik & Schranke
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Heuristik: Welsh-Powell (1967)}
+		\small
+		\textbf{Idee:} Färbe stark eingeschränkte Knoten (mit vielen Nachbarn) zuerst. Ordne $V$ also \textbf{absteigend nach Grad}:
+		\[
+		d(v_1) \;\ge\; d(v_2) \;\ge\; \dots \;\ge\; d(v_n)
+		\]
+		(Gleichstände im Kurs: in der Knotenreihenfolge des Graphen) und führe anschließend Greedy aus.
+		
+		\medskip
+		\begin{exampleblock}{Test auf Pippis Sitzordnung (\texttt{A--B--C--D})}
+			Grade: $d(\text{A}) = 1$, $d(\text{B}) = 2$, $d(\text{C}) = 2$, $d(\text{D}) = 1$ $\implies$ Reihenfolge \textbf{B, C, A, D}.\\
+			Greedy ergibt: B $\mapsto 0$, C $\mapsto 1$, A $\mapsto 1$, D $\mapsto 0$ (\textbf{2 Tische} -- optimal!).
+		\end{exampleblock}
+		
+		\medskip
+		\begin{block}{Satz (Welsh-Powell-Schranke)}
+			In jeder nach Grad absteigenden Reihenfolge verwendet Greedy höchstens
+			\[
+			\max_{1 \le i \le n} \min\!\big(i,\; d(v_i) + 1\big) \quad \text{Farben}.
+			\]
+			{\footnotesize\color{slate}\textbf{Beweis:} Bei Schritt $i$ sind höchstens $i - 1$ Knoten schon gefärbt \emph{und} höchstens $d(v_i)$ Nachbarn vorhanden; also $|S_i| \le \min(i - 1, d(v_i))$ und $f(v_i) \le \min(i - 1, d(v_i))$. Addition von $1$ (wegen Start bei $0$) liefert die Schranke. \hfill $\square$}
+		\end{block}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 14: Gegenbeispiel Welsh-Powell
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Auch Welsh-Powell ist nicht immer optimal!}
+		\begin{columns}[c,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\centering
+				\begin{tikzpicture}[x=.74cm,y=.78cm]
+					\node[mini] (l1) at (0,1.8) {$L_1$};
+					\node[mini] (l2) at (0,0.2) {$L_2$};
+					\node[mini,draw=teal,fill=teal!14] (b) at (1.2,1.0) {B};
+					\node[mini,draw=navy,fill=navy!14] (c) at (2.4,1.0) {C};
+					\node[mini,draw=rust,fill=rust!14] (d) at (3.6,1.0) {D};
+					\node[mini,draw=teal,fill=teal!14] (e) at (4.8,1.0) {E};
+					\node[mini] (l3) at (6.0,1.8) {$L_3$};
+					\node[mini] (l4) at (6.0,0.2) {$L_4$};
+					\draw[edge] (l1) -- (b) (l2) -- (b) (b) -- (c) -- (d) -- (e) (e) -- (l3) (e) -- (l4);
+					\node[above=4mm,font=\scriptsize,text=teal] at (b) {0};
+					\node[above=4mm,font=\scriptsize,text=teal] at (e) {0};
+					\node[above=4mm,font=\scriptsize,text=navy] at (c) {1};
+					\node[above=4mm,font=\scriptsize,text=rust] at (d) {2};
+				\end{tikzpicture}
+				\figurecaption{Ein \textbf{Baum} mit $n = 8$, $m = 7$, also \textbf{$\chi(G) = 2$}.\\
+					Grade: $d(\text{B})=d(\text{E})=3$, $d(\text{C})=d(\text{D})=2$, alle $d(L_i)=1$.}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\small
+				\textbf{Was passiert bei Welsh-Powell?}
+				\begin{enumerate}
+					\item Zuerst kommen \textbf{B} und \textbf{E} (Grad $3$): Da sie nicht benachbart sind, bekommen \emph{beide} Farbe $0$.
+					\item Danach folgen \textbf{C} und \textbf{D} (Grad $2$): Der erste (hier C) bekommt Farbe $1$. Der zweite (D) hat dann je einen Nachbarn mit $0$ und $1$ und \textbf{muss Farbe $2$ erhalten}!
+					\item Alle Blätter $L_i$ erhalten Farbe $1$.
+				\end{enumerate}
+				\smallskip
+				{\footnotesize\color{rust}Egal wie Gleichstände aufgelöst werden: Welsh-Powell braucht \textbf{immer 3 Farben} statt 2!}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		{\footnotesize\color{slate}\textbf{Seitenblick:} Die dynamische Heuristik \emph{DSatur} (Brélaz 1979) wählt stets den ungefärbten Knoten mit den meisten \emph{verschiedenen} Nachbarfarben -- sie färbt z.\,B.\ jeden Baum und jeden bipartiten Graphen optimal.}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 15: Ausblick & Kontrollfrage (Brücke zu 6b)
+	% -----------------------------------------------------------------------------
+	\section[Ausblick]{Ausblick und Brücke zu Block 8}
+	
+	\begin{frame}{Ausblick: Lücke zu $\omega(G)$, Komplexität und Zweifarben-Test}
+		\small
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{.48\textwidth}
+				\begin{block}{Dreiecksfrei mit großem $\chi(G)$}
+					Es gibt Graphen ohne einziges Dreieck ($\omega(G) = 2$) mit \textbf{beliebig großem} $\chi(G)$ (Mycielski-Konstruktion, 1955). Kleinstes Beispiel für $\chi = 4$: der \emph{Grötzsch-Graph} ($n = 11$, $m = 20$).
+				\end{block}
+			\end{column}
+			\begin{column}{.48\textwidth}
+				\begin{alertblock}{Komplexität (Entscheidung $k$-färbbar)}
+					\begin{itemize}
+						\item $k = 1$: trivial ($m = 0$).
+						\item $k = 2$: schnell in $O(n + m)$ (Block~8!).
+						\item $k \ge 3$: \textbf{NP-vollständig} (Karp 1972) -- daher Heuristiken!
+					\end{itemize}
+				\end{alertblock}
+			\end{column}
+		\end{columns}
+		
+		\medskip
+		{\small\textbf{Anwendungen:} Klausur-/Stundenplanung (Konfliktgraph), Registerallokation in Compilern, Mobilfunk-Frequenzen, Sudoku ($n = 81$, $\chi = 9$).}
+		
+		\medskip
+		\begin{exampleblock}{Kontrollfrage aus dem Skript (Brücke zu Block~8 / Einheit~6b)}
+			Wann genügt Greedy als Zweifarben-Test?\\
+			\uncover<2->{Liefert Greedy \textbf{höchstens 2 Farben}, ist $G$ garantiert zweifärbbar. Liefert Greedy \textbf{3 oder mehr Farben}, bleibt die Frage \emph{offen} -- wie Pippis Pfad mit \texttt{A, D, B, C} zeigt!}
+		\end{exampleblock}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 16: Übungsphase
+	% -----------------------------------------------------------------------------
+	\section[Aufgaben]{Übungen und Übergang}
+	
+	\begin{frame}{Übungsphase (Partnerarbeit, ca.\ 15 Minuten)}
+		\small
+		\begin{enumerate}
+			\item \textbf{Pippis Tischordnung mit Streit:} Ergänze im Pfad \texttt{A--B--C--D} die Kante $\{\text{A}, \text{C}\}$ (Pippi und Annika wollen auch getrennt sitzen). Führe Greedy aus für (a) \texttt{A, D, B, C} und (b) Welsh-Powell (Gleichstände alphabetisch). Bestimme $\chi(G)$, $\omega(G)$, $\alpha(G)$ und $\Delta(G) + 1$.
+			\medskip
+			\item \textbf{Kreis $C_5$:} Berechne $\omega(C_5)$, $\lceil n / \alpha(C_5) \rceil$ und $\Delta(C_5) + 1$. Kann Greedy bei \emph{irgendeiner} Knotenreihenfolge $4$ Farben auf $C_5$ vergeben? Begründe mit einem Satz aus dieser Stunde.
+			\medskip
+			\item \textbf{Stern $K_{1,r}$ ($r \ge 2$):} Berechne $\omega$, $\alpha$, $\lceil n / \alpha \rceil$, $\chi$, die grobe Schranke $\Delta + 1$ sowie die Welsh-Powell-Schranke $\max_{1 \le i \le n} \min(i, d(v_i) + 1)$.
+			\medskip
+			\item \textbf{Knobelaufgabe (Schranke aus der Kantenzahl $m$):} Zeige allein durch Zählen von Kanten zwischen den Farbklassen einer optimalen Färbung:
+			\[
+			\binom{\chi(G)}{2} \;\le\; m
+			\qquad\text{und daraus}\qquad
+			\chi(G) \;\le\; \frac{1 + \sqrt{1 + 8m}}{2}.
+			\]
+		\end{enumerate}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 17: Lösungsskizzen 1 und 2
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 1 und 2)}
+		\small
+		\textbf{Aufgabe 1: Pfad \texttt{A--B--C--D} mit Zusatzkante $\{\text{A}, \text{C}\}$}
+		\uncover<2->{%
+			\begin{itemize}
+				\item Grade: $d(\text{C}) = 3$, $d(\text{A}) = d(\text{B}) = 2$, $d(\text{D}) = 1$.
+				\item (a) \texttt{A, D, B, C}: A $\mapsto 0$, D $\mapsto 0$ (C noch ungefärbt), B $\mapsto 1$, C $\mapsto 2$ ($S=\{0,1\}$) $\implies$ \textbf{3 Farben}.
+				\item (b) Welsh-Powell (\texttt{C, A, B, D}): C $\mapsto 0$, A $\mapsto 1$, B $\mapsto 2$ ($S=\{0,1\}$), D $\mapsto 1$ $\implies$ \textbf{3 Farben}.
+				\item Kennzahlen: $\omega(G) = 3$ (Dreieck $\{\text{A},\text{B},\text{C}\}$), also $\chi(G) = \mathbf{3}$; $\alpha(G) = 2$ (z.\,B.\ $\{\text{A},\text{D}\}$); $\Delta(G)+1 = 4$ (nicht regulär $\implies \chi \le \Delta = 3$).
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 2: Schranken auf $C_5$}
+		\uncover<3->{%
+			\begin{itemize}
+				\item $\omega(C_5) = 2$ (kein Dreieck), $\alpha(C_5) = 2$ (z.\,B.\ $\{0,2\}$; drei Knoten im $C_5$ erzwingen eine Kante) $\implies \lceil 5/2 \rceil = 3$.
+				\item $\Delta(C_5) + 1 = 2 + 1 = 3$. Zusammen ergibt sich exakt $\chi(C_5) = \mathbf{3}$.
+				\item \textbf{4 Farben sind unmöglich:} Nach dem Greedy-Satz liefert Greedy in \emph{jeder} Reihenfolge höchstens $\Delta(C_5) + 1 = 3$ Farben!
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 18: Lösungsskizzen 3 und 4
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Lösungsskizzen (Aufgaben 3 und 4)}
+		\small
+		\textbf{Aufgabe 3: Sterngraph $K_{1,r}$ ($r \ge 2$, $n = r + 1$, $m = r$)}
+		\uncover<2->{%
+			\begin{itemize}
+				\item $\omega = 2$ (Baum mit Kanten), $\alpha = r$ (alle $r$ Blätter zusammen), $\lceil n/\alpha \rceil = \lceil (r+1)/r \rceil = 2$, $\chi = \mathbf{2}$.
+				\item Grobe Schranke: $\Delta + 1 = r + 1$ (für großes $r$ beliebig schlecht).
+				\item Welsh-Powell-Schranke: Grade sind $(r, 1, 1, \dots, 1)$. Für $i = 1$: $\min(1, r+1) = 1$; für alle $i \ge 2$: $\min(i, 1+1) = 2$. Maximum ist \textbf{$2 = \chi(K_{1,r})$} (scharf!).
+			\end{itemize}
+		}
+		
+		\medskip
+		\textbf{Aufgabe 4: Schranke über die Kantenzahl $m$}
+		\uncover<3->{%
+			\begin{itemize}
+				\item Sei $k := \chi(G)$ mit optimalen Farbklassen $V_0, \dots, V_{k-1}$. Zwischen je zwei verschiedenen Klassen $V_i, V_j$ ($i < j$) muss \textbf{mindestens eine Kante} liegen -- sonst könnte man $V_i$ und $V_j$ zusammenlegen und erhielte eine gültige $(k-1)$-Färbung (Widerspruch zur Minimalität von $k$).
+				\item Da diese Kanten paarweise verschieden sind, folgt $m \ge \binom{k}{2} = \frac{k(k-1)}{2}$, also $k^2 - k - 2m \le 0$.
+				\item Die quadratische Lösungsformel ergibt (wegen $k \ge 0$): $k \le \frac{1 + \sqrt{1 + 8m}}{2}$. \hfill $\square$
+			\end{itemize}
+		}
+	\end{frame}
+	
+	% -----------------------------------------------------------------------------
+	% Folie 19: Übergang in Pause und CS-Teil
+	% -----------------------------------------------------------------------------
+	\begin{frame}{Übergang in die Pause und \texttt{06\_graph\_coloring}}
+		\centering
+		\renewcommand{\arraystretch}{1.28}
+		\small
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			Mathematik (gerade bewiesen) & Informatik (gleich in \texttt{06\_graph\_coloring}) \\
+			\midrule
+			$f : V \to \{0, \dots, k-1\}$, gültige Kanten & Validierung (Schlüssel $= V$, Konfliktfreiheit) \\
+			$\min(\mathbb{N}_0 \setminus S_i)$ in fester Reihenfolge & \texttt{greedy\_coloring()} in $O(n + m)$ \\
+			Absteigende Grade, $\max_i \min(i, d(v_i)+1)$ & Welsh-Powell (Gleichstände: Graphenfolge) \\
+			Greedy $\le 2$ vs.\ $\ge 3$ Farben & Zweifarben-Test per BFS in \textbf{Block~8 (6b)} \\
+			\bottomrule
+		\end{tabular}
+		
+		\medskip
+		\begin{exampleblock}{Jetzt: 20 Minuten Pause}
+			Danach folgen die Informatik-Folien zu Einheit~6 (Greedy \& Welsh-Powell), \texttt{demo\_animation.py} und die Übung \texttt{exercises/06\_graph\_coloring/task.py}.
+		\end{exampleblock}
+	\end{frame}
+	
+\end{document}
