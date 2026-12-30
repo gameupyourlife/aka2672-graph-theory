@@ -81,6 +81,27 @@
 \institute{Graphentheorie-Kurs der Aka Kunterbunt}
 \date{}
 
+\AtBeginSection[]{%
+  \begingroup
+  \setbeamercolor{background canvas}{bg=navy!6!white}
+  \begin{frame}[plain]
+    \centering
+    {\large\color{slate}Einheit \insertsectionnumber\par}
+    \medskip
+    {\LARGE\bfseries\color{navy}\insertsection\par}
+  \end{frame}
+  \endgroup
+}
+
+\newcommand{\exercisecommands}[1]{%
+  \par\medskip
+  {\small
+    \textbf{Datei}\quad \texttt{exercises/#1/task.py}\par
+    \smallskip
+    \textbf{Test im Projektordner}\quad \texttt{python -m pytest exercises/#1}\par
+  }%
+}
+
 \begin{document}
 
 \begin{frame}[plain]
@@ -218,6 +239,18 @@
     \bottomrule
   \end{tabular}
   \figurecaption{Bei wenigen Kanten braucht die Adjazenzliste weniger Speicher.}
+\end{frame}
+
+\begin{frame}{Programmieraufgabe zum Brief- und Wegenetz}
+  \begin{enumerate}
+    \item Baue das ungerichtete Wegenetz mit \texttt{build\_bullerby\_graph}
+      und das gerichtete Briefnetz mit \texttt{build\_letter\_graph}.
+    \item Ermittle Grade, Gradfolge und Knoten mit ungeradem Grad.
+      Prüfe das Handschlaglemma und bestimme Ein- und Ausgangsgrade.
+    \item Erzeuge mit \texttt{adjacency\_matrix} die Matrix für eine
+      vorgegebene Knotenreihenfolge.
+  \end{enumerate}
+  \exercisecommands{01\_graph\_basics}
 \end{frame}
 
 \section[Suche]{Breiten- und Tiefensuche}
@@ -385,7 +418,7 @@
     \stepvalue{3}{\(\{D,E\}\)}\quad\stepvalue{4}{\(\{F\}\)}}
 \end{frame}
 
-\begin{frame}{Kreissuche merkt sich den aktiven Pfad}
+\begin{frame}{Zyklussuche merkt sich den aktiven Pfad}
   \begin{pseudocode}
     \textbf{für jeden} unentdeckten Start \(s\) \\
     \> \(s\) aktiv markieren und mit einem Nachbarzeiger ablegen \\
@@ -418,7 +451,7 @@
         \draw<3->[overlay,arc,chosen] (b) -- (c);
         \draw<4->[overlay,arc,skip edge] (c) -- (a);
       \end{tikzpicture}
-      \figurecaption{\uncover<4->{A ist noch aktiv. C nach A schließt den Kreis.}}
+      \figurecaption{\uncover<4->{A ist noch aktiv. C nach A schließt den Zyklus.}}
     \end{column}
     \begin{column}{.48\textwidth}
       \centering
@@ -441,6 +474,21 @@
   \end{columns}
   \centering
   \figurecaption{Ringe zeigen die aktiven Knoten.}
+\end{frame}
+
+\begin{frame}{Programmieraufgabe zur Graphsuche}
+  \small
+  \begin{enumerate}
+    \item Implementiere \texttt{bfs} mit einer Warteschlange.
+      Rekonstruiere mit \texttt{shortest\_path} einen kürzesten Weg.
+    \item Implementiere \texttt{dfs} mit einem Stapel. Vergleiche die
+      Besuchsfolge mit einer Kopie, die eine Warteschlange nutzt.
+    \item Bestimme Komponenten mit \texttt{connected\_components}
+      und prüfe den Zusammenhang mit \texttt{is\_connected}.
+    \item Durchsuche mit \texttt{has\_cycle} alle Komponenten nach
+      Zyklen in gerichteten und ungerichteten Graphen.
+  \end{enumerate}
+  \exercisecommands{02\_bfs\_dfs}
 \end{frame}
 
 \section[Kruskal]{Spannbäume und Kruskal}
@@ -480,7 +528,7 @@
     \> \> \(e\) an \(F\) anhängen \\
     \textbf{gib} \(F\) zurück
   \end{pseudocode}
-  \figurecaption{Eine erfolglose Vereinigung zeigt an, dass die Kante einen Kreis schließen würde.}
+  \figurecaption{Eine erfolglose Vereinigung zeigt an, dass die Kante einen Zyklus schließen würde.}
 \end{frame}
 
 \begin{frame}{Nur Kanten zwischen Komponenten übernehmen}
@@ -581,6 +629,18 @@
     \draw[chosen] (d) -- (e);
   \end{tikzpicture}
   \figurecaption{Je ein Baum pro Komponente. Vimmerby (F) bleibt als einzelner Knoten erhalten.}
+\end{frame}
+
+\begin{frame}{Programmieraufgabe zu Kruskal}
+  \begin{enumerate}
+    \item Implementiere \texttt{kruskal} mit \texttt{UnionFind}.
+      Initialisiere die Datenstruktur mit allen Knoten.
+    \item Summiere die ausgewählten Kantengewichte mit
+      \texttt{spanning\_tree\_weight}.
+    \item Vergleiche das Ergebnis für Lönneberga mit deiner Rechnung
+      und prüfe, was sich mit dem isolierten Knoten Vimmerby ändert.
+  \end{enumerate}
+  \exercisecommands{03\_spanning\_trees}
 \end{frame}
 
 \section[Wegkosten]{Kürzeste Wege}
@@ -745,6 +805,21 @@
     \uncover<4->{Die Kosten sinken in der Kontrollrunde weiter: negativer Zyklus.}}
 \end{frame}
 
+\begin{frame}{Programmieraufgabe zu kürzesten Wegen}
+  \small
+  \begin{enumerate}
+    \item Implementiere \texttt{dijkstra} mit einem Min-Heap.
+      Prüfe die Distanzen ab Katthult am Lönneberga-Graphen.
+    \item Rekonstruiere den Weg mit \texttt{reconstruct\_path}
+      und kombiniere beides in \texttt{shortest\_route}.
+    \item Vergleiche Dijkstra und BFS auf einem ungewichteten Gitter.
+      Untersuche das Beispiel mit einer negativen Kante in einer Kopie
+      von Dijkstra ohne Gewichtsprüfung.
+  \end{enumerate}
+  {\small\textbf{Optional}\quad Implementiere \texttt{bellman\_ford}.\par}
+  \exercisecommands{04\_shortest\_paths}
+\end{frame}
+
 \section[Euler/Hamilton]{Euler- und Hamiltonprobleme}
 \subsection{Existenztest und Suche}
 
@@ -769,7 +844,7 @@
         \hamiltonnodes
         \draw[chosen] (a) -- (b) -- (c) -- (d) -- (a);
       \end{tikzpicture}
-      \figurecaption{Hamiltonkreis A, B, C, D, A}
+      \figurecaption{Hamiltonzyklus A, B, C, D, A}
     \end{column}
   \end{columns}
   \centering
@@ -860,7 +935,7 @@
     \> \> \(v\) aus Pfad und aufPfad entfernen \\
     \> \textbf{gib} falsch zurück
   \end{pseudocode}
-  \figurecaption{Bei weniger als drei Knoten gibt es keinen Kreis. Starte sonst mit \([s]\) und \(\{s\}\).
+  \figurecaption{Bei weniger als drei Knoten gibt es keinen Zyklus. Starte sonst mit \([s]\) und \(\{s\}\).
     Hänge bei Erfolg \(s\) an den Pfad an.}
 \end{frame}
 
@@ -895,13 +970,26 @@
         \stepvalue{5}{\texttt{[A,B]}} & \stepvalue{5}{C anhängen} \\
         \stepvalue{6}{\texttt{[A,B,C]}} & \stepvalue{6}{D anhängen} \\
         \stepvalue{7}{\texttt{[A,B,C,D]}} & \stepvalue{7}{Rückkante D--A prüfen} \\
-        \stepvalue{8}{\texttt{[A,B,C,D,A]}} & \stepvalue{8}{Kreis zurückgeben} \\
+        \stepvalue{8}{\texttt{[A,B,C,D,A]}} & \stepvalue{8}{Zyklus zurückgeben} \\
         \bottomrule
       \end{tabular}
     \end{column}
   \end{columns}
   \centering
   \figurecaption{Beim Rückschritt verschwindet derselbe Knoten aus Pfad und Menge.}
+\end{frame}
+
+\begin{frame}{Programmieraufgabe zum Euler-Test}
+  \begin{enumerate}
+    \item Prüfe mit \texttt{edges\_connected}, ob alle Knoten mit
+      Kanten in derselben Komponente liegen.
+    \item Implementiere \texttt{has\_euler\_circuit}
+      und \texttt{has\_euler\_trail}.
+    \item Teste das Königsberger Brückenproblem und das Haus vom Nikolaus.
+  \end{enumerate}
+  {\small\textbf{Optional}\quad Suche mit \texttt{find\_hamiltonian\_cycle}
+    einen Hamiltonzyklus per Backtracking.\par}
+  \exercisecommands{05\_euler\_hamilton}
 \end{frame}
 
 \section[Färbung]{Graphfärbung}
@@ -1039,6 +1127,18 @@
   \textcolor{teal}{\textbf{Tisch 0}}\enspace Kling (A)\par
   \uncover<2->{\textcolor{rust}{\textbf{Tisch 1}}\enspace Donner-Karlsson (B) und Blom (C)}
   \figurecaption{\uncover<3->{B prüft die Kante zu C. Beide haben Farbe 1: keine Zweifärbung.}}
+\end{frame}
+
+\begin{frame}{Programmieraufgabe zur Graphfärbung}
+  \begin{enumerate}
+    \item Implementiere \texttt{greedy\_coloring},
+      \texttt{is\_valid\_coloring} und \texttt{number\_of\_colors}.
+    \item Bestimme für Pippis Gäste die nötige Tischzahl und
+      vergleiche die beiden Greedy-Reihenfolgen für den Pfad.
+    \item Prüfe mit \texttt{is\_bipartite} per Breitensuche,
+      ob ein Graph zweifärbbar ist.
+  \end{enumerate}
+  \exercisecommands{06\_graph\_coloring}
 \end{frame}
 
 \end{document}

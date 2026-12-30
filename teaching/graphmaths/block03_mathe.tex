@@ -157,7 +157,7 @@
 		
 		\begin{block}{Definition}
 			\begin{itemize}
-				\item Ein \textbf{Spannwald} von $G$ ist ein kreisfreier aufspannender Teilgraph $F = (V, E_F)$ ($E_F \subseteq E$), der \textbf{dieselben Zusammenhangskomponenten} wie $G$ besitzt. (Äquivalent: kreisfrei mit $|E_F| = n - c$.)
+				\item Ein \textbf{Spannwald} von $G$ ist ein zyklenfreier aufspannender Teilgraph $F = (V, E_F)$ ($E_F \subseteq E$), der \textbf{dieselben Zusammenhangskomponenten} wie $G$ besitzt. (Äquivalent: zyklenfrei mit $|E_F| = n - c$.)
 				\item Sein \textbf{Gesamtgewicht} ist $\displaystyle w(F) := \sum_{e \in E_F} w(e)$.
 				\item $F$ heißt \textbf{minimaler Spannwald (MSF)}, wenn $w(F) \le w(F')$ für jeden Spannwald $F'$ von $G$ gilt. Ist $G$ zusammenhängend ($c = 1$), heißt $F$ \textbf{minimaler Spannbaum (MST)}.
 			\end{itemize}
@@ -168,22 +168,22 @@
 	% -----------------------------------------------------------------------------
 	% Folie 5: Existenz und Warnung
 	% -----------------------------------------------------------------------------
-	\begin{frame}{Existenz und warum Kreiskontrolle allein nicht reicht}
+	\begin{frame}{Existenz und warum Zykluskontrolle allein nicht reicht}
 		\begin{columns}[T,onlytextwidth]
 			\begin{column}{.48\textwidth}
 				\begin{block}{Existenz}
 					Jeder endliche ungerichtete Graph $G$ besitzt mindestens einen minimalen Spannwald.
 				\end{block}
-				{\small\textbf{Begründung:} Entferne in $G$ wiederholt Kanten aus Kreisen (das erhält alle Komponenten), bis kein Kreis mehr vorliegt. So existiert mindestens ein Spannwald. Da $E$ endlich ist, gibt es nur endlich viele Spannwälder; mindestens einer nimmt das kleinste Gesamtgewicht an. \hfill $\square$}
+				{\small\textbf{Begründung:} Entferne in $G$ wiederholt Kanten aus Zyklen (das erhält alle Komponenten), bis kein Zyklus mehr vorliegt. So existiert mindestens ein Spannwald. Da $E$ endlich ist, gibt es nur endlich viele Spannwälder; mindestens einer nimmt das kleinste Gesamtgewicht an. \hfill $\square$}
 			\end{column}
 			\begin{column}{.48\textwidth}
-				\begin{alertblock}{Achtung: Kreiskontrolle genügt nicht!}
-					Im Katthult-Graph bilden auch $\{A,C\}$ (7) und $\{B,C\}$ (3) einen gültigen, kreisfreien Spannbaum -- aber mit Gesamtgewicht $10$ statt $5$.
+				\begin{alertblock}{Achtung: Zykluskontrolle genügt nicht!}
+					Im Katthult-Graph bilden auch $\{A,C\}$ (7) und $\{B,C\}$ (3) einen gültigen, zyklenfreien Spannbaum -- aber mit Gesamtgewicht $10$ statt $5$.
 				\end{alertblock}
 				\medskip
 				{\small\color{slate}\textbf{Zwei getrennte Aufgaben:}
 					\begin{itemize}
-						\item \emph{Kreisfreiheit} sichert die \textbf{Zulässigkeit}.
+						\item \emph{Zyklusfreiheit} sichert die \textbf{Zulässigkeit}.
 						\item \emph{Gewichtswahl} sichert die \textbf{Minimalität}.
 				\end{itemize}}
 			\end{column}
@@ -264,7 +264,7 @@
 				\begin{enumerate}
 					\item Da $e^* \in E$ und $T^*$ dieselben Komponenten wie $G$ hat, gibt es in $T^*$ einen eindeutigen Pfad $P$ von $u$ nach $v$.
 					\item Weil $P$ in $S$ beginnt und in $V \setminus S$ endet, überquert mindestens eine Kante $f \in E_P$ den Schnitt ($f \in E_{T^*} \cap \delta(S)$).
-					\item Hinzufügen von $e^*$ schließt den eindeutigen Kreis $C = P \cup \{e^*\}$; Entfernen von $f$ bricht $C$ wieder auf. Damit ist $T' = (T^* \setminus \{f\}) \cup \{e^*\}$ ein Spannwald von $G$.
+					\item Hinzufügen von $e^*$ schließt den eindeutigen Zyklus $C = P \cup \{e^*\}$; Entfernen von $f$ bricht $C$ wieder auf. Damit ist $T' = (T^* \setminus \{f\}) \cup \{e^*\}$ ein Spannwald von $G$.
 					\item Wegen $w(e^*) \le w(f)$ gilt:
 					$w(T') = w(T^*) - w(f) + w(e^*) \le w(T^*)$.
 					Da $T^*$ minimal ist, folgt $w(T') = w(T^*)$. \hfill $\square$
@@ -285,8 +285,8 @@
 					\node[font=\small,text=teal] at (0.3,1.6) {$S$};
 					\node[font=\small,text=navy] at (3.3,1.6) {$V \setminus S$};
 				\end{tikzpicture}
-				\figurecaption{Kreis $C = P \cup \{e^*\}$.\\
-					$f$ raus, $e^*$ rein $\implies$ gleicher Zusammenhang, kreisfrei.}
+				\figurecaption{Zyklus $C = P \cup \{e^*\}$.\\
+					$f$ raus, $e^*$ rein $\implies$ gleicher Zusammenhang, zyklenfrei.}
 			\end{column}
 		\end{columns}
 	\end{frame}
@@ -348,7 +348,7 @@
 				\end{tabular}
 			\end{column}
 		\end{columns}
-		\figurecaption{\uncover<4->{A--C würde einen Kreis schließen: Katthult und die Kirche sind über Gibberyd bereits verbunden. Gesamtgewicht: $2 + 3 = 5$.}}
+		\figurecaption{\uncover<4->{A--C würde einen Zyklus schließen: Katthult und die Kirche sind über Gibberyd bereits verbunden. Gesamtgewicht: $2 + 3 = 5$.}}
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
@@ -356,12 +356,12 @@
 	% -----------------------------------------------------------------------------
 	\begin{frame}{Korrektheit von Kruskal (1/2): Invariante und Schnitt}
 		\begin{block}{Schleifeninvariante}
-			Nach jedem Schritt $i \in \{0, \dots, m\}$ ist $A_i$ kreisfrei, und es existiert ein minimaler Spannwald $T^*$ von $G$ mit $A_i \subseteq E_{T^*}$.
+			Nach jedem Schritt $i \in \{0, \dots, m\}$ ist $A_i$ zyklenfrei, und es existiert ein minimaler Spannwald $T^*$ von $G$ mit $A_i \subseteq E_{T^*}$.
 		\end{block}
 		
 		\small
 		\begin{itemize}
-			\item \textbf{Induktionsanfang ($i = 0$):} $A_0 = \emptyset$ ist kreisfrei und in jedem existierenden MSF $T^*$ enthalten.
+			\item \textbf{Induktionsanfang ($i = 0$):} $A_0 = \emptyset$ ist zyklenfrei und in jedem existierenden MSF $T^*$ enthalten.
 			\item \textbf{Schritt ($i - 1 \to i$):} Betrachte $e_i = \{u, v\}$ und einen MSF $T^*$ mit $A_{i-1} \subseteq E_{T^*}$.
 			\begin{itemize}
 				\item \emph{Fall 1:} $u, v$ liegen schon in derselben Komponente von $(V, A_{i-1})$. Dann wird $e_i$ übersprungen ($A_i = A_{i-1}$), die Invariante gilt sofort weiter.
@@ -385,7 +385,7 @@
 		
 		\medskip
 		\begin{block}{Abschluss ($i = m$)}
-			Nach Schritt $m$ liegen die Endpunkte \emph{jeder} Kante aus $E$ in derselben Komponente von $F = (V, A_m)$. Damit hat $F$ dieselben $c$ Komponenten wie $G$ und ist kreisfrei -- also ein Spannwald mit $|A_m| = n - c$.
+			Nach Schritt $m$ liegen die Endpunkte \emph{jeder} Kante aus $E$ in derselben Komponente von $F = (V, A_m)$. Damit hat $F$ dieselben $c$ Komponenten wie $G$ und ist zyklenfrei -- also ein Spannwald mit $|A_m| = n - c$.
 			Nach der Invariante gilt $A_m \subseteq E_{T^*}$ für einen MSF $T^*$; wegen $|E_{T^*}| = n - c = |A_m|$ folgt $A_m = E_{T^*}$. \hfill $\square$
 		\end{block}
 	\end{frame}
@@ -393,7 +393,7 @@
 	% -----------------------------------------------------------------------------
 	% Folie 13: Spannwälder & negative Gewichte
 	% -----------------------------------------------------------------------------
-	\section[Vertiefung]{Spannwälder, Kreise und Prim}
+	\section[Vertiefung]{Spannwälder, Zyklen und Prim}
 	
 	\begin{frame}{Mehrere Komponenten und negative Kantengewichte}
 		\centering
@@ -421,11 +421,11 @@
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
-	% Folie 14: Kreis-Eigenschaft (Cycle Property)
+	% Folie 14: Zykluseigenschaft (Cycle Property)
 	% -----------------------------------------------------------------------------
-	\begin{frame}{Duales Prinzip: Die Kreis-Eigenschaft (\emph{Cycle Property})}
-		\begin{block}{Satz (Kreis-Eigenschaft)}
-			Sei $C$ ein Kreis in $G$ und $e_{\max} \in E_C$ eine Kante \textbf{maximalen Gewichts} auf $C$. Dann existiert ein minimaler Spannwald $T^*$ von $G$, der $e_{\max}$ \textbf{nicht} enthält.
+	\begin{frame}{Duales Prinzip: Die Zykluseigenschaft (\emph{Cycle Property})}
+		\begin{block}{Satz (Zykluseigenschaft)}
+			Sei $C$ ein Zyklus in $G$ und $e_{\max} \in E_C$ eine Kante \textbf{maximalen Gewichts} auf $C$. Dann existiert ein minimaler Spannwald $T^*$ von $G$, der $e_{\max}$ \textbf{nicht} enthält.
 			Ist $e_{\max}$ die \emph{streng schwerste} Kante auf $C$, so liegt sie in \emph{keinem} minimalen Spannwald.
 		\end{block}
 		
@@ -453,7 +453,7 @@
 			\midrule
 			\textbf{Kruskal} & Wald (viele Komponenten) & leichteste Kante zwischen zwei Komponenten & Schnitt-Eigenschaft \\
 			\textbf{Prim} & ein wachsender Baum $S$ (ab Startknoten $s$) & leichteste Kante aus $\delta(S)$ & Schnitt-Eigenschaft \\
-			\textbf{Reverse-Delete} & Start mit ganzem $G$, absteigend prüfen & schwerste Kante löschen, falls sie auf einem Kreis liegt & Kreis-Eigenschaft \\
+			\textbf{Reverse-Delete} & Start mit ganzem $G$, absteigend prüfen & schwerste Kante löschen, falls sie auf einem Zyklus liegt & Zykluseigenschaft \\
 			\bottomrule
 		\end{tabular}
 		
@@ -515,7 +515,7 @@
 		\textbf{Aufgabe 3: Maximaler Spannwald}
 		\uncover<2->{%
 			\begin{itemize}
-				\item Ersetze jedes Gewicht durch $w'(e) := -w(e)$ und führe Kruskal darauf aus (äquivalent: Kanten \emph{absteigend} nach $w$ sortieren und kreisfrei aufnehmen).
+				\item Ersetze jedes Gewicht durch $w'(e) := -w(e)$ und führe Kruskal darauf aus (äquivalent: Kanten \emph{absteigend} nach $w$ sortieren und zyklenfrei aufnehmen).
 				\item Da für jeden Spannwald $F$ gilt $w'(F) = -w(F)$, minimiert Kruskal genau dann $w'(F)$, wenn $w(F)$ maximiert wird.
 			\end{itemize}
 		}

@@ -114,7 +114,7 @@
 			\medskip
 			\item \textbf{Hamiltonprobleme (jeder \emph{Knoten} genau einmal):} Welche notwendigen und hinreichenden Bedingungen (Ore, Dirac) kennen wir?
 			\medskip
-			\item \textbf{Leicht vs.\ schwer:} Warum entscheidet man Euler in $O(n+m)$, während für Hamiltonkreise keine schnelle allgemeine Charakterisierung bekannt ist?
+			\item \textbf{Leicht vs.\ schwer:} Warum entscheidet man Euler in $O(n+m)$, während für Hamiltonzyklen keine schnelle allgemeine Charakterisierung bekannt ist?
 		\end{enumerate}
 		\figurecaption{Python-Prüfungen (\texttt{has\_euler\_trail}, \texttt{has\_euler\_circuit}), Backtracking und \texttt{05\_euler\_hamilton} folgen im CS-Teil.}
 	\end{frame}
@@ -141,7 +141,7 @@
 				\uncover<2->{%
 					\begin{exampleblock}{Lösung (offener Zug)}
 						$\text{D} \to \text{A} \to \text{B} \to \text{C} \to \text{A}$ (Tor -- Veranda -- Baum -- Gartenhaus -- Veranda).\\
-						Start $\neq$ Ende: \emph{kein} geschlossener Kreis!
+						Start $\neq$ Ende: \emph{kein} geschlossener Zyklus!
 					\end{exampleblock}
 				}
 				
@@ -217,14 +217,14 @@
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
-	% Folie 7: Kreis-Lemma & Hierholzers Idee
+	% Folie 7: Zykluslemma & Hierholzers Idee
 	% -----------------------------------------------------------------------------
-	\begin{frame}{Beweis ($\Leftarrow$, 1/2): Kreis-Lemma und Hierholzers Idee}
+	\begin{frame}{Beweis ($\Leftarrow$, 1/2): Zykluslemma und Hierholzers Idee}
 		\small
-		\begin{block}{Lemma (Kreis bei lauter geraden Graden)}
-			Hat ein endlicher einfacher Graph $H = (V, E_H)$ mit $E_H \neq \emptyset$ ausschließlich gerade Knotengrade, so enthält $H$ mindestens einen Kreis.
+		\begin{block}{Lemma (Zyklus bei lauter geraden Graden)}
+			Hat ein endlicher einfacher Graph $H = (V, E_H)$ mit $E_H \neq \emptyset$ ausschließlich gerade Knotengrade, so enthält $H$ mindestens einen Zyklus.
 		\end{block}
-		\textbf{Beweis:} Wähle einen Pfad $(u_0, \dots, u_k)$ maximaler Länge in $H$. Wegen $E_H \neq \emptyset$ gilt $k \ge 1$. Da $d_H(u_k) \ge 1$ gerade ist, folgt $d_H(u_k) \ge 2$: Es gibt einen Nachbarn $w \neq u_{k-1}$ von $u_k$. Wegen der Maximalität muss $w = u_j$ für ein $0 \le j \le k - 2$ auf dem Pfad liegen -- damit ist $(u_j, \dots, u_k, u_j)$ ein Kreis. \hfill $\square$
+		\textbf{Beweis:} Wähle einen Pfad $(u_0, \dots, u_k)$ maximaler Länge in $H$. Wegen $E_H \neq \emptyset$ gilt $k \ge 1$. Da $d_H(u_k) \ge 1$ gerade ist, folgt $d_H(u_k) \ge 2$: Es gibt einen Nachbarn $w \neq u_{k-1}$ von $u_k$. Wegen der Maximalität muss $w = u_j$ für ein $0 \le j \le k - 2$ auf dem Pfad liegen -- damit ist $(u_j, \dots, u_k, u_j)$ ein Zyklus. \hfill $\square$
 		
 		\medskip
 		\begin{columns}[c,onlytextwidth]
@@ -261,7 +261,7 @@
 		Voraussetzung: $m \ge 1$, $V_+$ liegt in einer Komponente, alle $d(u)$ sind gerade.
 		
 		\begin{enumerate}
-			\item \textbf{Maximalen Zug wählen:} Nach dem Kreis-Lemma existiert ein geschlossener Zug in $G$. Wähle unter allen geschlossenen Zügen in $G$ einen Zug $C$ mit \textbf{maximaler Kantenzahl} $|E_C| \le m$.
+			\item \textbf{Maximalen Zug wählen:} Nach dem Zykluslemma existiert ein geschlossener Zug in $G$. Wähle unter allen geschlossenen Zügen in $G$ einen Zug $C$ mit \textbf{maximaler Kantenzahl} $|E_C| \le m$.
 			\item \textbf{Widerspruch annehmen:} Sei $E_H := E \setminus E_C \neq \emptyset$ und $H := (V, E_H)$.
 			\begin{itemize}
 				\item \emph{Gerade Restgrade:} Da $C$ geschlossen ist, zählt jede Kante von $C$ paarweise an jedem Knoten $\implies d_H(u) = d_G(u) - d_C(u)$ ist \textbf{gerade} für alle $u \in V$.
@@ -312,7 +312,7 @@
 	% -----------------------------------------------------------------------------
 	\begin{frame}{Brücken-Lemma, Fleury vs.\ Hierholzer und gerichtet}
 		\small
-		Eine Kante $e \in E$ heißt \textbf{Brücke}, wenn $G - e$ echt mehr Zusammenhangskomponenten hat als $G$ (äquivalent: $e$ liegt auf \emph{keinem} Kreis).
+		Eine Kante $e \in E$ heißt \textbf{Brücke}, wenn $G - e$ echt mehr Zusammenhangskomponenten hat als $G$ (äquivalent: $e$ liegt auf \emph{keinem} Zyklus).
 		
 		\medskip
 		\begin{block}{Brücken-Lemma für gerade Grade}
@@ -329,9 +329,9 @@
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
-	% Folie 11: Problemanker Hamiltonkreis
+	% Folie 11: Problemanker Hamiltonzyklus
 	% -----------------------------------------------------------------------------
-	\section[Hamilton]{Hamiltonkreise}
+	\section[Hamilton]{Hamiltonzyklen}
 	
 	\begin{frame}{Problemanker: Pippis Runde durch alle Stationen}
 		\begin{columns}[c,onlytextwidth]
@@ -348,7 +348,7 @@
 				\textbf{Definition:}
 				\begin{itemize}
 					\item Ein \textbf{Hamiltonpfad} besucht jeden Knoten aus $V$ \emph{genau einmal}.
-					\item Ein \textbf{Hamiltonkreis} ist ein Kreis, der alle Knoten aus $V$ genau einmal besucht (erfordert $n \ge 3$).
+					\item Ein \textbf{Hamiltonzyklus} ist ein Zyklus, der alle Knoten aus $V$ genau einmal besucht (erfordert $n \ge 3$).
 				\end{itemize}
 				
 				\medskip
@@ -357,7 +357,7 @@
 				
 				\medskip
 				\uncover<3->{\begin{exampleblock}{Treffer}
-						$\text{A} \to \text{B} \to \text{C} \to \text{D} \to \text{A}$ (Kante $\{D, A\}$ schließt den Kreis!).
+						$\text{A} \to \text{B} \to \text{C} \to \text{D} \to \text{A}$ (Kante $\{D, A\}$ schließt den Zyklus!).
 				\end{exampleblock}}
 			\end{column}
 		\end{columns}
@@ -372,7 +372,7 @@
 		\renewcommand{\arraystretch}{1.38}
 		\begin{tabular}{@{}p{3.4cm}p{4.8cm}p{4.8cm}@{}}
 			\toprule
-			Eigenschaft & \textbf{Eulerzug / Eulerkreis} & \textbf{Hamiltonpfad / Hamiltonkreis} \\
+			Eigenschaft & \textbf{Eulerzug / Eulerkreis} & \textbf{Hamiltonpfad / Hamiltonzyklus} \\
 			\midrule
 			Pflichtbesuch & jede \textbf{Kante} genau einmal & jeder \textbf{Knoten} genau einmal \\
 			Wiederholungen & Knoten mehrfach erlaubt & Kanten dürfen ausgelassen werden \\
@@ -384,26 +384,26 @@
 		
 		\medskip
 		\begin{alertblock}{Kontrollfrage (Skript)}
-			Warum muss beim Prüfen eines Hamiltonkreises die \textbf{letzte Kante} überprüft werden?\\
-			\uncover<2->{Ein Pfad durch alle $n$ Knoten ist nur ein Hamilton\emph{pfad}. Erst die Kante vom letzten Knoten zurück zum Startknoten schließt ihn zum Hamilton\emph{kreis}.}
+			Warum muss beim Prüfen eines Hamiltonzyklus die \textbf{letzte Kante} überprüft werden?\\
+			\uncover<2->{Ein Pfad durch alle $n$ Knoten ist nur ein Hamilton\emph{pfad}. Erst die Kante vom letzten Knoten zurück zum Startknoten schließt ihn zum Hamilton\emph{zyklus}.}
 		\end{alertblock}
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
-	% Folie 13: Notwendige Bedingungen für Hamiltonkreise
+	% Folie 13: Notwendige Bedingungen für Hamiltonzyklen
 	% -----------------------------------------------------------------------------
-	\begin{frame}{Notwendige Bedingungen (Hamiltonkreis \emph{ausschließen})}
+	\begin{frame}{Notwendige Bedingungen (Hamiltonzyklus \emph{ausschließen})}
 		Bezeichne $c(H)$ die Anzahl der Zusammenhangskomponenten eines Graphen $H$ und $\delta(G) := \min_{u \in V} d(u)$ den Minimalgrad.
 		
 		\begin{block}{Satz (Komponentenschranke)}
-			Besitzt ein einfacher Graph $G = (V, E)$ einen Hamiltonkreis, so gilt $n \ge 3$, $\delta(G) \ge 2$ sowie für \textbf{jede} nichtleere echte Teilmenge $S \subsetneq V$:
+			Besitzt ein einfacher Graph $G = (V, E)$ einen Hamiltonzyklus, so gilt $n \ge 3$, $\delta(G) \ge 2$ sowie für \textbf{jede} nichtleere echte Teilmenge $S \subsetneq V$:
 			\[
 			c(G - S) \;\le\; |S|.
 			\]
 		\end{block}
 		
 		\small
-		\textbf{Beweis:} Enthält $G$ einen Hamiltonkreis $C$, so zerfällt $C$ beim Löschen von $k := |S|$ Knoten in höchstens $k$ Pfadabschnitte ($c(C - S) \le k$). Alle übrigen Kanten von $G - S$ können Komponenten nur \emph{verschmelzen}, nicht trennen $\implies c(G - S) \le c(C - S) \le |S|$. \hfill $\square$
+		\textbf{Beweis:} Enthält $G$ einen Hamiltonzyklus $C$, so zerfällt $C$ beim Löschen von $k := |S|$ Knoten in höchstens $k$ Pfadabschnitte ($c(C - S) \le k$). Alle übrigen Kanten von $G - S$ können Komponenten nur \emph{verschmelzen}, nicht trennen $\implies c(G - S) \le c(C - S) \le |S|$. \hfill $\square$
 		
 		\medskip
 		\begin{itemize}
@@ -423,17 +423,17 @@
 			\[
 			d(u) + d(v) \;\ge\; n,
 			\]
-			so besitzt $G$ einen Hamiltonkreis.
+			so besitzt $G$ einen Hamiltonzyklus.
 		\end{block}
 		
 		\medskip
 		\begin{exampleblock}{Korollar: Satz von Dirac (1952)}
-			Gilt in einem einfachen Graphen mit $n \ge 3$ für \emph{jeden} Knoten $d(u) \ge \frac{n}{2}$, so besitzt $G$ einen Hamiltonkreis.
+			Gilt in einem einfachen Graphen mit $n \ge 3$ für \emph{jeden} Knoten $d(u) \ge \frac{n}{2}$, so besitzt $G$ einen Hamiltonzyklus.
 			{\footnotesize\color{slate}(Beweis: Für alle $u \neq v$ gilt direkt $d(u) + d(v) \ge \frac{n}{2} + \frac{n}{2} = n$ $\implies$ anwenden von Ore. \hfill $\square$)}
 		\end{exampleblock}
 		
 		\medskip
-		{\small\textbf{Achtung (nur hinreichend, nicht notwendig!):} Der Kreis $C_5$ ($n = 5$, alle $d(u) = 2$) verletzt beide Bedingungen ($2 < 2{,}5$ und $2+2 = 4 < 5$) -- und ist dennoch trivial hamiltonsch.}
+		{\small\textbf{Achtung (nur hinreichend, nicht notwendig!):} Der Zyklus $C_5$ ($n = 5$, alle $d(u) = 2$) verletzt beide Bedingungen ($2 < 2{,}5$ und $2+2 = 4 < 5$) -- und ist dennoch trivial hamiltonsch.}
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
@@ -446,7 +446,7 @@
 				Angenommen, es gibt ein Gegenbeispiel ($n \ge 3$). Ergänze Kanten, solange der Graph \emph{nicht} hamiltonsch bleibt (die Gradbedingung bleibt erhalten!). Das ergibt einen kantenmaximalen nicht-hamiltonschen Graphen $G^*$.
 				
 				\smallskip
-				Da $K_n$ hamiltonsch ist, gibt es ein nicht benachbartes Paar $\{u, v\}$ in $G^*$. Nach Maximalität hat $G^* + \{u, v\}$ einen Hamiltonkreis, der $\{u, v\}$ nutzt -- also hat $G^*$ einen Hamiltonpfad $P = (v_1, v_2, \dots, v_n)$ mit $v_1 = u$, $v_n = v$.
+				Da $K_n$ hamiltonsch ist, gibt es ein nicht benachbartes Paar $\{u, v\}$ in $G^*$. Nach Maximalität hat $G^* + \{u, v\}$ einen Hamiltonzyklus, der $\{u, v\}$ nutzt -- also hat $G^*$ einen Hamiltonpfad $P = (v_1, v_2, \dots, v_n)$ mit $v_1 = u$, $v_n = v$.
 				
 				\smallskip
 				Definiere zwei Teilmengen von $\{2, \dots, n\}$ (Größe $n - 1$):
@@ -458,7 +458,7 @@
 					\item Es gilt $|I| = d_{G^*}(v_1)$ und $|J| = d_{G^*}(v_n)$.
 					\item Nach Voraussetzung gilt $|I| + |J| \ge n > n - 1 = |\{2, \dots, n\}|$.
 					\item Nach dem \textbf{Schubfachprinzip} existiert ein $i \in I \cap J$ (wegen $\{v_1, v_n\} \notin E_{G^*}$ ist $3 \le i \le n - 1$).
-					\item Dann ist $(v_1, \dots, v_{i-1}, v_n, \dots, v_i, v_1)$ ein Hamiltonkreis in $G^*$ -- \textbf{Widerspruch!} \hfill $\square$
+					\item Dann ist $(v_1, \dots, v_{i-1}, v_n, \dots, v_i, v_1)$ ein Hamiltonzyklus in $G^*$ -- \textbf{Widerspruch!} \hfill $\square$
 				\end{itemize}
 			\end{column}
 			\begin{column}{.36\textwidth}
@@ -476,7 +476,7 @@
 					\draw[chosen] (v1) to[bend left=42] node[above,font=\scriptsize,text=teal] {$i \in I$} (vi);
 					\draw[chosen] (vim1) to[bend right=42] node[below,font=\scriptsize,text=teal] {$i \in J$} (vn);
 				\end{tikzpicture}
-				\figurecaption{Die Kante $\{v_{i-1}, v_i\}$ wird durch $\{v_1, v_i\}$ und $\{v_{i-1}, v_n\}$ ersetzt: Der Pfad schließt sich zum Kreis.}
+				\figurecaption{Die Kante $\{v_{i-1}, v_i\}$ wird durch $\{v_1, v_i\}$ und $\{v_{i-1}, v_n\}$ ersetzt: Der Pfad schließt sich zum Zyklus.}
 			\end{column}
 		\end{columns}
 	\end{frame}
@@ -497,7 +497,7 @@
 				\end{exampleblock}
 			\end{column}
 			\begin{column}{.48\textwidth}
-				\begin{alertblock}{Hamiltonkreis (\textbf{NP-vollständig})}
+				\begin{alertblock}{Hamiltonzyklus (\textbf{NP-vollständig})}
 					\begin{itemize}
 						\item \emph{Verifikation} eines Kandidaten: schnell in $O(n)$ (alle Knoten verschieden, alle Kanten inkl.\ Rückkante vorhanden).
 						\item \emph{Suche} bei festem Start: bis zu $(n - 1)!$ Reihenfolgen ($\frac{(n-1)!}{2}$ verschiedene ungerichtete Runden) $\implies O(n!)$.
@@ -519,7 +519,7 @@
 			$20$ & $20$ & $\approx 1{,}2 \cdot 10^{17}$ \\
 			\bottomrule
 		\end{tabular}
-		\figurecaption{\textbf{Verwandtes Problem:} Die gewichtete Minimalvariante des Hamiltonkreises ist das \emph{Problem des Handlungsreisenden (TSP)}.}
+		\figurecaption{\textbf{Verwandtes Problem:} Die gewichtete Minimalvariante des Hamiltonzyklus ist das \emph{Problem des Handlungsreisenden (TSP)}.}
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
@@ -532,13 +532,13 @@
 		\begin{enumerate}
 			\item \textbf{Euler-Prüfungen:}
 			\begin{itemize}
-				\item[(a)] Besteht ein Graph aus zwei getrennten Dreiecken ($\text{A--B--C--A}$ und $\text{D--E--F--D}$), so gilt $u_{\mathrm{odd}} = 0$. Gibt es einen Eulerzug oder Eulerkreis?
+				\item[(a)] Besteht ein Graph aus zwei getrennten Dreiecken ($\text{A--B--C--A}$ und $\text{D--E--F--D}$), so gilt $u_{\mathrm{odd}} = 0$. Gibt es einen offenen Eulerzug oder einen Eulerkreis?
 				\item[(b)] Im vollständigen Graphen $K_4$ ($4$ Knoten, alle $d(u) = 3$): Wie viele Kanten musst du mindestens \emph{entfernen}, um einen Eulerzug bzw.\ einen Eulerkreis zu erhalten?
 			\end{itemize}
 			\medskip
-			\item \textbf{Hierholzer \& Hamilton auf der \enquote{Fliege}:} Betrachte die beiden Dreiecke $\text{A--B--C--A}$ und $\text{C--D--E--C}$ ($n = 5, m = 6$). Konstruiere einen Eulerkreis per Einsetzen ab $C = (\text{A}, \text{B}, \text{C}, \text{A})$. Besitzt der Graph einen Hamiltonkreis?
+			\item \textbf{Hierholzer \& Hamilton auf der \enquote{Fliege}:} Betrachte die beiden Dreiecke $\text{A--B--C--A}$ und $\text{C--D--E--C}$ ($n = 5, m = 6$). Konstruiere einen Eulerkreis per Einsetzen ab $C = (\text{A}, \text{B}, \text{C}, \text{A})$. Besitzt der Graph einen Hamiltonzyklus?
 			\medskip
-			\item \textbf{Notwendig vs.\ hinreichend:} Zeige mit $c(G - S) \le |S|$, dass der vollständig bipartite Graph $K_{2,3}$ keinen Hamiltonkreis besitzt. Prüfe außerdem Dirac und Ore für Pippis zweiten Gartenplan ($n = 4$, Quadrat mit Diagonale) und für $C_5$.
+			\item \textbf{Notwendig vs.\ hinreichend:} Zeige mit $c(G - S) \le |S|$, dass der vollständig bipartite Graph $K_{2,3}$ keinen Hamiltonzyklus besitzt. Prüfe außerdem Dirac und Ore für Pippis zweiten Gartenplan ($n = 4$, Quadrat mit Diagonale) und für $C_5$.
 			\medskip
 			\item \textbf{Knobelaufgabe (Verallgemeinerung von Euler):} Zeige: Ein zusammenhängender einfacher Graph mit genau $2k$ ($k \ge 1$) Knoten ungeraden Grades lässt sich in genau $k$ kantendisjunkte Züge zerlegen -- und in \emph{nicht weniger} als $k$.
 		\end{enumerate}
@@ -553,7 +553,7 @@
 		\uncover<2->{%
 			\begin{itemize}
 				\item[(a)] \textcolor{rust}{\textbf{Nein}} zu beidem: Zwar sind alle Grade gerade ($u_{\mathrm{odd}} = 0$), aber $V_+$ zerfällt in zwei Komponenten -- der Zusammenhangstest schlägt fehl.
-				\item[(b)] $K_4$ hat $u_{\mathrm{odd}} = 4$. \emph{Eulerzug:} \textbf{1 Kante} entfernen (zwei Knoten sinken auf Grad $2$, die anderen bleiben bei $3$, zusammenhängend $\implies u_{\mathrm{odd}} = 2$). \emph{Eulerkreis:} \textbf{2 disjunkte Kanten} entfernen (z.\,B.\ $\{A,B\}$ und $\{C,D\}$) $\implies$ es entsteht der Kreis $C_4$ ($u_{\mathrm{odd}} = 0$). {\color{slate}(In einem Multigraphen ginge analog: 2 disjunkte Kanten verdoppeln.)}
+				\item[(b)] $K_4$ hat $u_{\mathrm{odd}} = 4$. \emph{Eulerzug:} \textbf{1 Kante} entfernen (zwei Knoten sinken auf Grad $2$, die anderen bleiben bei $3$, zusammenhängend $\implies u_{\mathrm{odd}} = 2$). \emph{Eulerkreis:} \textbf{2 disjunkte Kanten} entfernen (z.\,B.\ $\{A,B\}$ und $\{C,D\}$) $\implies$ es entsteht der Zyklus $C_4$ ($u_{\mathrm{odd}} = 0$). {\color{slate}(In einem Multigraphen ginge analog: 2 disjunkte Kanten verdoppeln.)}
 			\end{itemize}
 		}
 		
@@ -563,7 +563,7 @@
 			\begin{itemize}
 				\item Restgraph $H$ nach $C = (\text{A}, \text{B}, \text{C}, \text{A})$ enthält genau das Dreieck $C' = (\text{C}, \text{D}, \text{E}, \text{C})$.
 				\item Einsetzen bei $\text{C}$ liefert den Eulerkreis \textbf{$(\text{A}, \text{B}, \text{C}, \text{D}, \text{E}, \text{C}, \text{A})$} (alle $6$ Kanten einmal).
-				\item \textbf{Kein Hamiltonkreis:} Mit $S = \{\text{C}\}$ gilt $c(G - S) = 2 > 1 = |S|$ (Gelenkpunkt C!).
+				\item \textbf{Kein Hamiltonzyklus:} Mit $S = \{\text{C}\}$ gilt $c(G - S) = 2 > 1 = |S|$ (Gelenkpunkt C!).
 			\end{itemize}
 		}
 	\end{frame}

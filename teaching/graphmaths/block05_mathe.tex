@@ -331,15 +331,15 @@
 		Betrachte die Kanten $E_p := \{(p[v], v) : v \in V,\, p[v] \neq \text{--}\}$.
 		
 		\begin{block}{Satz (Vorgängerbaum ohne negative Zyklen)}
-			Gibt es keinen von $s$ erreichbaren negativen Zyklus, so ist $E_p$ zu \emph{jedem} Zeitpunkt kreisfrei. Nach Konvergenz (Ende der Runden) ist $E_p$ ein gerichteter \textbf{Kürzeste-Wege-Baum} mit Wurzel $s$ auf allen erreichbaren Knoten.
+			Gibt es keinen von $s$ erreichbaren negativen Zyklus, so ist $E_p$ zu \emph{jedem} Zeitpunkt zyklenfrei. Nach Konvergenz (Ende der Runden) ist $E_p$ ein gerichteter \textbf{Kürzeste-Wege-Baum} mit Wurzel $s$ auf allen erreichbaren Knoten.
 		\end{block}
 		
 		\textbf{Beweis (Idee per Teleskopsumme):}
 		\begin{itemize}
-			\item \emph{Kreisfreiheit:} Angenommen, die erste zyklusschließende Relaxation $(u, v)$ mit $d_{\text{vor}}[u] + w(u, v) < d_{\text{alt}}[v]$ setzt $p[v] \gets u$ und schließt einen Zyklus $Z = (v = x_0, x_1, \dots, x_t = u, v)$ in $E_p$. Für jede ältere Kante $(x_{i-1}, x_i)$ von $Z$ wurde $d[x_i]$ seitdem nicht verändert, während $d[x_{i-1}]$ höchstens gefallen ist: also $d_{\text{vor}}[x_i] - d_{\text{vor}}[x_{i-1}] \ge w(x_{i-1}, x_i)$. Aufsummieren ergibt $d_{\text{vor}}[u] - d_{\text{alt}}[v] \ge w(P_{vu})$. Zusammen mit $w(u, v) < d_{\text{alt}}[v] - d_{\text{vor}}[u]$ folgt $w(Z) = w(P_{vu}) + w(u, v) < 0$ -- Widerspruch!
+			\item \emph{Zyklusfreiheit:} Angenommen, die erste zyklusschließende Relaxation $(u, v)$ mit $d_{\text{vor}}[u] + w(u, v) < d_{\text{alt}}[v]$ setzt $p[v] \gets u$ und schließt einen Zyklus $Z = (v = x_0, x_1, \dots, x_t = u, v)$ in $E_p$. Für jede ältere Kante $(x_{i-1}, x_i)$ von $Z$ wurde $d[x_i]$ seitdem nicht verändert, während $d[x_{i-1}]$ höchstens gefallen ist: also $d_{\text{vor}}[x_i] - d_{\text{vor}}[x_{i-1}] \ge w(x_{i-1}, x_i)$. Aufsummieren ergibt $d_{\text{vor}}[u] - d_{\text{alt}}[v] \ge w(P_{vu})$. Zusammen mit $w(u, v) < d_{\text{alt}}[v] - d_{\text{vor}}[u]$ folgt $w(Z) = w(P_{vu}) + w(u, v) < 0$ -- Widerspruch!
 			\item \emph{Pfadkosten am Ende:} Da keine Kante mehr relaxierbar ist, gilt $d[v] \le d[p[v]] + w(p[v], v) \le d[v]$, also \textbf{Gleichheit}. Rückwärtslaufen ab $v$ kann keinen Zyklus bilden, endet bei $s$ ($d[s] = 0$) und summiert sich zu $d[v] = \operatorname{dist}(s, v)$. \hfill $\square$
 		\end{itemize}
-		\figurecaption{Selbst bei Null-Gewichts-Zyklen bleibt $E_p$ kreisfrei, weil nur \emph{echte} Verbesserungen ($<$) den Vorgänger ändern.}
+		\figurecaption{Selbst bei Null-Gewichts-Zyklen bleibt $E_p$ zyklenfrei, weil nur \emph{echte} Verbesserungen ($<$) den Vorgänger ändern.}
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------

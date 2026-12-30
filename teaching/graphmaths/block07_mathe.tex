@@ -184,15 +184,15 @@
 			\midrule
 			Kantenloser Graph ($m = 0$) & $\mathbf{1}$ & Alle Knoten erhalten Farbe $0$. \\
 			Wald / Baum mit $m \ge 1$ & $\mathbf{2}$ & Pro Komponente per BFS-Schicht: $f(v) := \operatorname{dist}(s, v) \bmod 2$. \\
-			Gerader Kreis $C_{2r}$ ($r \ge 2$) & $\mathbf{2}$ & Wechselnd $0, 1, 0, 1, \dots, 0, 1$; Schließkante gültig. \\
-			Ungerader Kreis $C_{2r+1}$ ($r \ge 1$) & $\mathbf{3}$ & $2$ Farben erzwingen $f(v_0)=f(v_{2r})$; mit $f(v_{2r})=2$ gültig. \\
+			Gerader Zyklus $C_{2r}$ ($r \ge 2$) & $\mathbf{2}$ & Wechselnd $0, 1, 0, 1, \dots, 0, 1$; Schließkante gültig. \\
+			Ungerader Zyklus $C_{2r+1}$ ($r \ge 1$) & $\mathbf{3}$ & $2$ Farben erzwingen $f(v_0)=f(v_{2r})$; mit $f(v_{2r})=2$ gültig. \\
 			Vollständiger Graph $K_n$ & $\mathbf{n}$ & Alle Paare verbunden $\implies$ paarweise verschiedene Farben. \\
 			\bottomrule
 		\end{tabular}
 		
 		\medskip
 		\begin{exampleblock}{Hinweis zur BFS-Schichtfärbung bei Bäumen (aus Block~2)}
-			Nach dem Schicht-Lemma gilt für jede Kante $\{u, v\}$ in einem Baum $|i - j| \le 1$; weil ein Baum kreisfrei ist, liegt keine Kante \emph{innerhalb} einer Schicht ($i \neq j$). Also haben benachbarte Knoten stets verschiedene Parität!
+			Nach dem Schicht-Lemma gilt für jede Kante $\{u, v\}$ in einem Baum $|i - j| \le 1$; weil ein Baum zyklenfrei ist, liegt keine Kante \emph{innerhalb} einer Schicht ($i \neq j$). Also haben benachbarte Knoten stets verschiedene Parität!
 		\end{exampleblock}
 	\end{frame}
 	
@@ -270,7 +270,7 @@
 		Damit liegen sämtliche vergebenen Farben in $\{0, 1, \dots, \Delta(G)\}$ -- einer Menge mit genau $\Delta(G) + 1$ Farben. \hfill $\square$
 		
 		\medskip
-		{\small\textbf{Scharf für:} vollständige Graphen $K_n$ ($\Delta = n - 1$, $\chi = n$) und ungerade Kreise $C_{2r+1}$ ($\Delta = 2$, $\chi = 3$).}
+		{\small\textbf{Scharf für:} vollständige Graphen $K_n$ ($\Delta = n - 1$, $\chi = n$) und ungerade Zyklen $C_{2r+1}$ ($\Delta = 2$, $\chi = 3$).}
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
@@ -294,7 +294,7 @@
 		\end{itemize}
 		
 		\begin{exampleblock}{Ausblick: Satz von Brooks (1941, ohne Beweis)}
-			Für \emph{jeden} zusammenhängenden Graphen gilt $\chi(G) \le \Delta(G)$, \textbf{außer} $G$ ist ein vollständiger Graph $K_n$ oder ein ungerader Kreis $C_{2r+1}$.
+			Für \emph{jeden} zusammenhängenden Graphen gilt $\chi(G) \le \Delta(G)$, \textbf{außer} $G$ ist ein vollständiger Graph $K_n$ oder ein ungerader Zyklus $C_{2r+1}$.
 		\end{exampleblock}
 	\end{frame}
 	
@@ -532,7 +532,7 @@
 		\begin{enumerate}
 			\item \textbf{Pippis Tischordnung mit Streit:} Ergänze im Pfad \texttt{A--B--C--D} die Kante $\{\text{A}, \text{C}\}$ (Pippi und Annika wollen auch getrennt sitzen). Führe Greedy aus für (a) \texttt{A, D, B, C} und (b) Welsh-Powell (Gleichstände alphabetisch). Bestimme $\chi(G)$, $\omega(G)$, $\alpha(G)$ und $\Delta(G) + 1$.
 			\medskip
-			\item \textbf{Kreis $C_5$:} Berechne $\omega(C_5)$, $\lceil n / \alpha(C_5) \rceil$ und $\Delta(C_5) + 1$. Kann Greedy bei \emph{irgendeiner} Knotenreihenfolge $4$ Farben auf $C_5$ vergeben? Begründe mit einem Satz aus dieser Stunde.
+			\item \textbf{Zyklus $C_5$:} Berechne $\omega(C_5)$, $\lceil n / \alpha(C_5) \rceil$ und $\Delta(C_5) + 1$. Kann Greedy bei \emph{irgendeiner} Knotenreihenfolge $4$ Farben auf $C_5$ vergeben? Begründe mit einem Satz aus dieser Stunde.
 			\medskip
 			\item \textbf{Stern $K_{1,r}$ ($r \ge 2$):} Berechne $\omega$, $\alpha$, $\lceil n / \alpha \rceil$, $\chi$, die grobe Schranke $\Delta + 1$ sowie die Welsh-Powell-Schranke $\max_{1 \le i \le n} \min(i, d(v_i) + 1)$.
 			\medskip

@@ -106,7 +106,7 @@
 			\medskip
 			\item \textbf{Kürzeste Wege in Kantenanzahl:} Warum liefert die Breitensuche (BFS) stets den echten Abstand $\operatorname{dist}(s, v)$?
 			\medskip
-			\item \textbf{Kreise \& Bäume:} Wie erkennen wir Kreise mit dem aktiven Pfad (DFS), und warum gilt in jedem Baum $m = n - 1$?
+			\item \textbf{Zyklen \& Bäume:} Wie erkennen wir Zyklen mit dem aktiven Pfad (DFS), und warum gilt in jedem Baum $m = n - 1$?
 		\end{enumerate}
 		
 		\figurecaption{Warteschlange, Stapel, Pseudocode und Programmierübung \texttt{02\_bfs\_dfs} folgen im anschließenden CS-Teil.}
@@ -292,7 +292,7 @@
 				\begin{block}{Eigenschaft der Vorgängerkanten}
 					Die Vorgängerkanten bilden einen Baum auf allen von $s$ erreichbaren Knoten. Jeder Pfad von $s$ zu $v$ darin hat Länge $d[v] = \operatorname{dist}(s, v)$.
 				\end{block}
-				{\footnotesize\color{slate}Denn für jedes $v \neq s$ gilt $d[p[v]] = d[v] - 1$: Rückwärtslaufen verringert $d$ streng monoton, schließt Kreise aus und endet bei $s$.}
+				{\footnotesize\color{slate}Denn für jedes $v \neq s$ gilt $d[p[v]] = d[v] - 1$: Rückwärtslaufen verringert $d$ streng monoton, schließt Zyklen aus und endet bei $s$.}
 			\end{column}
 		\end{columns}
 		
@@ -305,7 +305,7 @@
 	% -----------------------------------------------------------------------------
 	% Folie 10: Tiefensuche und die drei Knotenzustände
 	% -----------------------------------------------------------------------------
-	\section[Tiefensuche]{Tiefensuche und Kreise}
+	\section[Tiefensuche]{Tiefensuche und Zyklen}
 	
 	\begin{frame}{Tiefensuche (DFS) und die drei Knotenzustände}
 		\begin{columns}[c,onlytextwidth]
@@ -338,9 +338,9 @@
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
-	% Folie 11: Gerichtete Kreiserkennung
+	% Folie 11: Gerichtete Zykluserkennung
 	% -----------------------------------------------------------------------------
-	\begin{frame}{Gerichtete Kreiserkennung mit dem aktiven Pfad}
+	\begin{frame}{Gerichtete Zykluserkennung mit dem aktiven Pfad}
 		\begin{columns}[c,onlytextwidth]
 			\begin{column}{.48\textwidth}
 				\centering
@@ -374,7 +374,7 @@
 		\end{columns}
 		
 		\medskip
-		\begin{block}{Satz (Gerichtete Kreiserkennung)}
+		\begin{block}{Satz (Gerichtete Zykluserkennung)}
 			Ein gerichteter Graph enthält genau dann einen Zyklus, wenn eine DFS (mit Neustart bei jedem unbesuchten Knoten) eine Kante $(u, v)$ zu einem noch \textbf{aktiven} Knoten $v$ findet.
 		\end{block}
 		{\small\textbf{Beweis ($\Leftarrow$):} Da $v$ noch aktiv ist, liegt $v$ vor $u$ auf dem aktiven Pfad $v \to \dots \to u$. Mit $(u, v)$ entsteht der gerichtete Zyklus $(v, \dots, u, v)$.}
@@ -383,7 +383,7 @@
 	% -----------------------------------------------------------------------------
 	% Folie 12: Beweis (Hinrichtung) & ungerichteter Fall
 	% -----------------------------------------------------------------------------
-	\begin{frame}{Beweis der Kreiserkennung und ungerichteter Fall}
+	\begin{frame}{Beweis der Zykluserkennung und ungerichteter Fall}
 		\small
 		\begin{block}{Beweis ($\Rightarrow$, gerichteter Fall)}
 			Enthält $G$ einen Zyklus $Z = (z_0, z_1, \dots, z_{r-1}, z_0)$, sei $z_i$ der Knoten von $Z$, den DFS als \textbf{ersten} betritt. In diesem Moment sind alle weiteren Knoten auf dem Weg $z_i = x_0 \to x_1 \to \dots \to x_{r-1} = z_{i-1}$ unbesucht.
@@ -395,8 +395,8 @@
 		\begin{exampleblock}{Ungerichteter Fall (einfacher Graph)}
 			\begin{itemize}
 				\item Jede Kante $\{u, v\}$ ist in beiden Richtungen lesbar: Die unmittelbare Vorgängerkante $\{u, p[u]\}$ wird \textbf{übersprungen}.
-				\item Ein Kreis entsteht genau dann, wenn DFS auf einen bereits besuchten Nachbarn $w \neq p[u]$ trifft.
-				\item {\footnotesize\color{slate}(Beweis: Wird im Kreis $Z$ ($r \ge 3$) zuerst $z_i$ und als nächster Kreisnachbar $z_{i+1}$ betreten, erreicht DFS $z_{i-1}$ über den unbesuchten Restpfad noch vor Abschluss von $z_{i+1}$ -- also gilt $p[z_{i-1}] \neq z_i$, und $\{z_{i-1}, z_i\}$ wird erkannt. Umgekehrt ist jeder besuchte Nachbar $w \neq p[u]$ noch aktiv.)}
+				\item Ein Zyklus entsteht genau dann, wenn DFS auf einen bereits besuchten Nachbarn $w \neq p[u]$ trifft.
+				\item {\footnotesize\color{slate}(Beweis: Wird im Zyklus $Z$ ($r \ge 3$) zuerst $z_i$ und als nächster Nachbar im Zyklus $z_{i+1}$ betreten, erreicht DFS $z_{i-1}$ über den unbesuchten Restpfad noch vor Abschluss von $z_{i+1}$ -- also gilt $p[z_{i-1}] \neq z_i$, und $\{z_{i-1}, z_i\}$ wird erkannt. Umgekehrt ist jeder besuchte Nachbar $w \neq p[u]$ noch aktiv.)}
 			\end{itemize}
 		\end{exampleblock}
 	\end{frame}
@@ -407,19 +407,19 @@
 	\section[Bäume]{Bäume und Wälder}
 	
 	\begin{frame}{Bäume: Vier äquivalente Beschreibungen}
-		Zur Erinnerung aus Block~1: Ein \textbf{Wald} ist ein kreisfreier ungerichteter Graph; ein zusammenhängender Wald heißt \textbf{Baum}.
+		Zur Erinnerung aus Block~1: Ein \textbf{Wald} ist ein zyklenfreier ungerichteter Graph; ein zusammenhängender Wald heißt \textbf{Baum}.
 		
 		\medskip
 		\begin{block}{Satz (Charakterisierung von Bäumen)}
 			Für einen einfachen ungerichteten Graphen $G = (V, E)$ mit $n \ge 1$ Knoten und $m$ Kanten sind äquivalent:
 			\begin{enumerate}
-				\item $G$ ist ein \textbf{Baum} (zusammenhängend und kreisfrei).
+				\item $G$ ist ein \textbf{Baum} (zusammenhängend und zyklenfrei).
 				\item $G$ ist \textbf{zusammenhängend} und hat genau $m = n - 1$ Kanten.
-				\item $G$ ist \textbf{kreisfrei} und hat genau $m = n - 1$ Kanten.
+				\item $G$ ist \textbf{zyklenfrei} und hat genau $m = n - 1$ Kanten.
 				\item Zwischen je zwei Knoten $u, v \in V$ existiert \textbf{genau ein} Pfad.
 			\end{enumerate}
 		\end{block}
-		\figurecaption{Anschauung: Ein Baum ist minimal zusammenhängend (keine Kante verzichtbar) und maximal kreisfrei (jede neue Kante schließt einen Kreis).}
+		\figurecaption{Anschauung: Ein Baum ist minimal zusammenhängend (keine Kante verzichtbar) und maximal zyklenfrei (jede neue Kante schließt einen Zyklus).}
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
@@ -430,13 +430,13 @@
 		\begin{block}{Lemma (Blätter in Bäumen)}
 			Jeder Baum $T$ mit $n \ge 2$ Knoten besitzt mindestens zwei \textbf{Blätter} (Knoten mit $d(u) = 1$).
 		\end{block}
-		\textbf{Beweis:} Wähle einen Pfad $(v_0, v_1, \dots, v_k)$ maximaler Länge in $T$. Wegen $n \ge 2$ und Zusammenhang gilt $k \ge 1$, also $v_0 \neq v_k$. Ein zweiter Nachbar $w \neq v_1$ von $v_0$ kann weder außerhalb des Pfades liegen (sonst wäre der Pfad verlängerbar) noch darauf (sonst entstünde ein Kreis). Also $d(v_0) = 1$; analog $d(v_k) = 1$. \hfill $\square$
+		\textbf{Beweis:} Wähle einen Pfad $(v_0, v_1, \dots, v_k)$ maximaler Länge in $T$. Wegen $n \ge 2$ und Zusammenhang gilt $k \ge 1$, also $v_0 \neq v_k$. Ein zweiter Nachbar $w \neq v_1$ von $v_0$ kann weder außerhalb des Pfades liegen (sonst wäre der Pfad verlängerbar) noch darauf (sonst entstünde ein Zyklus). Also $d(v_0) = 1$; analog $d(v_k) = 1$. \hfill $\square$
 		
 		\medskip
 		\begin{exampleblock}{Beweis von $(1) \Rightarrow (2)$ per Induktion über $n$}
 			\begin{itemize}
 				\item \textbf{Induktionsanfang ($n = 1$):} Ein einfacher Graph mit $1$ Knoten hat $m = 0 = 1 - 1$ Kanten.
-				\item \textbf{Induktionsschritt ($n - 1 \to n$, $n \ge 2$):} Nach dem Lemma hat $T$ ein Blatt $v$. Löscht man $v$ und seine einzige Kante, bleibt $T' = T - v$ kreisfrei und zusammenhängend (kein Pfad zwischen anderen Knoten läuft über ein Blatt). Nach Induktionsvoraussetzung hat $T'$ genau $(n - 1) - 1$ Kanten, also gilt $m = n - 1$. \hfill $\square$
+				\item \textbf{Induktionsschritt ($n - 1 \to n$, $n \ge 2$):} Nach dem Lemma hat $T$ ein Blatt $v$. Löscht man $v$ und seine einzige Kante, bleibt $T' = T - v$ zyklenfrei und zusammenhängend (kein Pfad zwischen anderen Knoten läuft über ein Blatt). Nach Induktionsvoraussetzung hat $T'$ genau $(n - 1) - 1$ Kanten, also gilt $m = n - 1$. \hfill $\square$
 			\end{itemize}
 		\end{exampleblock}
 	\end{frame}
@@ -454,9 +454,9 @@
 		\end{block}
 		
 		\begin{itemize}
-			\item \textbf{$(3) \Rightarrow (1)$:} Ist $G$ kreisfrei (also ein Wald) mit $m = n - 1$, liefert $n - c = n - 1$ sofort $c = 1$: $G$ ist zusammenhängend.
-			\item \textbf{$(2) \Rightarrow (1)$:} Entferne aus einem zusammenhängenden $G$ wiederholt Kanten aus Kreisen (der Zusammenhang bleibt erhalten), bis ein Baum $T$ entsteht. Nach $(1) \Rightarrow (2)$ hat $T$ genau $n - 1$ Kanten. Da schon $m = n - 1$ galt, wurde keine Kante entfernt -- $G$ war bereits kreisfrei.
-			\item \textbf{$(1) \Leftrightarrow (4)$:} Bei $(1) \Rightarrow (4)$ sichert Zusammenhang die Existenz eines Pfads; zwei verschiedene Pfade von $u$ nach $v$ bilden ab dem ersten Auseinandergehen bis zum nächsten Treffen einen Kreis. Bei $(4) \Rightarrow (1)$ sichert Existenz den Zusammenhang; ein Kreis lieferte zwei verschiedene Pfade. \hfill $\square$
+			\item \textbf{$(3) \Rightarrow (1)$:} Ist $G$ zyklenfrei (also ein Wald) mit $m = n - 1$, liefert $n - c = n - 1$ sofort $c = 1$: $G$ ist zusammenhängend.
+			\item \textbf{$(2) \Rightarrow (1)$:} Entferne aus einem zusammenhängenden $G$ wiederholt Kanten aus Zyklen (der Zusammenhang bleibt erhalten), bis ein Baum $T$ entsteht. Nach $(1) \Rightarrow (2)$ hat $T$ genau $n - 1$ Kanten. Da schon $m = n - 1$ galt, wurde keine Kante entfernt -- $G$ war bereits zyklenfrei.
+			\item \textbf{$(1) \Leftrightarrow (4)$:} Bei $(1) \Rightarrow (4)$ sichert Zusammenhang die Existenz eines Pfads; zwei verschiedene Pfade von $u$ nach $v$ bilden ab dem ersten Auseinandergehen bis zum nächsten Treffen einen Zyklus. Bei $(4) \Rightarrow (1)$ sichert Existenz den Zusammenhang; ein Zyklus lieferte zwei verschiedene Pfade. \hfill $\square$
 		\end{itemize}
 	\end{frame}
 	
@@ -470,9 +470,9 @@
 		\begin{enumerate}
 			\item \textbf{Zwei kürzeste Wege in Bullerbü:} Ergänze im Weggraphen $(\text{A} - \text{B} - \text{D},\; \text{A} - \text{C})$ die Kante $\{\text{C}, \text{D}\}$ (Südhof -- Kaufladen). Bestimme die Schichten $L_0, L_1, L_2$ ab A. Welche Werte kann $p[\text{D}]$ annehmen, und hängt $d[\text{D}]$ von der Nachbarreihenfolge ab?
 			\medskip
-			\item \textbf{Wald-Formel:} Ein einfacher ungerichteter Graph hat $n = 9$ Knoten, $m = 6$ Kanten und keinen Kreis. Wie viele Zusammenhangskomponenten hat er? Wie viele Kanten müssen mindestens ergänzt werden, damit ein Baum entsteht?
+			\item \textbf{Wald-Formel:} Ein einfacher ungerichteter Graph hat $n = 9$ Knoten, $m = 6$ Kanten und keinen Zyklus. Wie viele Zusammenhangskomponenten hat er? Wie viele Kanten müssen mindestens ergänzt werden, damit ein Baum entsteht?
 			\medskip
-			\item \textbf{Gerichtet vs.\ ungerichtet:} Betrachte den gerichteten Graphen mit den Kanten $(\text{A}, \text{B})$, $(\text{A}, \text{C})$, $(\text{C}, \text{B})$. Erkläre, warum er \emph{keinen} gerichteten Zyklus hat, der zugrundeliegende ungerichtete Graph jedoch einen Kreis enthält.
+			\item \textbf{Gerichtet vs.\ ungerichtet:} Betrachte den gerichteten Graphen mit den Kanten $(\text{A}, \text{B})$, $(\text{A}, \text{C})$, $(\text{C}, \text{B})$. Erkläre, warum er \emph{keinen} gerichteten Zyklus hat, der zugrundeliegende ungerichtete Graph jedoch einen Zyklus enthält.
 			\medskip
 			\item \textbf{Knobelaufgabe (Handschlaglemma):} Zeige ohne längsten Pfad -- nur mithilfe von $\sum_{u \in V} d(u) = 2m$ und $m = n - 1$ --, dass jeder Baum mit $n \ge 2$ Knoten mindestens zwei Blätter hat.
 		\end{enumerate}
@@ -497,7 +497,7 @@
 		\uncover<3->{%
 			\begin{itemize}
 				\item Nach der Wald-Formel $m = n - c$ gilt $6 = 9 - c$, also \textbf{$c = 3$ Zusammenhangskomponenten}.
-				\item Ein Baum auf $9$ Knoten hat genau $n - 1 = 8$ Kanten. Es fehlen also mindestens \textbf{$2$ Kanten} (jede muss zwei verschiedene Komponenten verbinden, sonst entsteht ein Kreis).
+				\item Ein Baum auf $9$ Knoten hat genau $n - 1 = 8$ Kanten. Es fehlen also mindestens \textbf{$2$ Kanten} (jede muss zwei verschiedene Komponenten verbinden, sonst entsteht ein Zyklus).
 			\end{itemize}
 		}
 	\end{frame}
@@ -512,7 +512,7 @@
 			\begin{itemize}
 				\item Im gerichteten Graphen hat A nur ausgehende, B nur eingehende Kanten. Keine Knotenfolge führt zu einem Startknoten zurück.
 				\item Bei einer DFS ab A (erst B, dann C) ist B bereits \textbf{abgeschlossen}, wenn C die Kante $(\text{C}, \text{B})$ prüft -- kein aktiver Nachbar, also kein Zyklus.
-				\item Ungerichtet gelten alle drei Kanten in beiden Richtungen: $(\text{A}, \text{B}, \text{C}, \text{A})$ ist ein Kreis der Länge $3$.
+				\item Ungerichtet gelten alle drei Kanten in beiden Richtungen: $(\text{A}, \text{B}, \text{C}, \text{A})$ ist ein Zyklus der Länge $3$.
 			\end{itemize}
 		}
 		

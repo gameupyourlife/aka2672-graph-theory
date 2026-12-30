@@ -397,11 +397,11 @@
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
-	% Folie 11: Kantenzüge, Wege, Pfade, Kreise
+	% Folie 11: Kantenzüge, Wege, Pfade, Zyklen
 	% -----------------------------------------------------------------------------
-	\section[Struktur]{Wege, Kreise und Teilgraphen}
+	\section[Struktur]{Wege, Zyklen und Teilgraphen}
 	
-	\begin{frame}{Kantenzüge, Wege, Pfade und Kreise}
+	\begin{frame}{Kantenzüge, Wege, Pfade und Zyklen}
 		\small
 		Eine Knotenfolge $(v_0, v_1, \dots, v_k)$ der \textbf{Länge $k$} (Anzahl der Kanten) heißt \textbf{Kantenzug}, wenn je zwei aufeinanderfolgende Knoten durch eine Kante verbunden sind (gerichtet: in Pfeilrichtung).
 		
@@ -415,21 +415,21 @@
 			\textbf{Kantenzug} & \emph{walk} & erlaubt & erlaubt \\
 			\textbf{Zug / Spur} & \emph{trail} & \textcolor{rust}{verboten} & erlaubt \\
 			\textbf{Pfad} & \emph{path} & \textcolor{rust}{verboten} & \textcolor{rust}{verboten} \\
-			\textbf{Kreis / Zyklus} & \emph{cycle} & \textcolor{rust}{verboten} & nur $v_0 = v_k$ \\
+			\textbf{Zyklus} & \emph{cycle} & \textcolor{rust}{verboten} & nur $v_0 = v_k$ \\
 			\bottomrule
 		\end{tabular}
 		\figurecaption{Ein Zug schließt doppelte Kanten aus (\emph{Eulerzug} in Einheit~5).\\
-			Ein Pfad schließt zusätzlich doppelte Knoten aus (\emph{Hamiltonkreis} in Einheit~5).}
+			Ein Pfad schließt zusätzlich doppelte Knoten aus (\emph{Hamiltonzyklus} in Einheit~5).}
 	\end{frame}
 	
 	% -----------------------------------------------------------------------------
-	% Folie 12: Kreise, Zyklen und Zusammenhang
+	% Folie 12: Zyklen, geschlossene Wege und Zusammenhang
 	% -----------------------------------------------------------------------------
-	\begin{frame}{Kreise, geschlossene Wege und Zusammenhang}
+	\begin{frame}{Zyklen, geschlossene Wege und Zusammenhang}
 		\begin{columns}[T,onlytextwidth]
 			\begin{column}{.48\textwidth}
 				\centering
-				\textbf{Ungerichtet: Kreis vs.\ Komponente}\par\medskip
+				\textbf{Ungerichtet: Zyklus vs.\ Komponente}\par\medskip
 				\begin{tikzpicture}[x=.82cm,y=.82cm]
 					\node[mini] (a) at (0,0) {A};
 					\node[mini] (b) at (1.2,1.35) {B};
@@ -437,7 +437,7 @@
 					\node[mini] (d) at (3.8,0.68) {D};
 					\draw[chosen] (a) -- (b) -- (c) -- (a);
 				\end{tikzpicture}
-				\figurecaption{Kreis $(\text{A},\text{B},\text{C},\text{A})$ hat Länge $k \ge 3$.\\
+				\figurecaption{Zyklus $(\text{A},\text{B},\text{C},\text{A})$ hat Länge $k \ge 3$.\\
 					Zwei Komponenten: $\{\text{A},\text{B},\text{C}\}$ und $\{\text{D}\}$.}
 			\end{column}
 			\begin{column}{.48\textwidth}
@@ -456,7 +456,7 @@
 		\medskip
 		\begin{itemize}
 			\item \textbf{Zusammenhängend (ungerichtet):} Zwischen je zwei Knoten gibt es einen Pfad. Maximale zusammenhängende Teilgraphen heißen \textbf{Zusammenhangskomponenten}.
-			\item \textbf{Vorsicht (Einheit~4):} Im ungerichteten Graphen bildet auch das Hin- und Zurücklaufen $\text{A} - \text{B} - \text{A}$ einen \emph{geschlossenen Kantenzug} der Länge $2$ (aber keinen Kreis).
+			\item \textbf{Vorsicht (Einheit~4):} Im ungerichteten Graphen bildet auch das Hin- und Zurücklaufen $\text{A} - \text{B} - \text{A}$ einen \emph{geschlossenen Kantenzug} der Länge $2$ (aber keinen Zyklus).
 		\end{itemize}
 	\end{frame}
 	
@@ -511,7 +511,7 @@
 					\draw[edge] (a) -- (b) -- (d) (a) -- (c) (b) -- (c);
 				\end{tikzpicture}\par\smallskip
 				\textbf{Ausgangsgraph $G$}\\
-				{\small enthält Kreis A--B--C--A}
+				{\small enthält Zyklus A--B--C--A}
 			\end{column}
 			\begin{column}{.32\textwidth}
 				\centering
@@ -537,13 +537,13 @@
 					\draw[edge,dashed,opacity=.35] (b) -- (c);
 				\end{tikzpicture}\par\smallskip
 				\textbf{Spannbaum $T$ von $G$}\\
-				{\small $V_T = V$, zusammenh., kreisfrei}
+				{\small $V_T = V$, zusammenh., zyklenfrei}
 			\end{column}
 		\end{columns}
 		
 		\medskip
 		\begin{itemize}
-			\item Ein ungerichteter Graph heißt \textbf{Wald}, wenn er keinen Kreis enthält.
+			\item Ein ungerichteter Graph heißt \textbf{Wald}, wenn er keinen Zyklus enthält.
 			\item Ein zusammenhängender Wald heißt \textbf{Baum}.
 			\item Ein Teilgraph $H \subseteq G$ mit $V_H = V$ heißt \textbf{aufspannend} (in Einheit~3: minimaler Spannwald).
 		\end{itemize}
