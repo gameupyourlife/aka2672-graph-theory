@@ -16,10 +16,11 @@ Run the tests from the project root.
 import sys
 from pathlib import Path
 
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # find ``lib``
 
 from lib.graph import Graph, Vertex
-from lib.visualization import print_graph
+from lib.viewer import draw
 
 
 def build_bullerby_graph() -> Graph:
@@ -77,13 +78,6 @@ def degree_sequence(graph: Graph) -> list[int]:
     # TODO: Use your function degrees().
     raise NotImplementedError("TODO: degree_sequence")
 
-
-def odd_degree_vertices(graph: Graph) -> list[Vertex]:
-    """Return all vertices with odd degree (in the order of ``graph.vertices()``)."""
-    # TODO: Filter graph.vertices() using the values from degrees().
-    raise NotImplementedError("TODO: odd_degree_vertices")
-
-
 def check_handshake_lemma(graph: Graph) -> bool:
     """Return ``True`` if the sum of all degrees equals ``2 * |E|``.    
 
@@ -140,11 +134,11 @@ def complement(graph: Graph) -> Graph:
 
 if __name__ == "__main__":
     bullerby = build_bullerby_graph()
-    print_graph(bullerby)
+    draw(bullerby)
     print("Degrees:", degrees(bullerby))
     print("Degree sequence:", degree_sequence(bullerby))
     print("Odd degree:", odd_degree_vertices(bullerby))
     print("Handshake lemma holds:", check_handshake_lemma(bullerby))
     letters = build_letter_graph()
-    print_graph(letters)
+    draw(letters)
     print("(in, out):", in_and_out_degrees(letters))

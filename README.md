@@ -43,12 +43,24 @@ Die [Bibliotheksdokumentation](docs/README.md) beschreibt `Graph`, die Hilfsfunk
 
 ## Hinweise für Lehrende
 
-- Die [Beamer-Folien zu Datenstrukturen und Algorithmen](teaching/graphalgorithmen.tex) behandeln alle sechs Einheiten. `tectonic -X compile --outdir dist teaching/graphalgorithmen.tex` erstellt die PDF-Datei in `dist/` (den Ordner bei Bedarf vorher anlegen).
+- Das [Beamer-Gesamtdeck zu Datenstrukturen und Algorithmen](teaching/graphalgorithmen.tex) enthält alle acht Informatikblöcke. `tectonic -X compile --outdir dist teaching/graphalgorithmen.tex` erstellt die PDF-Datei in `dist/` (den Ordner bei Bedarf vorher anlegen).
+- Die acht Informatikblöcke lassen sich wie die Matheblöcke einzeln öffnen und kompilieren. Zum Beispiel erstellt `tectonic -X compile --outdir dist teaching/graphcs/block05_cs.tex` die Bellman-Ford-Folien.
 - Das [Begleitskript](teaching/graphalgorithmen-skript/main.tex) erläutert die Folienbeispiele und enthält Hinweise zur Umsetzung sowie Fragen für den Unterricht.
 - `python teaching/build_slides.py` erstellt interaktive Lehrfolien für alle sechs Einheiten. Öffne anschließend `dist/folien/index.html` im Browser. Die Folien enthalten Graphanimationen und ausklappbare Sprechnotizen.
 - `python tools/make_student_version.py` erzeugt `dist/graphentheorie-kurs-studierende.zip` ohne `demo_solution.py` und `demo_animation.py`.
 - `python -m pytest --impl=demo` prüft die Musterlösungen, `python -m pytest tests` die Bibliothek und die Projektstruktur.
 - `python exercises/02_bfs_dfs/demo_animation.py` öffnet die Animationen der zweiten Einheit. Die Einheiten 2 bis 6 haben jeweils eine `demo_animation.py`.
+
+| Thema | Mathefolien | Informatikfolien | Übung |
+|---|---|---|---|
+| Graphen modellieren | [Block 1](teaching/graphmaths/block01_mathe.tex) | [Block 1](teaching/graphcs/block01_cs.tex) | [Einheit 1](exercises/01_graph_basics/) |
+| Breiten- und Tiefensuche | [Block 2](teaching/graphmaths/block02_mathe.tex) | [Block 2](teaching/graphcs/block02_cs.tex) | [Einheit 2](exercises/02_bfs_dfs/) |
+| Spannbäume und Kruskal | [Block 3](teaching/graphmaths/block03_mathe.tex) | [Block 3](teaching/graphcs/block03_cs.tex) | [Einheit 3](exercises/03_spanning_trees/) |
+| Dijkstra | [Block 4](teaching/graphmaths/block04_mathe.tex) | [Block 4](teaching/graphcs/block04_cs.tex) | [Einheit 4a](exercises/04_shortest_paths/) |
+| Bellman-Ford | [Block 5](teaching/graphmaths/block05_mathe.tex) | [Block 5](teaching/graphcs/block05_cs.tex) | [Einheit 4b (optional)](exercises/04_shortest_paths/#optional) |
+| Euler- und Hamiltonprobleme | [Block 6](teaching/graphmaths/block06_mathe.tex) | [Block 6](teaching/graphcs/block06_cs.tex) | [Einheit 5](exercises/05_euler_hamilton/) |
+| Greedy-Färbung | [Block 7](teaching/graphmaths/block07_mathe.tex) | [Block 7](teaching/graphcs/block07_cs.tex) | [Einheit 6a](exercises/06_graph_coloring/) |
+| Zweifärbbarkeit | [Block 8](teaching/graphmaths/block08_mathe.tex) | [Block 8](teaching/graphcs/block08_cs.tex) | [Einheit 6b](exercises/06_graph_coloring/) |
 
 ## Hinweise zum Kursmaterial
 

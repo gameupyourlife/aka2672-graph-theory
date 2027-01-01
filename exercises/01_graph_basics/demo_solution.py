@@ -9,10 +9,12 @@ Run it with ``python exercises/01_graph_basics/demo_solution.py``.
 import sys
 from pathlib import Path
 
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # find ``lib``
 
 from lib.graph import Graph, Vertex
-from lib.visualization import print_graph, show, snapshot
+from lib.viewer import draw
+from lib.visualization import show, snapshot
 
 # The data from task.py, written as lists of pairs. Keeping data separate
 # from code makes it easy to check against the table.
@@ -153,7 +155,7 @@ def complement(graph: Graph) -> Graph:
 
 if __name__ == "__main__":
     bullerby = build_bullerby_graph()
-    print_graph(bullerby)
+    draw(bullerby)
     print("Degrees:", degrees(bullerby))
     print("Degree sequence:", degree_sequence(bullerby))
     odd = odd_degree_vertices(bullerby)
@@ -161,7 +163,7 @@ if __name__ == "__main__":
     print("Handshake lemma holds:", check_handshake_lemma(bullerby))
     print()
     letters = build_letter_graph()
-    print_graph(letters)
+    draw(letters)
     print("(in, out):", in_and_out_degrees(letters))
     print()
     for row in adjacency_matrix(bullerby):

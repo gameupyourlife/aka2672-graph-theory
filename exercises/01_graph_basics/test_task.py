@@ -97,17 +97,6 @@ def test_degree_sequence(small: Graph) -> None:
     assert impl.degree_sequence(Graph()) == []
 
 
-def test_odd_degree_vertices(small: Graph) -> None:
-    assert impl.odd_degree_vertices(small) == ["A", "C"]
-    assert impl.odd_degree_vertices(cycle_graph(5)) == []
-
-
-@pytest.mark.parametrize("seed", range(10))
-def test_number_of_odd_vertices_is_even(seed: int) -> None:
-    graph = random_graph(12, 0.4, seed=seed)
-    assert len(impl.odd_degree_vertices(graph)) % 2 == 0
-
-
 # ----------------------------------------------------------------------
 # Handshake lemma
 # ----------------------------------------------------------------------

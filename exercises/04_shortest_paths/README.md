@@ -6,7 +6,7 @@ Die Programmieraufträge stehen direkt in [`task.py`](task.py).
 
 1. Führe Dijkstra im Graphen aus `small_weighted_graph()` ab Katthult auf Papier aus. Notiere nach jedem Schritt den fertig bearbeiteten Knoten und die Abstände.
 2. Implementiere `dijkstra` mit einem Heap. Rekonstruiere mit `reconstruct_path` einen Weg und kombiniere beide Funktionen in `shortest_route`.
-3. Probiere Dijkstra in einer Kopie ohne Prüfung auf negative Gewichte auf dem gerichteten Graphen mit den Kanten `("s", "a", 2)`, `("s", "b", 3)` und `("b", "a", -2)` aus. Vergleiche den berechneten Abstand nach `a` mit dem tatsächlichen kürzesten Abstand.
+3. Probiere Dijkstra in einer Kopie ohne Prüfung auf negative Gewichte auf dem gerichteten Graphen mit den Kanten `("s", "a", 2)`, `("s", "b", 3)`, `("b", "a", -2)` und `("a", "t", 1)` aus. Vergleiche den berechneten Abstand nach `t` mit dem Gewicht des Wegs `s → b → a → t`. In den Folien heißen `a` und `b` entsprechend X und Y.
 4. Vergleiche auf einem ungewichteten Graphen wie `grid_graph(5, 5)` die Ergebnisse von Dijkstra und BFS. Erkläre die Übereinstimmung.
 
 ## Optional
