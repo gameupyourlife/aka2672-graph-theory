@@ -79,7 +79,7 @@ def degree_sequence(graph: Graph) -> list[int]:
     return sorted(degrees(graph).values(), reverse=True)
 
 
-def odd_degree_vertices(graph: Graph) -> list[Vertex]:
+def _odd_degree_vertices(graph: Graph) -> list[Vertex]:
     """Return all vertices with odd degree (in the order of ``graph.vertices()``)."""
     degree_of = degrees(graph)
     return [v for v in graph.vertices() if degree_of[v] % 2 == 1]
@@ -158,7 +158,7 @@ if __name__ == "__main__":
     draw(bullerby)
     print("Degrees:", degrees(bullerby))
     print("Degree sequence:", degree_sequence(bullerby))
-    odd = odd_degree_vertices(bullerby)
+    odd = _odd_degree_vertices(bullerby)
     print(f"Odd degree ({len(odd)} vertices - an even number!):", odd)
     print("Handshake lemma holds:", check_handshake_lemma(bullerby))
     print()

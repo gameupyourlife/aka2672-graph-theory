@@ -7,7 +7,7 @@ Um die Test auszuführen: `python -m pytest exercises/01_graph_basics`
 ## Auftrag
 
 1. Baue mit `build_bullerby_graph` das ungerichtete Wegenetz und mit `build_letter_graph` das gerichtete Briefnetz. Die Kanten stehen in den Docstrings.
-2. Implementiere `degrees`, `degree_sequence`, `odd_degree_vertices`, `check_handshake_lemma` und `in_and_out_degrees`. Zähle die Grade anhand der Kanten.
+2. Implementiere `degrees`, `degree_sequence`, `check_handshake_lemma` und `in_and_out_degrees`. Zähle die Grade anhand der Kanten.
 3. Erzeuge mit `adjacency_matrix` die Adjazenzmatrix für eine vorgegebene Knotenreihenfolge.
 4. Führe `task.py` aus. Wie viele Knoten mit ungeradem Grad hat der Bullerbü-Graph? Passt das zur Folgerung aus dem Handschlaglemma?
 

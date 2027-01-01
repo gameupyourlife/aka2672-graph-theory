@@ -7,7 +7,7 @@ Usage (from the project root)::
 The archive is written to ``dist/graphentheorie-kurs-studierende.zip``.
 It contains everything except the demo files (``demo_solution.py`` and
 ``demo_animation.py`` contain complete solutions), virtual environments,
-caches, preview pages, teaching slide sources and the ``dist`` folder itself.
+caches, preview pages, teaching slide sources, local solutions and the ``dist`` folder itself.
 """
 
 import sys
@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXCLUDED_DIRS = {".venv", "venv", "__pycache__", ".pytest_cache", "dist", "build", ".git", ".preview", "teaching"}
+EXCLUDED_DIRS = {".venv", "venv", "__pycache__", ".pytest_cache", "dist", "build", ".git", ".preview", "teaching", "my_solutions"}
 EXCLUDED_SUFFIXES = {".pyc", ".dot", ".png"}
 
 

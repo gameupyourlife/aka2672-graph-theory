@@ -78,6 +78,7 @@ def degree_sequence(graph: Graph) -> list[int]:
     # TODO: Use your function degrees().
     raise NotImplementedError("TODO: degree_sequence")
 
+
 def check_handshake_lemma(graph: Graph) -> bool:
     """Return ``True`` if the sum of all degrees equals ``2 * |E|``.    
 
@@ -135,9 +136,10 @@ def complement(graph: Graph) -> Graph:
 if __name__ == "__main__":
     bullerby = build_bullerby_graph()
     draw(bullerby)
-    print("Degrees:", degrees(bullerby))
+    degree_by_vertex = degrees(bullerby)
+    print("Degrees:", degree_by_vertex)
     print("Degree sequence:", degree_sequence(bullerby))
-    print("Odd degree:", odd_degree_vertices(bullerby))
+    print("Odd degree:", [vertex for vertex, degree in degree_by_vertex.items() if degree % 2])
     print("Handshake lemma holds:", check_handshake_lemma(bullerby))
     letters = build_letter_graph()
     draw(letters)
