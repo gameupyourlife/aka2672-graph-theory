@@ -1,0 +1,676 @@
+\documentclass[aspectratio=169,12pt,compress]{beamer}
+\usetheme{Berlin}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+    \insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\tikzset{
+  vertex/.style={circle,draw=navy,fill=navy!6,minimum size=9mm,inner sep=0pt},
+  selected vertex/.style={vertex,draw=teal,fill=teal!14},
+  warm vertex/.style={vertex,draw=rust,fill=rust!14},
+  edge/.style={draw=slate,semithick},
+  chosen/.style={draw=teal,very thick},
+  skip edge/.style={draw=rust,very thick,dashed},
+  arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+  \draw#2[overlay,chosen] (#1.center) circle[radius=5.6mm];%
+}
+
+% Aussagen und Beweise
+\setbeamercolor{block title}{fg=navy,bg=navy!12!white}
+\setbeamercolor{block body}{fg=black,bg=navy!4!white}
+\setbeamerfont{block title}{series=\bfseries,size=\small}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize item}{\color{teal}\textbullet}
+\setbeamertemplate{enumerate item}{\color{teal}\bfseries\insertenumlabel.}
+\newenvironment{beweis}{\par\raggedright\small\textcolor{teal}{\textbf{Beweis.}}\par
+  \begin{enumerate}\setlength{\itemsep}{.2em}}{\end{enumerate}}
+\renewcommand{\qed}{\hfill\textcolor{teal}{\(\square\)}}
+\newcommand{\menge}[1]{\{#1\}}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\weight}[1]{node[midway,fill=white,inner sep=1.5pt,font=\small] {\(#1\)}}
+
+% Beispielgraph aus Lecture 1 und 2
+\newcommand{\housegraph}{%
+  \node[vertex] (a) at (0,1.5) {A};
+  \node[vertex] (b) at (1.7,1.5) {B};
+  \node[vertex] (c) at (3.3,2.1) {C};
+  \node[vertex] (d) at (4.6,1.1) {D};
+  \node[vertex] (e) at (0,0) {E};
+  \node[vertex] (f) at (1.7,0) {F};
+  \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) -- (f) -- (b) (a) -- (f);
+}
+\newcommand{\lettergraph}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,0) {B};
+  \node[vertex] (c) at (4.2,0) {C};
+  \node[vertex] (d) at (4.2,-1.3) {D};
+  \draw[arc] (a) -- (b);
+  \draw[arc] (b) -- (c);
+}
+\newcommand{\searchnodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,1) {B};
+  \node[vertex] (c) at (2.1,-1) {C};
+  \node[vertex] (d) at (4.2,1) {D};
+}
+\newcommand{\weightednodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.2,1.5) {B};
+  \node[vertex] (c) at (4.4,0) {C};
+}
+\newcommand{\hamiltonnodes}{%
+  \node[vertex] (a) at (0,1.8) {A};
+  \node[vertex] (b) at (2.2,1.8) {B};
+  \node[vertex] (c) at (2.2,0) {C};
+  \node[vertex] (d) at (0,0) {D};
+  \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+}
+
+
+\title[Graphentheorie: Mathematik]{Graphentheorie}
+\subtitle{Mathematischer Teil, Einheit 2:\\Wege, Abstände und Suche}
+\institute{Graphentheorie-Kurs der Aka Kunterbunt}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Inhalt}
+  \setbeamertemplate{section in toc}{\inserttocsection}
+  \tableofcontents
+\end{frame}
+
+\setcounter{section}{1}
+
+\section[Suche]{Wege, Abstände und Suche}
+\subsection{Zusammenhang}
+
+% Lecture 2; Diestel 1.3
+\begin{frame}{Kantenfolge, Kantenzug, Weg und Kreis}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.38\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.74cm,y=.95cm]
+        \housegraph
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.60\textwidth}
+      \centering
+      \footnotesize\setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        Begriff & Bedingung & Beispiel \\
+        \midrule
+        Kantenfolge & Nachbarn hintereinander & A, B, C, B, F \\
+        Kantenzug & keine Kante doppelt & A, B, F, A, E \\
+        Weg & kein Knoten doppelt & A, F, B, C \\
+        Kreis & geschlossen, \(\geq 3\) Knoten, & A, B, F, E, A \\
+        & sonst keiner doppelt &  \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Die Länge ist die Anzahl der durchlaufenen Kanten. Ein einzelner Knoten ist ein Weg der Länge 0.\par In gerichteten Graphen folgt man den Pfeilen. Ein Kreis darf dort auch nur zwei Knoten haben.}
+\end{frame}
+
+\begin{frame}{Jede Kantenfolge enthält einen Weg}
+  \begin{block}{Lemma}
+    Gibt es eine Kantenfolge von \(u\) nach \(v\), dann gibt es auch einen Weg von \(u\) nach \(v\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (u) at (0,0) {\(u\)};
+    \node[selected vertex] (w) at (2.4,0) {\(w\)};
+    \node[vertex] (v) at (4.8,0) {\(v\)};
+    \draw[chosen] (u) -- (w) -- (v);
+    \draw<1>[edge] (w) to[out=130,in=50,looseness=9] (w);
+    \draw<2->[skip edge] (w) to[out=130,in=50,looseness=9] (w);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Wähle eine kürzeste Kantenfolge. Kommt ein Knoten \(w\) doppelt vor, lässt sich das Stück dazwischen ausschneiden.
+    \item<3-> Die neue Folge wäre kürzer, ein Widerspruch. Also ist kein Knoten doppelt. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Wann hängt ein Graph zusammen?}
+  \begin{block}{Definition}
+    \small
+    \begin{itemize}
+      \item \(v\) ist von \(u\) aus \alert{erreichbar}, wenn es einen Weg von \(u\) nach \(v\) gibt.
+      \item Ein ungerichteter Graph ist \alert{zusammenhängend}, wenn je zwei Knoten durch einen Weg verbunden sind.
+      \item Eine \alert{Zusammenhangskomponente} ist ein zusammenhängender Teilgraph, der sich nicht vergrößern lässt, ohne den Zusammenhang zu verlieren.
+    \end{itemize}
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,0) {A};
+    \node[vertex] (b) at (2,0) {B};
+    \draw[arc] (a) -- (b);
+  \end{tikzpicture}
+  \figurecaption{Gerichtete Wege folgen den Pfeilen: B ist von A aus erreichbar, A von B aus nicht.}
+\end{frame}
+
+\begin{frame}{Erreichbarkeit zerlegt den Graphen}
+  \small
+  Schreibe \(u\sim v\), wenn es in einem ungerichteten Graphen einen Weg von \(u\) nach \(v\) gibt.
+  \begin{itemize}\setlength{\itemsep}{.3em}
+    \item<1-> \textbf{reflexiv:} Der Weg \((u)\) hat Länge 0.
+    \item<2-> \textbf{symmetrisch:} Jeder Weg lässt sich rückwärts lesen.
+    \item<3-> \textbf{transitiv:} Zwei Wege ergeben eine Kantenfolge und diese enthält einen Weg.
+  \end{itemize}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,0) {A};
+    \node[vertex] (b) at (1.4,0) {B};
+    \node[vertex] (c) at (2.8,0) {C};
+    \node[vertex] (d) at (5.1,0) {D};
+    \node[vertex] (e) at (6.5,0) {E};
+    \node[vertex] (f) at (8.8,0) {F};
+    \draw[edge] (a) -- (b) -- (c) (d) -- (e);
+    \draw<4->[overlay,draw=teal,thick,dashed,rounded corners=3mm] (-.65,-.65) rectangle (3.45,.65);
+    \draw<4->[overlay,draw=teal,thick,dashed,rounded corners=3mm] (4.45,-.65) rectangle (7.15,.65);
+    \draw<4->[overlay,draw=teal,thick,dashed,rounded corners=3mm] (8.15,-.65) rectangle (9.45,.65);
+  \end{tikzpicture}
+
+  \medskip
+  \figurecaption{\uncover<4->{Eine Relation mit diesen drei Eigenschaften heißt Äquivalenzrelation. Sie zerlegt \(V\) in Klassen.
+    Hier sind das die Knotenmengen der Komponenten.}}
+\end{frame}
+
+% Diestel Proposition 1.3.1
+\begin{frame}{Große Grade erzwingen lange Wege und Kreise}
+  \begin{block}{Satz}
+    Jeder Graph enthält einen Weg der Länge mindestens \(\delta(G)\). Ist \(\delta(G)\geq 2\), dann enthält er auch einen Kreis der Länge mindestens \(\delta(G)+1\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}[x=1.05cm]
+    \foreach \i/\t in {0/{v_0},1/{},2/{v_i},3/{},4/{},5/{v_k}} \node[vertex] (v\i) at (1.4*\i,0) {\(\t\)};
+    \draw[edge] (v0) -- (v1) -- (v2);
+    \draw[chosen] (v2) -- (v3) -- (v4) -- (v5);
+    \draw[chosen] (v5) to[bend right=28] (v2);
+    \draw[edge] (v5) to[bend right=24] (v3);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Sei \(v_0v_1\dots v_k\) ein längster Weg. Alle Nachbarn von \(v_k\) liegen darauf, also ist \(k\geq d(v_k)\geq\delta(G)\).
+    \item<3-> Sei \(v_i\) der Nachbar von \(v_k\) mit kleinstem Index. Dann ist \(v_iv_{i+1}\dots v_kv_i\) ein Kreis. Er enthält \(v_k\) und alle Nachbarn von \(v_k\), also mindestens \(\delta(G)+1\) Knoten. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Breitensuche}
+
+% Lecture 4, 5 und 6
+\begin{frame}{Wie erkundet man einen Graphen?}
+  \small
+  \textbf{Aufgabe:} Finde von einem Start \(s\) aus alle erreichbaren Knoten. Man kennt immer nur die Nachbarn der Knoten, die man schon gefunden hat.
+  \begin{block}{Breitensuche (BFS, breadth-first search)}
+    Erst alle Nachbarn von \(s\), dann deren neue Nachbarn und so weiter. Die Suche breitet sich wie eine Welle aus.
+  \end{block}
+  \begin{block}{Tiefensuche (DFS, depth-first search)}
+    Immer weiter zu einem neuen Nachbarn gehen. Erst wenn es keinen mehr gibt, einen Schritt zurückgehen und dort den nächsten neuen Nachbarn suchen.
+  \end{block}
+  \figurecaption{In Bullerbü: Bei BFS fragt Lisa erst alle Nachbarhöfe und dann die Höfe dahinter. Bei DFS folgt sie einem Pfad bis zum Ende und kehrt dann zur letzten Abzweigung zurück.}
+\end{frame}
+
+\begin{frame}{Abstand und Schichten in Bullerbü}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \fill[teal!10,rounded corners] (-.6,-1.7) rectangle (.6,1.7);
+        \fill[teal!10,rounded corners] (1.5,-1.7) rectangle (2.7,1.7);
+        \fill[teal!10,rounded corners] (3.6,-1.7) rectangle (4.8,1.7);
+        \searchnodes
+        \draw[edge] (a) -- (b) -- (d) (a) -- (c);
+        \node at (0,-2.05) {\(N_0\)};
+        \node at (2.1,-2.05) {\(N_1\)};
+        \node at (4.2,-2.05) {\(N_2\)};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \small
+      \(\dist(u,v)\) ist die Länge eines kürzesten Wegs von \(u\) nach \(v\).
+      Gibt es keinen Weg, setzen wir \(\dist(u,v)=\infty\).
+
+      \medskip
+      Für einen Start \(s\) sei
+      \[N_i=\menge{v\in V : \dist(s,v)=i}.\]
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Start ist der Mittelhof (A). Der Kaufladen (D) liegt in Schicht 2.}
+\end{frame}
+
+\begin{frame}{Queue und Stack}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \textbf{Warteschlange (Queue)}\par\medskip
+      \begin{tikzpicture}[box/.style={draw=navy,minimum size=8mm,fill=navy!6}]
+        \node[box,draw=teal,fill=teal!14] (a) at (0,0) {B};
+        \node[box] at (.8,0) {C};
+        \node[box] (c) at (1.6,0) {D};
+        \draw[arc,chosen] (a.west) -- ++(-.9,0) node[above,font=\small,xshift=3mm] {raus};
+        \draw[arc] (c.east) ++(.9,0) node[above,font=\small,xshift=-2mm] {rein} -- (c.east);
+      \end{tikzpicture}
+      \figurecaption{Wer zuerst kommt, ist zuerst dran (first in, first out). Wie an der Kasse im Kaufladen.}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \textbf{Stapel (Stack)}\par\medskip
+      \begin{tikzpicture}[box/.style={draw=navy,minimum width=14mm,minimum height=6mm,fill=navy!6}]
+        \node[box] at (0,0) {B};
+        \node[box] at (0,.6) {C};
+        \node[box,draw=teal,fill=teal!14] (d) at (0,1.2) {D};
+        \draw[arc] (-1.7,1.6) node[left,font=\small] {rein} -- (d.north west);
+        \draw[arc,chosen] (d.north east) -- (1.7,1.6) node[right,font=\small] {raus};
+      \end{tikzpicture}
+      \figurecaption{Was zuletzt kam, ist zuerst dran (last in, first out). Wie bei einem Stapel Pfannkuchen.}
+    \end{column}
+  \end{columns}
+  \figurecaption{In beiden Bildern kamen die Knoten in der Reihenfolge B, C, D hinein.}
+\end{frame}
+
+\begin{frame}{Breitensuche als Verfahren}
+  \small
+  Ein Knoten ist \alert{entdeckt}, sobald die Suche ihn zum ersten Mal erreicht.
+  Mit \(d[v]\) notieren wir den berechneten Abstand, mit \(p(v)\) den \alert{Vorgänger}, also den Knoten, von dem aus \(v\) entdeckt wurde.
+  \begin{block}{BFS ab \(s\)}
+    \begin{enumerate}
+      \item Markiere \(s\) als entdeckt, setze \(d[s]=0\) und lege \(s\) in eine leere Warteschlange \(Q\).
+      \item Ist \(Q\) leer, ist die Suche fertig. Sonst nimm den vordersten Knoten \(u\) aus \(Q\).
+      \item \alert{Bearbeite} \(u\): Jeden unentdeckten Nachbarn \(v\) von \(u\) als entdeckt markieren, \(d[v]=d[u]+1\) und \(p(v)=u\) setzen und \(v\) hinten in \(Q\) einreihen. Weiter bei 2.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Breitensuche Schritt für Schritt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.9cm]
+        \housegraph
+        \draw<2->[overlay,chosen] (a) -- (b) (a) -- (e) (a) -- (f);
+        \draw<3->[overlay,chosen] (b) -- (c);
+        \draw<6->[overlay,chosen] (c) -- (d);
+        \currentvertex<2>{a}\currentvertex<3>{b}\currentvertex<4>{e}\currentvertex<5>{f}\currentvertex<6>{c}\currentvertex<7>{d}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \centering
+      \footnotesize
+      \renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        Bearbeitet & Neu entdeckt & Schlange danach \\
+        \midrule
+        Start & A mit \(d=0\) & A \\
+        \stepvalue{2}{A} & \stepvalue{2}{B, E, F mit \(d=1\)} & \stepvalue{2}{B, E, F} \\
+        \stepvalue{3}{B} & \stepvalue{3}{C mit \(d=2\)} & \stepvalue{3}{E, F, C} \\
+        \stepvalue{4}{E} & \stepvalue{4}{nichts} & \stepvalue{4}{F, C} \\
+        \stepvalue{5}{F} & \stepvalue{5}{nichts} & \stepvalue{5}{C} \\
+        \stepvalue{6}{C} & \stepvalue{6}{D mit \(d=3\)} & \stepvalue{6}{D} \\
+        \stepvalue{7}{D} & \stepvalue{7}{nichts} & \stepvalue{7}{leer} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Nachbarn werden alphabetisch geprüft. Die farbigen Kanten führen vom Vorgänger zum neu entdeckten Knoten.}
+\end{frame}
+
+\begin{frame}{Wurzel, Elternknoten und Kinder}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.38\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[selected vertex] (a) at (0,2.6) {A};
+        \node[vertex] (b) at (-1.3,1.3) {B};
+        \node[vertex] (e) at (0,1.3) {E};
+        \node[vertex] (f) at (1.3,1.3) {F};
+        \node[vertex] (c) at (-1.3,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) (a) -- (f);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.59\textwidth}
+      \begin{block}{Definition}
+        \begin{itemize}
+          \item Der Start \(s\) heißt \alert{Wurzel}.
+          \item Wird \(w\) von \(v\) aus entdeckt, ist \(v=p(w)\) der \alert{Elternknoten} (Vorgänger, parent) von \(w\) und \(w\) ein \alert{Kind} (child) von \(v\).
+          \item Die \alert{Vorfahren} von \(w\) sind \(p(w)\), \(p(p(w))\) und so weiter bis \(s\).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{B, E und F sind Kinder der Wurzel A. D ist Kind von C und hat die Vorfahren C, B und A.}
+\end{frame}
+
+
+% Lecture 3
+\begin{frame}{Kanten überspringen keine Schicht}
+  \begin{block}{Lemma}
+    Ist \(\menge{u,v}\) eine Kante und \(u\) von \(s\) aus erreichbar, dann gilt
+    \(|\dist(s,u)-\dist(s,v)|\leq 1\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (s) at (0,0) {\(s\)};
+    \node[vertex] (u) at (4,.6) {\(u\)};
+    \node[vertex] (v) at (5.9,-.3) {\(v\)};
+    \draw[edge,dashed] (s) to[bend left=12] node[above,font=\small] {kürzester Weg} (u);
+    \draw[chosen] (u) -- (v);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Ein kürzester Weg nach \(u\) und die Kante \(\menge{u,v}\) ergeben \(\dist(s,v)\leq\dist(s,u)+1\).
+    \item<3-> Mit vertauschten Rollen folgt \(\dist(s,u)\leq\dist(s,v)+1\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Breitensuche berechnet Abstände}
+  \begin{block}{Satz}
+    Nach der Breitensuche ab \(s\) gilt \(d[v]=\dist(s,v)\) für jeden erreichbaren Knoten \(v\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Behauptung für jedes \(i\):} BFS entdeckt alle Knoten aus \(N_i\), gibt ihnen \(d=i\) und entdeckt sie vor allen Knoten mit größerem Abstand.
+    \item<3-> \textbf{Anfang \(i=0\):} \(N_0=\menge{s}\), \(d[s]=0\) und \(s\) wird zuerst entdeckt.
+    \item<4-> \textbf{Schritt \(i\to i+1\):} Sei \(u\in N_i\) gerade in Bearbeitung und \(v\) ein unentdeckter Nachbar. Nach dem Lemma ist \(\dist(s,v)\leq i+1\). Knoten mit Abstand höchstens \(i\) sind schon entdeckt. Also liegt \(v\) in \(N_{i+1}\) und bekommt \(d[v]=i+1\).
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Warum BFS keinen Knoten vergisst}
+  \begin{beweis}
+    \setcounter{enumi}{3}
+    \item \textbf{Alle aus \(N_{i+1}\) werden gefunden:} Zu \(v\in N_{i+1}\) gibt es einen kürzesten Weg. Sein vorletzter Knoten \(u\) hat Abstand \(i\), liegt also in \(N_i\) und ist ein Nachbar von \(v\). Spätestens beim Bearbeiten von \(u\) wird \(v\) entdeckt.
+    \item<2-> \textbf{Die Reihenfolge stimmt:} In der Warteschlange stehen die Knoten aus \(N_i\) vor denen aus \(N_{i+1}\). Erst wenn ein Knoten aus \(N_{i+1}\) bearbeitet wird, kann einer mit Abstand \(i+2\) entdeckt werden. Dann sind aber alle Knoten aus \(N_i\) bearbeitet und damit alle aus \(N_{i+1}\) entdeckt.
+    \item<3-> Damit gilt die Behauptung für \(i+1\) und nach Induktion für alle \(i\). \qed
+  \end{beweis}
+  \uncover<3->{\figurecaption{Hier geht die Warteschlange ein: Mit einem Stapel wäre die Reihenfolge falsch und \(d\) im Allgemeinen nicht der Abstand.}}
+\end{frame}
+
+\begin{frame}{Die Vorgänger liefern einen kürzesten Weg}
+  \begin{block}{Folgerung}
+    Folgt man nach der Breitensuche von \(v\) aus den Vorgängern bis \(s\), erhält man rückwärts gelesen einen kürzesten Weg von \(s\) nach \(v\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> BFS setzt \(p(w)=u\) und \(d[w]=d[u]+1\) gleichzeitig. Entlang der Vorgänger sinkt \(d\) also in jedem Schritt um genau 1.
+    \item<3-> Nach \(d[v]\) Schritten ist der Wert 0 erreicht. Nur \(s\) hat den Wert 0.
+    \item<4-> Der Weg hat also \(d[v]=\dist(s,v)\) Kanten. Kürzer geht es nicht. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Tiefensuche}
+
+\begin{frame}{Tiefensuche als Verfahren}
+  \begin{block}{DFS ab \(s\)}
+    \small
+    \begin{enumerate}\setlength{\itemsep}{.15em}
+      \item Markiere \(s\) als entdeckt und lege \(s\) auf einen leeren Stapel.
+      \item Ist der Stapel leer, ist die Suche fertig. Sonst sei \(u\) der \alert{oberste} Knoten. Er bleibt liegen.
+      \item Hat \(u\) einen unentdeckten Nachbarn \(v\), markiere \(v\) als entdeckt, setze \(p(v)=u\) und lege \(v\) oben auf den Stapel. Weiter bei 2.
+      \item Sonst nimm \(u\) vom Stapel (Schritt zurück). Weiter bei 2.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Auf dem Stapel liegt von unten nach oben immer der Weg vom Start zur aktuellen Stelle.}
+\end{frame}
+
+\begin{frame}{Tiefensuche Schritt für Schritt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.9cm]
+        \housegraph
+        \draw<2->[overlay,chosen] (a) -- (b);
+        \draw<3->[overlay,chosen] (b) -- (c);
+        \draw<4->[overlay,chosen] (c) -- (d);
+        \draw<6->[overlay,chosen] (b) -- (f);
+        \draw<7->[overlay,chosen] (f) -- (e);
+        \currentvertex<1>{a}\currentvertex<2>{b}\currentvertex<3>{c}\currentvertex<4>{d}\currentvertex<5>{b}\currentvertex<6>{f}\currentvertex<7>{e}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \centering
+      \footnotesize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Schritt & Stapel (oben ist rechts) \\
+        \midrule
+        Start bei A & A \\
+        \stepvalue{2}{A entdeckt B} & \stepvalue{2}{A, B} \\
+        \stepvalue{3}{B entdeckt C} & \stepvalue{3}{A, B, C} \\
+        \stepvalue{4}{C entdeckt D} & \stepvalue{4}{A, B, C, D} \\
+        \stepvalue{5}{zurück von D und C} & \stepvalue{5}{A, B} \\
+        \stepvalue{6}{B entdeckt F} & \stepvalue{6}{A, B, F} \\
+        \stepvalue{7}{F entdeckt E} & \stepvalue{7}{A, B, F, E} \\
+        \stepvalue{8}{zurück von E, F, B und A} & \stepvalue{8}{leer} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Nachbarn werden alphabetisch geprüft.
+    \uncover<8->{E wird hier erst über A, B, F erreicht, obwohl E Nachbar von A ist. DFS liefert also keine Abstände.}}
+\end{frame}
+
+\subsection{Suche allgemein}
+
+% Lecture 4 und 5 (Spannbaumalgorithmus, Korrektheit)
+\begin{frame}{BFS und DFS erreichen die ganze Komponente}
+  \begin{block}{Satz}
+    Beide Suchen entdecken genau die Knoten, die von \(s\) aus erreichbar sind.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \fill[teal!10,rounded corners=4mm] (-.7,-.65) rectangle (3.5,.65);
+    \node[teal,font=\small] at (1.4,.38) {entdeckt};
+    \node[selected vertex] (s) at (0,0) {\(s\)};
+    \node[selected vertex] (w) at (2.8,0) {\(w\)};
+    \node[vertex] (x) at (4.8,0) {\(x\)};
+    \node[vertex] (v) at (7.2,0) {\(v\)};
+    \draw[edge,dashed] (s) -- (w) (x) -- (v);
+    \draw<1-2>[edge] (w) -- (x);
+    \draw<3->[skip edge] (w) -- (x);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Die Suche läuft nur über Kanten. Sie entdeckt also nur Erreichbares.
+    \item<3-> Angenommen, ein erreichbares \(v\) bleibt unentdeckt. Auf einem Weg von \(s\) nach \(v\) sei \(x\) der erste unentdeckte Knoten und \(w\) der Knoten davor.
+    \item<4-> \(w\) wurde entdeckt. Bevor die Suche endet, werden aber alle Nachbarn von \(w\) geprüft, also auch \(x\). Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Vorgängerkanten bilden einen Baum}
+  \begin{block}{Definition und Satz}
+    Ein \alert{Baum} ist ein zusammenhängender Graph ohne Kreis. Die Kanten \(\menge{p(v),v}\) bilden auf den entdeckten Knoten einen Baum, den \alert{Suchbaum}.
+  \end{block}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.95cm]
+        \housegraph
+        \draw[overlay,chosen] (a) -- (b) (a) -- (e) (a) -- (f) (b) -- (c) (c) -- (d);
+        \currentvertex{a}
+      \end{tikzpicture}
+      \figurecaption{BFS ab A: fünf Vorgängerkanten für sechs Knoten}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \begin{beweis}
+        \item<2-> Zu Beginn gibt es nur \(s\) und keine Kante.
+        \item<3-> Jede Kante verbindet einen alten mit einem \alert{neuen} Knoten. Der Zusammenhang bleibt.
+        \item<4-> Der neue Knoten hat nur diese eine Kante, liegt also auf keinem Kreis. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Lecture 4
+\begin{frame}{Laufzeit und O-Notation}
+  \small
+  Wir zählen die elementaren Schritte eines Verfahrens: vergleichen, rechnen, einen Eintrag lesen oder schreiben.
+  \begin{block}{Definition}
+    Für \(f,g:\mathbb N\to\mathbb R_{>0}\) schreiben wir \(f=O(g)\), wenn es eine Zahl \(M>0\) gibt mit
+    \(f(n)\leq M\cdot g(n)\) für alle \(n\).
+  \end{block}
+  \begin{itemize}
+    \item \(3n+5=O(n)\), denn \(3n+5\leq 8n\) für alle \(n\geq 1\).
+    \item \(O(n)\) heißt \alert{linear}, \(O(n^2)\) quadratisch. Feste Faktoren spielen keine Rolle.
+    \item Bei Graphen messen wir die Laufzeit in \(n\) und \(m\). \(O(n+m)\) ist linear in der Größe der Adjazenzliste.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Suche braucht lineare Zeit}
+  \begin{block}{Satz}
+    Mit Adjazenzlisten laufen BFS und DFS in Zeit \(O(n+m)\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Jeder Knoten wird höchstens einmal entdeckt. Er kommt also höchstens einmal in die Warteschlange oder auf den Stapel und einmal heraus: zusammen \(O(n)\).
+    \item<3-> Jede Nachbarliste wird insgesamt nur einmal durchlaufen. Bei DFS merkt man sich dafür, wie weit man in der Liste von \(u\) schon war.
+    \item<4-> Die Listen haben zusammen \(\sum_v d(v)=2m\) Einträge, also kostet das \(O(m)\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{BFS und DFS im Vergleich}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & Breitensuche & Tiefensuche \\
+    \midrule
+    Datenstruktur & Queue: ältester zuerst & Stack: jüngster zuerst \\
+    Bewegung & Schicht für Schicht & ein Zweig bis zum Ende \\
+    Findet alle Erreichbaren & ja & ja \\
+    Liefert Abstände & ja & nein \\
+    Typische Anwendung & kürzeste Wege ohne Gewichte & Kreise finden \\
+    Laufzeit & \(O(n+m)\) & \(O(n+m)\) \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Die Komponenten eines Graphen findet man mit beiden: Starte neu, solange es unentdeckte Knoten gibt.}
+\end{frame}
+
+\begin{frame}{Drei Zustände in der Tiefensuche}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.34\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[selected vertex] (a) at (0,2.8) {A};
+        \node[selected vertex] (b) at (1.3,1.4) {B};
+        \node[vertex,fill=slate!35] (c) at (-1.3,1.4) {C};
+        \node[vertex,dashed] (d) at (1.3,0) {D};
+        \draw[arc] (a) -- (c);
+        \draw[arc,chosen] (a) -- (b);
+        \draw[arc] (b) -- (d);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.63\textwidth}
+      \begin{block}{Definition}
+        \begin{itemize}\setlength{\itemsep}{.1em}
+          \item \alert{unentdeckt}: noch nicht erreicht (D)
+          \item \alert{aktiv}: entdeckt, aber noch nicht fertig geprüft (A, B)
+          \item \alert{abgeschlossen}: alle Nachbarn sind geprüft (C)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{block}{Beobachtung}
+    Die aktiven Knoten bilden immer einen Weg von der Wurzel zum zuletzt entdeckten aktiven Knoten, den \alert{aktiven Pfad}. DFS arbeitet nur an seinem Ende.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Kreise in ungerichteten Graphen erkennen}
+  \begin{block}{Satz}
+    Ein ungerichteter Graph enthält genau dann einen Kreis, wenn die Suche (mit Neustart in jeder Komponente) eine Kante findet, die keine Vorgängerkante ist.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(\Leftarrow\)} Sei \(xy\) eine solche Kante. Im Suchbaum gibt es schon einen Weg von \(x\) nach \(y\). Zusammen mit \(xy\) entsteht ein Kreis.
+    \item<3-> \textbf{\(\Rightarrow\)} Sind alle Kanten Vorgängerkanten, dann besteht der Graph nur aus den Suchbäumen. Diese sind kreisfrei. \qed
+  \end{beweis}
+  \uncover<3->{\figurecaption{In der Praxis: Trifft man auf einen schon entdeckten Nachbarn, der nicht der eigene Elternknoten ist und dessen Elternknoten man nicht selbst ist, gibt es einen Kreis.}}
+\end{frame}
+
+% Ergaenzung: nicht in Lecture Notes oder Diestel enthalten
+\begin{frame}{Warum DFS jeden gerichteten Kreis findet}
+  \begin{block}{Satz}
+    Ein gerichteter Graph enthält genau dann einen Kreis, wenn die Tiefensuche auf eine Kante zu einem
+    aktiven Knoten trifft.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(\Leftarrow\)} Führt \((u,v)\) zu einem aktiven Knoten \(v\), dann verläuft der aktive Pfad von \(v\) nach \(u\). Zusammen mit \((u,v)\) entsteht ein Kreis.
+    \item<3-> \textbf{\(\Rightarrow\)} Sei \(v\) der zuerst entdeckte Knoten eines Kreises und \(u\) sein Vorgänger auf dem Kreis.
+    \item<4-> Von \(v\) führt der Kreis über lauter unentdeckte Knoten nach \(u\). Deshalb entdeckt DFS auch \(u\), bevor \(v\) abgeschlossen ist. Die Kante \((u,v)\) trifft dann auf das aktive \(v\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Matrixpotenzen zählen Kantenfolgen}
+  \begin{block}{Satz}
+    Der Eintrag von \(A^k\) in Zeile \(u\) und Spalte \(v\) ist die Anzahl der Kantenfolgen der Länge \(k\) von \(u\) nach \(v\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(k=1\):} \(A\) enthält eine 1 genau dort, wo es eine Kante gibt.
+    \item<3-> \textbf{\(k\to k+1\):} Eine Kantenfolge der Länge \(k+1\) besteht aus einer Folge der Länge \(k\) von \(u\) zu einem Knoten \(x\) und einer Kante von \(x\) nach \(v\).
+    \item<4-> Summiert man über alle \(x\), erhält man
+      \(\sum_{x}(A^k)_{ux}\,a_{xv}=(A^{k+1})_{uv}\). \qed
+  \end{beweis}
+  \uncover<4->{\figurecaption{Ungerichtet ist \((A^2)_{vv}=d(v)\): Man läuft zu einem Nachbarn und wieder zurück.}}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Wege, Abstände und Suche}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Bestimme im Beispielgraphen alle Schichten \(N_i\) ab dem Start D.
+    \item Zeige an einem Graphen mit drei Knoten, dass die Tiefensuche nicht immer kürzeste Wege liefert.
+    \item Genau zwei Knoten \(u\) und \(v\) haben ungeraden Grad. Zeige: Es gibt einen Weg von \(u\) nach \(v\).
+    \item Zeige: Gilt \(d(v)\geq\frac{n-1}2\) für alle \(v\), dann ist der Graph zusammenhängend.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Wege, Abstände und Suche}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item \(N_0=\menge{D}\), \(N_1=\menge{C}\), \(N_2=\menge{B}\), \(N_3=\menge{A,F}\), \(N_4=\menge{E}\).
+    \item Im Dreieck A, B, C kann DFS ab A zuerst B und von dort C besuchen. Der gefundene Weg nach C hat Länge 2, der Abstand ist 1.
+    \item Die Komponente von \(u\) ist selbst ein Graph. Sie enthält eine gerade Anzahl von Knoten mit ungeradem Grad, also auch \(v\).
+    \item Seien \(u,v\) nicht benachbart. Ohne gemeinsamen Nachbarn gäbe es mindestens \(2+2\cdot\frac{n-1}2=n+1\) Knoten. Also haben \(u\) und \(v\) einen gemeinsamen Nachbarn.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

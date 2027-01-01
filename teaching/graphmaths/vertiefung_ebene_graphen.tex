@@ -1,0 +1,319 @@
+\documentclass[aspectratio=169,12pt,compress]{beamer}
+\usetheme{Berlin}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+    \insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\tikzset{
+  vertex/.style={circle,draw=navy,fill=navy!6,minimum size=9mm,inner sep=0pt},
+  selected vertex/.style={vertex,draw=teal,fill=teal!14},
+  warm vertex/.style={vertex,draw=rust,fill=rust!14},
+  edge/.style={draw=slate,semithick},
+  chosen/.style={draw=teal,very thick},
+  skip edge/.style={draw=rust,very thick,dashed},
+  arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+  \draw#2[overlay,chosen] (#1.center) circle[radius=5.6mm];%
+}
+
+% Aussagen und Beweise
+\setbeamercolor{block title}{fg=navy,bg=navy!12!white}
+\setbeamercolor{block body}{fg=black,bg=navy!4!white}
+\setbeamerfont{block title}{series=\bfseries,size=\small}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize item}{\color{teal}\textbullet}
+\setbeamertemplate{enumerate item}{\color{teal}\bfseries\insertenumlabel.}
+\newenvironment{beweis}{\par\raggedright\small\textcolor{teal}{\textbf{Beweis.}}\par
+  \begin{enumerate}\setlength{\itemsep}{.2em}}{\end{enumerate}}
+\renewcommand{\qed}{\hfill\textcolor{teal}{\(\square\)}}
+\newcommand{\menge}[1]{\{#1\}}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\weight}[1]{node[midway,fill=white,inner sep=1.5pt,font=\small] {\(#1\)}}
+
+% Beispielgraph aus Lecture 1 und 2
+\newcommand{\housegraph}{%
+  \node[vertex] (a) at (0,1.5) {A};
+  \node[vertex] (b) at (1.7,1.5) {B};
+  \node[vertex] (c) at (3.3,2.1) {C};
+  \node[vertex] (d) at (4.6,1.1) {D};
+  \node[vertex] (e) at (0,0) {E};
+  \node[vertex] (f) at (1.7,0) {F};
+  \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) -- (f) -- (b) (a) -- (f);
+}
+\newcommand{\lettergraph}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,0) {B};
+  \node[vertex] (c) at (4.2,0) {C};
+  \node[vertex] (d) at (4.2,-1.3) {D};
+  \draw[arc] (a) -- (b);
+  \draw[arc] (b) -- (c);
+}
+\newcommand{\searchnodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,1) {B};
+  \node[vertex] (c) at (2.1,-1) {C};
+  \node[vertex] (d) at (4.2,1) {D};
+}
+\newcommand{\weightednodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.2,1.5) {B};
+  \node[vertex] (c) at (4.4,0) {C};
+}
+\newcommand{\hamiltonnodes}{%
+  \node[vertex] (a) at (0,1.8) {A};
+  \node[vertex] (b) at (2.2,1.8) {B};
+  \node[vertex] (c) at (2.2,0) {C};
+  \node[vertex] (d) at (0,0) {D};
+  \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+}
+
+
+\title[Graphentheorie: Mathematik]{Graphentheorie}
+\subtitle{Mathematischer Teil, Vertiefung:\\Ebene Graphen}
+\institute{Graphentheorie-Kurs der Aka Kunterbunt}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Inhalt}
+  \setbeamertemplate{section in toc}{\inserttocsection}
+  \tableofcontents
+\end{frame}
+
+\setcounter{section}{6}
+
+\section[Vertiefung]{Vertiefung: Ebene Graphen}
+\subsection{Eulerformel}
+
+% Lecture 14; Diestel 4.2
+\begin{frame}{Zeichnen ohne Kreuzung}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,2) {A};
+        \node[vertex] (b) at (2,2) {B};
+        \node[vertex] (c) at (2,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a);
+        \draw[skip edge] (a) -- (c) (b) -- (d);
+      \end{tikzpicture}
+      \figurecaption{\(K_4\) mit einer Kreuzung}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (90:1.5) {A};
+        \node[vertex] (b) at (210:1.5) {B};
+        \node[vertex] (c) at (330:1.5) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[chosen] (a) -- (b) -- (c) -- (a) -- (d) -- (b) (d) -- (c);
+      \end{tikzpicture}
+      \figurecaption{\(K_4\) ohne Kreuzung: vier Gebiete}
+    \end{column}
+  \end{columns}
+  \small
+  \begin{itemize}
+    \item Ein Graph ist \alert{planar}, wenn er sich ohne Kantenkreuzungen in die Ebene zeichnen lässt.
+    \item Eine solche \alert{ebene Zeichnung} teilt die Ebene in zusammenhängende Flächenstücke, die \alert{Gebiete}. Das äußere Gebiet zählt mit.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Die Eulerformel}
+  \begin{block}{Satz}
+    Jede ebene Zeichnung eines zusammenhängenden Graphen mit \(n\) Knoten, \(m\) Kanten und \(f\) Gebieten erfüllt
+    \(n-m+f=2\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Liegt eine Kante auf einem Kreis, trennt sie zwei Gebiete. Ohne sie verschmelzen diese.
+    \item<3-> Dabei sinken \(m\) und \(f\) jeweils um 1. Der Wert \(n-m+f\) bleibt gleich und der Graph bleibt zusammenhängend.
+    \item<4-> Entferne Kreiskanten, bis ein Baum übrig ist. Er hat \(m=n-1\) Kanten und \(f=1\) Gebiet, also \(n-(n-1)+1=2\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Planare Graphen haben wenige Kanten}
+  \begin{block}{Satz}
+    Ein planarer Graph mit \(n\geq 3\) Knoten hat höchstens \(3n-6\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Es genügt der zusammenhängende Fall, denn zwischen Komponenten lassen sich Kanten ohne Kreuzung ergänzen. Für \(n=3\) ist \(m\leq 3\). Sei also \(n\geq 4\).
+    \item<3-> Jedes Gebiet wird von mindestens drei Kantenseiten begrenzt. Jede Kante hat zwei Seiten. Also ist \(3f\leq 2m\).
+    \item<4-> Mit \(f=2-n+m\) folgt \(3(2-n+m)\leq 2m\), also \(m\leq 3n-6\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zwei Graphen, die sich nicht eben zeichnen lassen}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,...,4} \node[vertex] (v\i) at (90-72*\i:1.05) {};
+        \draw[edge] (v0) -- (v1) -- (v2) -- (v3) -- (v4) -- (v0) -- (v2) -- (v4) -- (v1) -- (v3) -- (v0);
+      \end{tikzpicture}
+      \figurecaption{\(K_5\): \(m=10\), erlaubt sind nur \(3n-6=9\).}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,1,2} {
+          \node[vertex] (o\i) at (1.4*\i,1.7) {};
+          \node[vertex] (u\i) at (1.4*\i,0) {};
+        }
+        \foreach \i in {0,1,2} \foreach \j in {0,1,2} \draw[edge] (o\i) -- (u\j);
+        \path (0,-.14);
+      \end{tikzpicture}
+      \figurecaption{\(K_{3,3}\): \(m=9\). Ohne Dreiecke ist \(4f\leq 2m\), also sind nur \(2n-4=8\) erlaubt.}
+    \end{column}
+  \end{columns}
+  \begin{block}{Satz von Kuratowski (ohne Beweis)}
+    Ein Graph ist genau dann planar, wenn er keine Unterteilung von \(K_5\) oder \(K_{3,3}\) als Teilgraph enthält.
+  \end{block}
+\end{frame}
+
+\subsection{Landkarten}
+
+% Lecture 16; Diestel 5.1
+\begin{frame}{Sechs Farben reichen immer}
+  \begin{block}{Satz}
+    Jeder planare Graph ist mit sechs Farben färbbar.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Es gibt einen Knoten vom Grad höchstens 5.} Für \(n\geq 3\) ist die Gradsumme \(2m\leq 6n-12<6n\). Nicht alle Grade können also mindestens 6 sein.
+    \item<3-> \textbf{Induktion über \(n\).} Bis \(n=6\) bekommt jeder Knoten eine eigene Farbe. Für \(n>6\) entferne einen Knoten \(v\) mit \(d(v)\leq 5\) und färbe den Rest mit sechs Farben.
+    \item<4-> Die Nachbarn von \(v\) sperren höchstens fünf Farben. Für \(v\) bleibt eine frei. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Fünf Farben reichen auch}
+  \begin{block}{Satz}
+    Jeder planare Graph ist mit fünf Farben färbbar.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Wie eben: Entferne \(v\) mit \(d(v)\leq 5\) und färbe den Rest mit fünf Farben.
+    \item<3-> Fehlt auf den Nachbarn eine Farbe, gib sie \(v\). Schwierig ist nur der Fall von fünf Nachbarn mit fünf verschiedenen Farben.
+  \end{beweis}
+  \uncover<4->{\begin{block}{Werkzeug: Farben tauschen}
+    Betrachte nur die Knoten der Farben 1 und 3 und die Kanten zwischen ihnen. In jeder Komponente dieses Teilgraphen darf man beide Farben \alert{tauschen}. Die Färbung bleibt gültig.
+  \end{block}}
+\end{frame}
+
+\begin{frame}{Fünf Farben: Farben tauschen schafft Platz}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.29\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (v) at (0,0) {\(v\)};
+        \foreach \i/\c in {1/0,2/1,3/2,4/3,5/4} {
+          \node[vertex] (u\i) at (162-72*\i:1.15) {\(u_\i\)};
+          \draw[edge] (v) -- (u\i);
+        }
+        \draw<2->[chosen,dashed] (u1) to[out=20,in=45,looseness=2.2] node[pos=.5,left,font=\small] {1/3} (u3);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.70\textwidth}
+      \begin{beweis}
+        \item Die Nachbarn \(u_1,\dots,u_5\) tragen reihum die Farben 1 bis 5.
+        \item<2-> Betrachte nur die Farben 1 und 3. Gibt es keinen 1/3-Weg von \(u_1\) nach \(u_3\), tausche in der 1/3-Komponente von \(u_1\) beide Farben. Farbe 1 wird für \(v\) frei.
+        \item<3-> Sonst verbindet ein 1/3-Weg \(u_1\) mit \(u_3\). Zusammen mit \(v\) trennt er \(u_2\) von \(u_4\).
+        \item<4-> Also gibt es keinen 2/4-Weg von \(u_2\) nach \(u_4\). Derselbe Tausch mit 2 und 4 macht Farbe 2 frei. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Lecture 15 und 16; Diestel Theorem 5.1.1
+\begin{frame}{Landkarten brauchen höchstens vier Farben}
+  \centering
+  \begin{tikzpicture}[third/.style={vertex,draw=navy,fill=navy!35},fourth/.style={vertex,fill=white}]
+    \node[selected vertex] (a) at (90:1.3) {0};
+    \node[warm vertex] (b) at (210:1.3) {1};
+    \node[third] (c) at (330:1.3) {2};
+    \node[fourth] (d) at (0,0) {3};
+    \draw[edge] (a) -- (b) -- (c) -- (a) -- (d) -- (b) (d) -- (c);
+  \end{tikzpicture}
+  \begin{block}{Vier-Farben-Satz}
+    Lässt sich \(G\) ohne Kantenkreuzungen in die Ebene zeichnen, dann ist \(\chi(G)\leq 4\).
+  \end{block}
+  \figurecaption{Länder werden Knoten, gemeinsame Grenzen werden Kanten. Am \(K_4\) sieht man, dass drei Farben nicht immer reichen.
+    Die bekannten Beweise stützen sich auf Computerprüfungen.}
+\end{frame}
+
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Ebene Graphen}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Prüfe die Eulerformel am Würfel.
+    \item Ein ebener zusammenhängender Graph hat 7 Knoten und 10 Kanten. Wie viele Gebiete hat jede ebene Zeichnung?
+    \item Zeige: \(K_6\) ist nicht planar.
+    \item Ein Fußball besteht aus Fünfecken und Sechsecken. An jeder Ecke treffen sich drei Flächen. Wie viele Fünfecke hat er?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Ebene Graphen}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item \(n=8\), \(m=12\), \(f=6\) und \(8-12+6=2\).
+    \item \(f=2-7+10=5\), unabhängig von der Zeichnung.
+    \item \(K_6\) hat 15 Kanten, erlaubt sind höchstens \(3\cdot 6-6=12\). Außerdem enthält er \(K_5\).
+    \item Zwölf. Bei \(p\) Fünfecken und \(h\) Sechsecken gilt \(5p+6h=2m\), \(3n=2m\) und \(f=p+h\). Die Eulerformel, mit 6 multipliziert, lautet \(6n-6m+6f=12\), also \(6p+6h-2m=12\). Einsetzen von \(2m\) ergibt \(p=12\).
+  \end{enumerate}
+\end{frame}
+\section*{Quellen}
+\begin{frame}{Quellen und weiterführende Stellen}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Einheit & Lecture Notes & Diestel, \emph{Graph Theory} \\
+    \midrule
+    1 Graphen und Grade & 1, 4, 9 & 1.1, 1.2, 1.9, 1.10 \\
+    2 Wege, Abstände und Suche & 2, 3, 4, 5, 6 & 1.3, 1.4 \\
+    3 Bäume und Spannbäume & 2, 3, 4, 5, 6 & 1.5 \\
+    4 Kürzeste Wege & 3 (Teilwege) & -- \\
+    5 Euler und Hamilton & 7, 17 & 1.8, 10.1, 10.2 \\
+    6 Graphfärbung & 6, 18, 19, 20 & 1.6, 5.2 \\
+    Vertiefung & 14, 15, 16 & 4.2, 4.4, 5.1 \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Die Beweise zu Dijkstra, Bellman-Ford, zu Laufzeiten, zur Kreissuche, zu Matrixpotenzen, gerichteten Eulerkreisen, zur Eindeutigkeit des Spannbaums
+    und zur optimalen Greedy-Reihenfolge sind Standardergebnisse, die beide Quellen nicht ausführen.}
+\end{frame}
+
+\end{document}

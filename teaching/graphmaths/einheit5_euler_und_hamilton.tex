@@ -1,0 +1,500 @@
+\documentclass[aspectratio=169,12pt,compress]{beamer}
+\usetheme{Berlin}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+    \insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\tikzset{
+  vertex/.style={circle,draw=navy,fill=navy!6,minimum size=9mm,inner sep=0pt},
+  selected vertex/.style={vertex,draw=teal,fill=teal!14},
+  warm vertex/.style={vertex,draw=rust,fill=rust!14},
+  edge/.style={draw=slate,semithick},
+  chosen/.style={draw=teal,very thick},
+  skip edge/.style={draw=rust,very thick,dashed},
+  arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+  \draw#2[overlay,chosen] (#1.center) circle[radius=5.6mm];%
+}
+
+% Aussagen und Beweise
+\setbeamercolor{block title}{fg=navy,bg=navy!12!white}
+\setbeamercolor{block body}{fg=black,bg=navy!4!white}
+\setbeamerfont{block title}{series=\bfseries,size=\small}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize item}{\color{teal}\textbullet}
+\setbeamertemplate{enumerate item}{\color{teal}\bfseries\insertenumlabel.}
+\newenvironment{beweis}{\par\raggedright\small\textcolor{teal}{\textbf{Beweis.}}\par
+  \begin{enumerate}\setlength{\itemsep}{.2em}}{\end{enumerate}}
+\renewcommand{\qed}{\hfill\textcolor{teal}{\(\square\)}}
+\newcommand{\menge}[1]{\{#1\}}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\weight}[1]{node[midway,fill=white,inner sep=1.5pt,font=\small] {\(#1\)}}
+
+% Beispielgraph aus Lecture 1 und 2
+\newcommand{\housegraph}{%
+  \node[vertex] (a) at (0,1.5) {A};
+  \node[vertex] (b) at (1.7,1.5) {B};
+  \node[vertex] (c) at (3.3,2.1) {C};
+  \node[vertex] (d) at (4.6,1.1) {D};
+  \node[vertex] (e) at (0,0) {E};
+  \node[vertex] (f) at (1.7,0) {F};
+  \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) -- (f) -- (b) (a) -- (f);
+}
+\newcommand{\lettergraph}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,0) {B};
+  \node[vertex] (c) at (4.2,0) {C};
+  \node[vertex] (d) at (4.2,-1.3) {D};
+  \draw[arc] (a) -- (b);
+  \draw[arc] (b) -- (c);
+}
+\newcommand{\searchnodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,1) {B};
+  \node[vertex] (c) at (2.1,-1) {C};
+  \node[vertex] (d) at (4.2,1) {D};
+}
+\newcommand{\weightednodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.2,1.5) {B};
+  \node[vertex] (c) at (4.4,0) {C};
+}
+\newcommand{\hamiltonnodes}{%
+  \node[vertex] (a) at (0,1.8) {A};
+  \node[vertex] (b) at (2.2,1.8) {B};
+  \node[vertex] (c) at (2.2,0) {C};
+  \node[vertex] (d) at (0,0) {D};
+  \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+}
+
+
+\title[Graphentheorie: Mathematik]{Graphentheorie}
+\subtitle{Mathematischer Teil, Einheit 5:\\Euler- und Hamiltonprobleme}
+\institute{Graphentheorie-Kurs der Aka Kunterbunt}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Inhalt}
+  \setbeamertemplate{section in toc}{\inserttocsection}
+  \tableofcontents
+\end{frame}
+
+\setcounter{section}{4}
+
+\section[Euler/Hamilton]{Euler- und Hamiltonprobleme}
+\subsection{Eulerzüge}
+
+% Lecture 7; Diestel 1.8
+\begin{frame}{Die Königsberger Brücken}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (n) at (0,3) {N};
+        \node[vertex] (k) at (0,1.5) {K};
+        \node[vertex] (s) at (0,0) {S};
+        \node[vertex] (o) at (2.6,1.5) {O};
+        \draw[edge] (n) to[bend left=28] (k) (n) to[bend right=28] (k);
+        \draw[edge] (s) to[bend left=28] (k) (s) to[bend right=28] (k);
+        \draw[edge] (n) -- (o) (k) -- (o) (s) -- (o);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.51\textwidth}
+      Gibt es einen Spaziergang über jede der sieben Brücken genau einmal?
+
+      \bigskip
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Ufer & N & K & S & O \\
+        \midrule
+        Brücken & 3 & 5 & 3 & 3 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{N Nordufer, S Südufer, K Kneiphof, O östlicher Stadtteil.\par
+    Setzt man auf jede doppelte Brücke einen Zwischenknoten, entsteht ein Graph ohne parallele Kanten.}
+\end{frame}
+
+% Lecture 7 (Trick mit Zwischenknoten)
+\begin{frame}{Kanten unterteilen}
+  \begin{block}{Definition}
+    Eine Kante \(uv\) \alert{unterteilen} heißt: Man ersetzt sie durch einen Weg \(u,x,v\) mit einem neuen Knoten \(x\).
+    Eine \alert{Unterteilung} von \(G\) entsteht durch beliebig viele solche Schritte.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (n) at (0,0) {N}; \node[vertex] (k) at (2.4,0) {K};
+    \draw[edge] (n) to[bend left=35] (k); \draw[edge] (n) to[bend right=35] (k);
+    \node at (4,0) {\(\longrightarrow\)};
+    \node[vertex] (a) at (5.6,0) {N}; \node[vertex] (b) at (9,0) {K};
+    \node[selected vertex] (x) at (7.3,.75) {\(x\)}; \node[selected vertex] (y) at (7.3,-.75) {\(y\)};
+    \draw[edge] (a) -- (x) -- (b) -- (y) -- (a);
+  \end{tikzpicture}
+
+  \figurecaption{So wird aus zwei parallelen Brücken ein gewöhnlicher Graph. Die Grade der alten Knoten bleiben gleich und die neuen Knoten haben Grad 2.}
+\end{frame}
+
+\begin{frame}{Unterteilen ändert die Antwort nicht}
+  \begin{block}{Lemma}
+    Ein Spaziergang, der jede Kante genau einmal benutzt, existiert vor dem Unterteilen genau dann, wenn er danach existiert.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Hin:} Ersetze im Spaziergang die Kante \(uv\) durch \(ux\), \(xv\).
+    \item<3-> \textbf{Zurück:} \(x\) hat Grad 2. Wer über \(x\) läuft, benutzt beide Kanten direkt nacheinander. Ersetze sie durch \(uv\).
+    \item<4-> \textbf{Sonderfall:} Beginnt ein geschlossener Spaziergang in \(x\), starte ihn in \(v\). Ein offener kann dort nicht beginnen, denn \(x\) hat geraden Grad. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Der Satz von Euler}
+  \small
+  Ein \alert{Eulerzug} ist ein Kantenzug, der jede Kante genau einmal benutzt.
+  Ein \alert{Eulerkreis} ist ein geschlossener Eulerzug. Anders als ein Kreis darf er Knoten mehrfach besuchen.
+  \begin{block}{Satz (Euler 1736)}
+    Ein zusammenhängender Graph hat genau dann einen Eulerkreis, wenn jeder Knoten geraden Grad hat.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (v) at (0,0) {\(v\)};
+    \draw[arc,chosen] (-2,.55) -- (v);
+    \draw[arc,chosen] (v) -- (2,.55);
+    \draw[arc,draw=rust,very thick] (-2,-.55) -- (v);
+    \draw[arc,draw=rust,very thick] (v) -- (2,-.55);
+  \end{tikzpicture}
+  \figurecaption{\textbf{Beweis, \(\Rightarrow\):} Bei jedem Besuch von \(v\) gehören eine Ankunft und ein Abgang zusammen.
+    Am Start passen der erste Abgang und die letzte Ankunft zusammen. Die Kanten an \(v\) bilden also Paare.}
+\end{frame}
+
+\begin{frame}{Bei geraden Graden bleibt man nur am Start stecken}
+  \begin{block}{Lemma}
+    Haben alle Knoten geraden Grad, dann ist jeder Kantenzug, der sich nicht verlängern lässt, geschlossen.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Der Kantenzug ende in \(v\), der Start sei ein anderer Knoten.
+    \item<3-> Jeder frühere Besuch von \(v\) verbraucht zwei Kanten, die letzte Ankunft eine. Zusammen ist das eine \alert{ungerade} Anzahl.
+    \item<4-> \(d(v)\) ist gerade. Also ist an \(v\) noch eine Kante frei und der Kantenzug lässt sich verlängern. Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Beweis: Gerade Grade reichen aus}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.36\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,2.1) {A};
+        \node[vertex] (b) at (0,.3) {B};
+        \node[vertex] (v) at (1.5,1.2) {\(v\)};
+        \node[vertex] (c) at (3,2.1) {C};
+        \node[vertex] (d) at (3,.3) {D};
+        \draw[chosen] (a) -- (b) -- (v) -- (a);
+        \draw<1>[edge] (v) -- (c) -- (d) -- (v);
+        \draw<2->[draw=rust,very thick] (v) -- (c) -- (d) -- (v);
+      \end{tikzpicture}
+      \figurecaption{\(v\), A, B, \(v\)\uncover<2->{\textcolor{rust}{, C, D, \(v\)}}}
+    \end{column}
+    \begin{column}{.61\textwidth}
+      \begin{beweis}
+        \item Sei \(W\) ein längster Kantenzug. Nach dem Lemma ist er geschlossen.
+        \item<2-> Fehlt eine Kante, liegt wegen des Zusammenhangs eine \alert{freie} (nicht in \(W\)) an einem Knoten \(v\) von \(W\).
+        \item<3-> Ohne die Kanten von \(W\) sind alle Grade weiter gerade. Ab \(v\) gibt es also einen geschlossenen Kantenzug aus freien Kanten.
+        \item<4-> Fügt man ihn bei \(v\) in \(W\) ein, wird \(W\) länger. Widerspruch. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Offene Eulerzüge: genau zwei ungerade Grade}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.36\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,0) {A};
+        \node[vertex] (b) at (1.3,1.25) {B};
+        \node[vertex] (c) at (2.6,0) {C};
+        \node[vertex] (d) at (-1.25,0) {D};
+        \draw[chosen] (d) -- (a) -- (b) -- (c) -- (a);
+        \node<3->[warm vertex] (x) at (-.6,-1.5) {\(x\)};
+        \draw<3->[skip edge] (d) -- (x) -- (a);
+        \path (0,-1.95);
+      \end{tikzpicture}
+      \figurecaption{Pippis Garten: \(d(A)=3\), \(d(D)=1\)}
+    \end{column}
+    \begin{column}{.61\textwidth}
+      \begin{block}{Folgerung}
+        Ein zusammenhängender Graph hat genau dann einen offenen Eulerzug, wenn genau zwei Grade ungerade sind.
+      \end{block}
+      \begin{beweis}
+        \item<2-> \textbf{\(\Rightarrow\)} Nur an Start und Ziel bleibt je eine Kante ohne Partner.
+        \item<3-> \textbf{\(\Leftarrow\)} Verbinde beide Knoten mit einem neuen Knoten \(x\). Alle Grade sind jetzt gerade.
+        \item<4-> Schneide \(x\) aus dem Eulerkreis heraus. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Zusatz: Eulerkreise in gerichteten Graphen}
+  \begin{block}{Satz}
+    Ein gerichteter Graph, der ohne Beachtung der Richtungen zusammenhängt, hat genau dann einen gerichteten Eulerkreis, wenn \(d^+(v)=d^-(v)\) für alle \(v\) gilt.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(\Rightarrow\)} Zu jeder Ankunft in \(v\) gehört ein Abgang.
+    \item<3-> \textbf{\(\Leftarrow\)} Ein Kantenzug, der sich nicht verlängern lässt, endet am Start: In jedem anderen Knoten wäre noch eine abgehende Kante frei.
+    \item<4-> Entfernt man einen geschlossenen Kantenzug, bleibt \(d^+=d^-\) überall erhalten. Ein längster Kantenzug lässt sich daher wie im ungerichteten Fall durch Einfügen verlängern, solange eine Kante fehlt. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Hamiltonkreise}
+
+% Lecture 17; Diestel 10.1
+\begin{frame}{Jede Station statt jeder Kante}
+  \begin{block}{Definition}
+    Ein \alert{Hamiltonkreis} ist ein Kreis, der jeden Knoten des Graphen enthält.
+    Ein \alert{Hamiltonweg} ist ein Weg, der jeden Knoten enthält.
+  \end{block}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & Eulerkreis & Hamiltonkreis \\
+    \midrule
+    Genau einmal & jede Kante & jeder Knoten \\
+    Kriterium & alle Grade gerade & kein einfaches bekannt \\
+    Entscheidung & in Zeit \(O(n+m)\) & NP-vollständig \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Für Hamiltonkreise gibt es Bedingungen, die nötig sind, und andere, die ausreichen.}
+\end{frame}
+
+\begin{frame}{Was bedeutet NP-vollständig?}
+  \small
+  Wir betrachten Fragen mit Antwort ja oder nein, zum Beispiel: \enquote{Hat \(G\) einen Hamiltonkreis?}
+  \begin{itemize}\setlength{\itemsep}{.4em}
+    \item \alert{P}: Die Antwort lässt sich in polynomieller Zeit berechnen, also in \(O(n^k)\) Schritten für ein festes \(k\). Beispiel: Gibt es einen Eulerkreis?
+    \item \alert{NP}: Eine Ja-Antwort lässt sich mit einem Hinweis in polynomieller Zeit \emph{überprüfen}. Hier ist der Hinweis der Kreis selbst.
+    \item \alert{NP-vollständig}: Das Problem liegt in NP und jedes Problem aus NP lässt sich in polynomieller Zeit darauf zurückführen.
+  \end{itemize}
+  \begin{block}{Bedeutung}
+    Ein polynomielles Verfahren für Hamiltonkreise würde P = NP beweisen. Das ist offen.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Notwendig: Wenige Knoten zerlegen wenig}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.36\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,2.4) {A};
+        \node[vertex] (b) at (0,1.2) {B};
+        \node[vertex] (c) at (0,0) {C};
+        \node[vertex] (x) at (2.2,1.9) {X};
+        \node[vertex] (y) at (2.2,.5) {Y};
+        \draw<1-2>[edge] (a) -- (x) -- (b) -- (y) -- (c) (a) -- (y) (c) -- (x);
+        \draw<3->[edge,dashed,draw=slate!35] (a) -- (x) -- (b) -- (y) -- (c) (a) -- (y) (c) -- (x);
+        \node<3->[warm vertex] at (x) {X};
+        \node<3->[warm vertex] at (y) {Y};
+      \end{tikzpicture}
+      \figurecaption{\(K_{3,2}\)}
+    \end{column}
+    \begin{column}{.61\textwidth}
+      \begin{block}{Satz}
+        Hat \(G\) einen Hamiltonkreis, dann hat \(G-S\) für jede nichtleere Menge \(S\subsetneq V\) höchstens \(|S|\) Komponenten.
+      \end{block}
+      \begin{beweis}
+        \item<2-> Ohne die Knoten aus \(S\) zerfällt der Kreis in höchstens \(|S|\) Stücke. Die übrigen Kanten von \(G\) können Stücke nur verbinden. \qed
+      \end{beweis}
+      \uncover<3->{\figurecaption{Ohne X und Y bleiben drei Komponenten, also gibt es hier keinen Hamiltonkreis.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hinreichend: Der Satz von Dirac}
+  \begin{block}{Satz (Dirac 1952)}
+    Hat ein Graph \(n\geq 3\) Knoten und gilt \(\delta(G)\geq\frac n2\), dann hat er einen Hamiltonkreis.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(G\) ist zusammenhängend.} Ein Knoten und seine Nachbarn liegen in einer Komponente. Sie hat mindestens \(\frac n2+1\) Knoten, für eine zweite ist kein Platz.
+    \item<3-> \textbf{Längster Weg.} Sei \(P=v_0v_1\dots v_k\) ein längster Weg in \(G\). Alle Nachbarn von \(v_0\) und von \(v_k\) liegen auf \(P\).
+    \item<4-> \textbf{Ziel.} Wir schließen \(P\) zu einem Kreis und zeigen, dass dieser alle Knoten enthält.
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Dirac: Aus dem längsten Weg wird ein Kreis}
+  \centering
+  \begin{tikzpicture}[x=1.15cm]
+    \node[vertex] (v0) at (0,0) {\(v_0\)};
+    \node[vertex] (p) at (1.5,0) {};
+    \node[vertex] (vi) at (3,0) {\(v_i\)};
+    \node[vertex] (vj) at (4.5,0) {\scriptsize\(v_{i+1}\)};
+    \node[vertex] (q) at (6,0) {};
+    \node[vertex] (vk) at (7.5,0) {\(v_k\)};
+    \draw[chosen] (v0) -- (p) -- (vi) (vj) -- (q) -- (vk);
+    \draw<1>[chosen] (vi) -- (vj);
+    \draw<2->[skip edge] (vi) -- (vj);
+    \draw<1>[edge] (v0) to[bend left=28] (vj);
+    \draw<1>[edge] (vi) to[bend left=28] (vk);
+    \draw<2->[chosen] (v0) to[bend left=28] (vj);
+    \draw<2->[chosen] (vi) to[bend left=28] (vk);
+  \end{tikzpicture}
+  \begin{beweis}
+    \setcounter{enumi}{3}
+    \item \(P\) hat \(k<n\) Kanten \(v_iv_{i+1}\). Bei mindestens \(\frac n2\) davon ist \(v_{i+1}\) Nachbar von \(v_0\), bei mindestens \(\frac n2\) ist \(v_i\) Nachbar von \(v_k\). Also trifft beides bei einer Kante zu.
+    \item<2-> Tausche diese Kante gegen \(v_0v_{i+1}\) und \(v_iv_k\). Es entsteht ein Kreis \(C\) auf allen Knoten von \(P\).
+    \item<3-> Läge ein Knoten außerhalb von \(C\), dann wäre wegen des Zusammenhangs einer davon zu \(C\) benachbart. Mit ihm und \(C\) gäbe es einen längeren Weg als \(P\). Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Schranke von Dirac ist scharf}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,2) {A};
+        \node[vertex] (b) at (1.5,2) {B};
+        \node[vertex] (c) at (3,2) {C};
+        \node[warm vertex] (x) at (.75,0) {X};
+        \node[warm vertex] (y) at (2.25,0) {Y};
+        \draw[edge] (a) -- (x) -- (b) -- (y) -- (c) (a) -- (y) (c) -- (x);
+      \end{tikzpicture}
+      \figurecaption{\(n=5\), \(\delta=2<\frac52\), kein Hamiltonkreis}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \l [count=\i from 0] in {A,B,C,D,E} {
+          \node[vertex] (\l) at (90-72*\i:1.25) {\l};
+        }
+        \draw[chosen] (A) -- (B) -- (C) -- (D) -- (E) -- (A);
+      \end{tikzpicture}
+      \figurecaption{\(n=5\), \(\delta=2<\frac52\), trotzdem Hamiltonkreis}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Links wechselt jeder Kreis zwischen oben und unten, braucht also gleich viele Knoten auf beiden Seiten.\par
+    Rechts zeigt sich: Die Bedingung von Dirac ist hinreichend, aber nicht notwendig.}
+\end{frame}
+
+% Lecture 17; Diestel 10.2
+\begin{frame}{Zusatz: Der Satz von Chvátal}
+  \small
+  Wir sortieren die Gradfolge von \(G\) aufsteigend: \(d_1\leq d_2\leq\dots\leq d_n\).
+  \begin{block}{Satz (Chvátal 1972)}
+    Sei \(n\geq 3\) und gelte für jedes \(i<\frac n2\): Aus \(d_i\leq i\) folgt \(d_{n-i}\geq n-i\).
+    Dann hat \(G\) einen Hamiltonkreis.
+  \end{block}
+  \begin{itemize}
+    \item<2-> \textbf{Dirac ist ein Spezialfall:} Ist \(\delta(G)\geq\frac n2\), dann ist \(d_i\leq i\) für kein \(i<\frac n2\) erfüllt. Die Bedingung gilt also automatisch.
+    \item<3-> \textbf{Mehr geht mit Graden nicht:} Verletzt eine Folge die Bedingung, gibt es einen Graphen ohne Hamiltonkreis, dessen Grade an jeder Stelle mindestens so groß sind.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Zusatz: Beweis von Chvátal (1/2)}
+  \begin{beweis}
+    \item Angenommen, es gibt ein Gegenbeispiel. Wähle bei festem \(n\) eines mit möglichst vielen Kanten. Mit mehr Kanten bleibt die Bedingung erfüllt.
+    \item<2-> \(G\) ist nicht vollständig. Wähle nicht benachbarte \(x,y\) mit \(d(x)\leq d(y)\) und möglichst großer Summe \(d(x)+d(y)\).
+    \item<3-> \(G+xy\) hat einen Hamiltonkreis. Er benutzt \(xy\). Also hat \(G\) einen Hamiltonweg \(x=x_1,x_2,\dots,x_n=y\).
+    \item<4-> Sei \(I=\menge{i : xx_{i+1}\in E}\) und \(J=\menge{i : x_iy\in E}\). Gäbe es \(i\in I\cap J\), entstünde wie bei Dirac ein Hamiltonkreis.
+    \item<5-> Also sind \(I,J\subseteq\menge{1,\dots,n-1}\) disjunkt und \(d(x)+d(y)=|I|+|J|\leq n-1\).
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Beweis von Chvátal (2/2)}
+  \begin{beweis}
+    \setcounter{enumi}{5}
+    \item Setze \(h=d(x)\). Wegen \(d(x)\leq d(y)\) und \(d(x)+d(y)<n\) ist \(h<\frac n2\). Außerdem ist \(h\geq 1\), denn \(x_2\) ist Nachbar von \(x\).
+    \item<2-> Für \(i\in I\) ist \(i\notin J\), also \(x_iy\notin E\). Nach Wahl von \(x,y\) gilt \(d(x_i)\leq d(x)=h\).
+    \item<3-> Das sind \(|I|=h\) Knoten vom Grad höchstens \(h\). Also ist \(d_h\leq h\) und nach Voraussetzung \(d_{n-h}\geq n-h\).
+    \item<4-> Somit haben mindestens \(h+1\) Knoten einen Grad von mindestens \(n-h\). Da \(x\) nur \(h\) Nachbarn hat, ist einer davon, \(z\), nicht zu \(x\) benachbart. Es ist \(z\neq x\), denn \(d(x)=h<n-h\).
+    \item<5-> Dann wäre \(d(x)+d(z)\geq h+(n-h)=n\) größer als \(d(x)+d(y)\). Das widerspricht der Wahl von \(x,y\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Warum die Bedingung bestmöglich ist}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.34\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (w1) at (0,2.2) {};
+        \node[vertex] (w2) at (0,.4) {};
+        \node[warm vertex] (u1) at (1.6,2.2) {};
+        \node[warm vertex] (u2) at (1.6,.4) {};
+        \node[selected vertex] (r) at (3,1.3) {};
+        \draw[edge] (w1) -- (u1) (w1) -- (u2) (w2) -- (u1) (w2) -- (u2);
+        \draw[edge] (u1) -- (u2) -- (r) -- (u1);
+        \node at (0,-.4) {\(W\)};
+        \node at (1.6,-.4) {\(U\)};
+        \node at (3,-.4) {Rest};
+      \end{tikzpicture}
+      \figurecaption{\(n=5\), \(h=2\)}
+    \end{column}
+    \begin{column}{.63\textwidth}
+      \begin{beweis}
+        \item Die Folge \(a_1\leq\dots\leq a_n<n\) verletze die Bedingung: \(a_h\leq h\), \(a_{n-h}<n-h\), \(1\leq h<\frac n2\).
+        \item<2-> Nimm \(K_{n-h}\), wähle darin \(h\) Knoten \(U\) und verbinde \(h\) neue Knoten \(W\) mit ganz \(U\).
+        \item<3-> Die Gradfolge ist \(h\)-mal \(h\), dann \((n-2h)\)-mal \(n-h-1\), dann \(h\)-mal \(n-1\). Sie liegt überall über \((a_i)\).
+        \item<4-> Ohne \(U\) bleiben \(h+1>|U|\) Komponenten, also kein Hamiltonkreis. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Euler und Hamilton}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Für welche \(n\geq 3\) hat \(K_n\) einen Eulerkreis? Für welche einen Hamiltonkreis?
+    \item Wie viele Brücken muss man in Königsberg mindestens bauen, damit ein Eulerzug möglich wird? Wie viele für einen Eulerkreis?
+    \item Warum muss man beim Haus vom Nikolaus unten anfangen?
+    \item Im Graphen \(K_{r,s}\) mit \(r,s\geq 2\) ist jeder der \(r\) linken Knoten mit jedem der \(s\) rechten verbunden. Wann gibt es einen Hamiltonkreis?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Euler und Hamilton}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Eulerkreis: genau für ungerades \(n\), denn alle Grade sind \(n-1\). Hamiltonkreis: immer, jede Reihenfolge der Knoten liefert einen.
+    \item Alle vier Knoten sind ungerade. Eine Brücke zwischen zwei von ihnen lässt zwei ungerade übrig, das reicht für einen offenen Eulerzug. Für einen Eulerkreis braucht man zwei Brücken.
+    \item Nur die beiden unteren Ecken haben ungeraden Grad, nämlich 3. Die oberen Ecken haben Grad 4, die Dachspitze Grad 2. Ein offener Eulerzug beginnt und endet an den ungeraden Knoten.
+    \item Genau für \(r=s\). Ein Kreis wechselt ständig die Seite und braucht gleich viele Knoten auf beiden. Für \(r=s\) läuft man abwechselnd.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,600 @@
+\documentclass[aspectratio=169,12pt,compress]{beamer}
+\usetheme{Berlin}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+    \insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\tikzset{
+  vertex/.style={circle,draw=navy,fill=navy!6,minimum size=9mm,inner sep=0pt},
+  selected vertex/.style={vertex,draw=teal,fill=teal!14},
+  warm vertex/.style={vertex,draw=rust,fill=rust!14},
+  edge/.style={draw=slate,semithick},
+  chosen/.style={draw=teal,very thick},
+  skip edge/.style={draw=rust,very thick,dashed},
+  arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+  \draw#2[overlay,chosen] (#1.center) circle[radius=5.6mm];%
+}
+
+% Aussagen und Beweise
+\setbeamercolor{block title}{fg=navy,bg=navy!12!white}
+\setbeamercolor{block body}{fg=black,bg=navy!4!white}
+\setbeamerfont{block title}{series=\bfseries,size=\small}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize item}{\color{teal}\textbullet}
+\setbeamertemplate{enumerate item}{\color{teal}\bfseries\insertenumlabel.}
+\newenvironment{beweis}{\par\raggedright\small\textcolor{teal}{\textbf{Beweis.}}\par
+  \begin{enumerate}\setlength{\itemsep}{.2em}}{\end{enumerate}}
+\renewcommand{\qed}{\hfill\textcolor{teal}{\(\square\)}}
+\newcommand{\menge}[1]{\{#1\}}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\weight}[1]{node[midway,fill=white,inner sep=1.5pt,font=\small] {\(#1\)}}
+
+% Beispielgraph aus Lecture 1 und 2
+\newcommand{\housegraph}{%
+  \node[vertex] (a) at (0,1.5) {A};
+  \node[vertex] (b) at (1.7,1.5) {B};
+  \node[vertex] (c) at (3.3,2.1) {C};
+  \node[vertex] (d) at (4.6,1.1) {D};
+  \node[vertex] (e) at (0,0) {E};
+  \node[vertex] (f) at (1.7,0) {F};
+  \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) -- (f) -- (b) (a) -- (f);
+}
+\newcommand{\lettergraph}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,0) {B};
+  \node[vertex] (c) at (4.2,0) {C};
+  \node[vertex] (d) at (4.2,-1.3) {D};
+  \draw[arc] (a) -- (b);
+  \draw[arc] (b) -- (c);
+}
+\newcommand{\searchnodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,1) {B};
+  \node[vertex] (c) at (2.1,-1) {C};
+  \node[vertex] (d) at (4.2,1) {D};
+}
+\newcommand{\weightednodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.2,1.5) {B};
+  \node[vertex] (c) at (4.4,0) {C};
+}
+\newcommand{\hamiltonnodes}{%
+  \node[vertex] (a) at (0,1.8) {A};
+  \node[vertex] (b) at (2.2,1.8) {B};
+  \node[vertex] (c) at (2.2,0) {C};
+  \node[vertex] (d) at (0,0) {D};
+  \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+}
+
+
+\title[Graphentheorie: Mathematik]{Graphentheorie}
+\subtitle{Mathematischer Teil, Einheit 1:\\Graphen und Grade}
+\institute{Graphentheorie-Kurs der Aka Kunterbunt}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Inhalt}
+  \setbeamertemplate{section in toc}{\inserttocsection}
+  \tableofcontents
+\end{frame}
+
+\setcounter{section}{0}
+
+\section[Graphen]{Graphen und Grade}
+\subsection{Grundbegriffe}
+
+% Lecture 1; Diestel 1.1 und 1.10
+\begin{frame}{Das Briefnetz als Paar von Mengen}
+  \centering
+  \begin{tikzpicture}
+    \lettergraph
+  \end{tikzpicture}
+
+  \medskip
+  \(V=\menge{A,B,C,D}\qquad E=\menge{(A,B),\,(B,C)}\)
+  \figurecaption{A Lisa, B Inga, C Britta, D Bosse.\par
+    Lage und Form der Zeichnung gehören nicht zum Graphen. Es zählen nur \(V\) und \(E\).}
+\end{frame}
+
+\begin{frame}{Definition: Graph}
+  \begin{block}{Ungerichteter Graph}
+    Ein Graph \(G=(V,E)\) besteht aus einer endlichen Knotenmenge \(V\) und einer Kantenmenge
+    \(E\subseteq\bigl\{\menge{u,v} : u,v\in V,\ u\neq v\bigr\}\).
+  \end{block}
+  \begin{block}{Gerichteter Graph}
+    Die Kanten sind geordnete Paare: \(E\subseteq\bigl\{(u,v) : u,v\in V,\ u\neq v\bigr\}\).
+  \end{block}
+  \figurecaption{Wir schreiben \(n=|V|\) und \(m=|E|\). Schleifen und parallele Kanten gibt es hier nicht.}
+\end{frame}
+
+% Lecture 1 (adjazent, inzident) und Lecture 5 (Gewichte)
+\begin{frame}{Benachbart, inzident, gewichtet}
+  \begin{block}{Definition}
+    \small
+    \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+      \item Zwei Knoten \(u,v\) heißen \alert{benachbart} (adjazent), wenn \(\menge{u,v}\in E\) ist.
+      \item Ein Knoten \(v\) und eine Kante \(e\) heißen \alert{inzident}, wenn \(v\in e\) ist. Die beiden Knoten von \(e\) heißen \alert{Enden} von \(e\).
+      \item Ein Knoten ohne Nachbarn heißt \alert{isoliert}.
+    \end{itemize}
+  \end{block}
+  \begin{block}{Gewichteter Graph}
+    Ein Graph \(G=(V,E)\) mit einer Funktion \(w:E\to\mathbb R\), der \alert{Gewichtsfunktion}. Der Funktionswert \(w(e)\) heißt \alert{Gewicht} der Kante \(e\).
+    Ist kein Gewicht angegeben, setzen wir \(w(e)=1\) für alle \(e\in E\).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Graphen mit eigenem Namen}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.24\textwidth}
+      \centering
+      \begin{tikzpicture}[every node/.append style={minimum size=5.5mm}]
+        \foreach \i in {0,...,4} \node[vertex,minimum size=5.5mm] (v\i) at (90-72*\i:1.1) {};
+        \draw[edge] (v0) -- (v1) -- (v2) -- (v3) -- (v4) -- (v0) -- (v2) -- (v4) -- (v1) -- (v3) -- (v0);
+      \end{tikzpicture}
+      \figurecaption{Vollständiger Graph \(K_5\)}
+    \end{column}
+    \begin{column}{.24\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,...,4} \node[vertex,minimum size=5.5mm] (v\i) at (90-72*\i:1.1) {};
+        \draw[edge] (v0) -- (v1) -- (v2) -- (v3) -- (v4) -- (v0);
+      \end{tikzpicture}
+      \figurecaption{Kreis \(C_5\)}
+    \end{column}
+    \begin{column}{.24\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,...,4} \node[vertex,minimum size=5.5mm] (v\i) at (90-72*\i:1.1) {};
+        \draw[edge] (v3) -- (v4) -- (v0) -- (v1) -- (v2);
+      \end{tikzpicture}
+      \figurecaption{Weg \(P_5\)}
+    \end{column}
+    \begin{column}{.24\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,1} \node[vertex,minimum size=5.5mm] (l\i) at (0,.45+1.1*\i) {};
+        \foreach \i in {0,1,2} {
+          \node[vertex,minimum size=5.5mm] (r\i) at (1.8,\i) {};
+          \draw[edge] (l0) -- (r\i) (l1) -- (r\i);
+        }
+      \end{tikzpicture}
+      \figurecaption{Vollständig bipartit: \(K_{2,3}\)}
+    \end{column}
+  \end{columns}
+  \small
+  \begin{itemize}
+    \item \(K_n\), \(C_n\) und \(P_n\) haben jeweils \(n\) Knoten. In \(K_n\) sind je zwei Knoten benachbart.
+    \item In \(K_{r,s}\) ist jeder von \(r\) linken Knoten mit jedem von \(s\) rechten verbunden, sonst gibt es keine Kanten.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Vier Werkzeuge für Beweise}
+  \small
+  \begin{itemize}\setlength{\itemsep}{.45em}
+    \item \alert{Widerspruch:} Man nimmt das Gegenteil der Behauptung an und folgert etwas Unmögliches.
+    \item \alert{Vollständige Induktion:} Die Aussage gilt im kleinsten Fall. Gilt sie für alle kleineren Graphen, dann auch für den nächsten.
+    \item \alert{Doppeltes Abzählen:} Man zählt dieselbe Sache auf zwei Arten.
+    \item \alert{Extremfall wählen:} Man betrachtet etwa einen längsten Weg.
+  \end{itemize}
+  \begin{block}{Genau dann, wenn}
+    \enquote{\(A\) gilt genau dann, wenn \(B\) gilt} besteht aus zwei Aussagen: Aus \(A\) folgt \(B\) (\(\Rightarrow\)) und aus \(B\) folgt \(A\) (\(\Leftarrow\)).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Nachbarn und Grad}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.47\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \housegraph
+        \draw<2->[overlay,chosen] (b) -- (a) (b) -- (c) (b) -- (f);
+        \currentvertex<2->{b}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.50\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{.5em}
+        \item \(N(v)\) ist die Menge aller Nachbarn von \(v\).
+        \item \(d(v)=|N(v)|\) heißt \alert{Grad} von \(v\).
+        \item \(\delta(G)\) ist der kleinste, \(\Delta(G)\) der größte Grad.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{\uncover<2->{\(N(B)=\menge{A,C,F}\), also \(d(B)=3\).}
+    \uncover<3->{Hier ist \(\delta(G)=d(D)=1\) und \(\Delta(G)=3\).}}
+\end{frame}
+
+\subsection{Zählen}
+
+% Lecture 1 (doppeltes Abzählen); Diestel 1.2
+\begin{frame}{Das Handschlaglemma}
+  \begin{block}{Satz}
+    In jedem ungerichteten Graphen gilt \(\displaystyle\sum_{v\in V} d(v)=2\,|E|\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Zähle alle Paare \((v,e)\), bei denen der Knoten \(v\) ein Ende der Kante \(e\) ist.
+    \item<3-> \textbf{Nach Knoten:} Zu \(v\) gehören \(d(v)\) Paare, zusammen \(\sum_{v} d(v)\).
+    \item<4-> \textbf{Nach Kanten:} Jede Kante hat zwei Enden, zusammen \(2|E|\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Gradsumme am Beispiel}
+  \centering
+  \begin{tikzpicture}
+    \housegraph
+  \end{tikzpicture}
+
+  \medskip
+  \begin{tabular}{@{}lccccccr@{}}
+    \toprule
+    Knoten & A & B & C & D & E & F & Summe \\
+    \midrule
+    Grad & 3 & 3 & 2 & 1 & 2 & 3 & \textcolor{teal}{\textbf{14}} \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Sieben Kanten ergeben die Gradsumme \(2\cdot 7=14\).}
+\end{frame}
+
+% Lecture 1; Diestel 1.2
+\begin{frame}{Durchschnittsgrad und reguläre Graphen}
+  \begin{block}{Definition}
+    Für \(n\geq 1\) heißt \(d(G)=\frac1n\sum_{v\in V}d(v)\) der \alert{Durchschnittsgrad} von \(G\).\par
+    \(G\) heißt \alert{\(r\)-regulär}, wenn alle Knoten Grad \(r\) haben.
+  \end{block}
+  \begin{block}{Folgerung}
+    \(\delta(G)\leq d(G)=\dfrac{2m}{n}\leq\Delta(G)\). Ein \(r\)-regulärer Graph hat \(m=\dfrac{rn}{2}\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Nach dem Handschlaglemma ist die Gradsumme \(2m\). Ein Durchschnitt liegt immer zwischen dem kleinsten und dem größten Wert.
+    \item<3-> Bei einem \(r\)-regulären Graphen ist die Gradsumme \(rn\), also \(rn=2m\). \qed
+  \end{beweis}
+\end{frame}
+
+% Diestel Proposition 1.2.1
+\begin{frame}{Ungerade Grade treten paarweise auf}
+  \begin{block}{Folgerung}
+    Die Anzahl der Knoten mit ungeradem Grad ist gerade.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Die Gradsumme \(2|E|\) ist gerade, die Summe der geraden Grade ebenfalls.
+    \item<3-> Also ist auch die Summe der ungeraden Grade gerade. Das geht nur bei gerader Anzahl. \qed
+  \end{beweis}
+  \uncover<4->{\figurecaption{\textbf{Frage aus Bullerbü:} Können fünf Kinder jeweils genau drei Brieffreunde haben?\par
+    Nein, die Gradsumme wäre \(5\cdot 3=15\).}}
+\end{frame}
+
+% Lecture 9 (N^+ und N^-)
+\begin{frame}{Eingangs- und Ausgangsgrad}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.50\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.85cm]
+        \lettergraph
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering
+      \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        & A & B & C & D & \(\sum\) \\
+        \midrule
+        \(d^+\) & 1 & 1 & 0 & 0 & \textcolor{teal}{\textbf{2}} \\
+        \(d^-\) & 0 & 1 & 1 & 0 & \textcolor{teal}{\textbf{2}} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{block}{Handschlaglemma für gerichtete Graphen}
+    \centering\(\displaystyle\sum_{v\in V} d^+(v)=\sum_{v\in V} d^-(v)=|E|\)
+  \end{block}
+  \figurecaption{\(d^+(v)\) zählt abgehende, \(d^-(v)\) ankommende Kanten. Jede Kante hat genau einen Anfang und ein Ende.}
+\end{frame}
+
+% Lecture 4 (Adjazenzliste)
+\begin{frame}{Die Adjazenzliste}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.40\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,1.5) {A};
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.56\textwidth}
+      \centering
+      \small
+      \begin{tabular}{@{}clc@{}}
+        \toprule
+        \(v\) & Liste \(N(v)\) & Länge \(d(v)\) \\
+        \midrule
+        A & B, C, D & 3 \\
+        B & A, C & 2 \\
+        C & A, B, D & 3 \\
+        D & A, C & 2 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \begin{block}{Definition und Größe}
+    Die \alert{Adjazenzliste} speichert zu jedem Knoten \(v\) die Liste seiner Nachbarn.
+    Alle Listen zusammen haben \(\sum_{v}d(v)=2m\) Einträge, im gerichteten Fall \(\sum_v d^+(v)=m\).
+  \end{block}
+  \figurecaption{Der Speicherbedarf ist also proportional zu \(n+m\). Viele Algorithmen laufen diese Listen durch.}
+\end{frame}
+
+\begin{frame}{Die Adjazenzmatrix}
+  \begin{block}{Definition}
+    Für \(V=\menge{v_1,\dots,v_n}\) ist die \alert{Adjazenzmatrix} \(A=(a_{ij})\) die \(n\times n\)-Matrix mit
+    \[a_{ij}=\begin{cases}1, & \text{falls es eine Kante von \(v_i\) nach \(v_j\) gibt},\\ 0, & \text{sonst.}\end{cases}\]
+  \end{block}
+  \small
+  \begin{itemize}
+    \item \textbf{Ungerichtet:} \(a_{ij}=a_{ji}\), die Matrix ist symmetrisch. Zeilensumme und Spaltensumme sind \(d(v_i)\).
+    \item \textbf{Gerichtet:} Die Zeilensumme ist \(d^+(v_i)\), die Spaltensumme \(d^-(v_i)\).
+    \item \textbf{Ohne Schleifen:} Auf der Diagonale stehen nur Nullen.
+  \end{itemize}
+\end{frame}
+
+% Diestel 1.9 (Adjazenzmatrix)
+\begin{frame}{Was die Adjazenzmatrix über Grade verrät}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.46\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,1.5) {A};
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.50\textwidth}
+      \centering
+      \begin{tabular}{@{}lcccc|c@{}}
+        & A & B & C & D & \(d\) \\
+        \midrule
+        A & 0 & 1 & 1 & 1 & \textcolor{teal}{\textbf{3}} \\
+        B & 1 & 0 & 1 & 0 & \textcolor{teal}{\textbf{2}} \\
+        C & 1 & 1 & 0 & 1 & \textcolor{teal}{\textbf{3}} \\
+        D & 1 & 0 & 1 & 0 & \textcolor{teal}{\textbf{2}} \\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{itemize}
+    \item \(a_{uv}=1\), falls \(\menge{u,v}\in E\), sonst \(0\). Deshalb ist \(A\) symmetrisch mit Nulldiagonale.
+    \item Die Zeilensumme von \(v\) ist \(d(v)\). Alle Einträge zusammen ergeben \(2|E|\).
+  \end{itemize}
+\end{frame}
+
+\subsection{Graphen vergleichen}
+
+% Lecture 1; Diestel 1.1
+\begin{frame}{Teilgraph und induzierter Teilgraph}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \housegraph
+        \draw[overlay,chosen] (a) -- (b) (b) -- (f);
+        \currentvertex{a}\currentvertex{b}\currentvertex{f}
+      \end{tikzpicture}
+      \figurecaption{Teilgraph: Die Kante A--F fehlt.}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \housegraph
+        \draw[overlay,chosen] (a) -- (b) -- (f) -- (a);
+        \currentvertex{a}\currentvertex{b}\currentvertex{f}
+      \end{tikzpicture}
+      \figurecaption{Induzierter Teilgraph \(G[\menge{A,B,F}]\)}
+    \end{column}
+  \end{columns}
+  \begin{itemize}
+    \item \(H\subseteq G\) bedeutet \(V(H)\subseteq V(G)\) und \(E(H)\subseteq E(G)\).
+    \item \(G[U]\) enthält \alert{alle} Kanten von \(G\), deren beide Enden in \(U\) liegen.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Knoten und Kanten entfernen}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.32\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.95cm,y=.9cm]
+        \node[vertex] (a) at (0,1.5) {A};
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+      \end{tikzpicture}
+      \figurecaption{\(G\)}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.95cm,y=.9cm]
+        \node[vertex] (a) at (0,1.5) {A};
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a);
+      \end{tikzpicture}
+      \figurecaption{\(G-AC\): Nur die Kante fehlt.}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.95cm,y=.9cm]
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (b) -- (c) -- (d);
+        \path (0,1.97);
+      \end{tikzpicture}
+      \figurecaption{\(G-A\): Der Knoten und seine Kanten fehlen.}
+    \end{column}
+  \end{columns}
+  \begin{block}{Schreibweisen}
+    \(G-e\) entsteht durch Entfernen der Kante \(e\), \(G+xy\) durch Hinzufügen der Kante \(\menge{x,y}\).\par
+    \(G-v=G[V\setminus\menge{v}]\), ebenso \(G-S=G[V\setminus S]\) für \(S\subseteq V\).\par
+    Statt \(\menge{x,y}\) schreiben wir oft kurz \(xy\).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Gleicher Graph, andere Zeichnung}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,1.5) {A};
+    \node[vertex] (b) at (1.7,1.5) {B};
+    \node[vertex] (c) at (1.7,0) {C};
+    \node[vertex] (d) at (0,0) {D};
+    \draw[edge] (a) -- (b) -- (c) -- (d) -- (a);
+    \node at (3.6,.75) {\(\cong\)};
+    \node[vertex] (w) at (5.5,1.5) {1};
+    \node[vertex] (x) at (7.2,1.5) {2};
+    \node[vertex] (y) at (7.2,0) {3};
+    \node[vertex] (z) at (5.5,0) {4};
+    \draw[edge] (w) -- (y) -- (x) -- (z) -- (w);
+  \end{tikzpicture}
+  \begin{block}{Definition: isomorph}
+    \(G\cong H\), wenn es eine Bijektion \(f:V(G)\to V(H)\) gibt mit
+    \(\menge{u,v}\in E(G)\iff\menge{f(u),f(v)}\in E(H)\).
+  \end{block}
+  \figurecaption{Eine Bijektion ordnet jedem Knoten von \(G\) genau einen Partner in \(H\) zu und umgekehrt. Hier passt \(A\mapsto 1,\ B\mapsto 3,\ C\mapsto 2,\ D\mapsto 4\).}
+\end{frame}
+
+\begin{frame}{Isomorphe Graphen haben dieselben Grade}
+  \begin{block}{Satz}
+    Ist \(f:V(G)\to V(H)\) ein Isomorphismus, dann gilt \(d_G(v)=d_H(f(v))\) für alle \(v\in V(G)\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> \(u\) ist genau dann Nachbar von \(v\), wenn \(f(u)\) Nachbar von \(f(v)\) ist.
+    \item<3-> Also bildet \(f\) die Menge \(N(v)\) bijektiv auf \(N(f(v))\) ab. Beide sind gleich groß. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Gradfolge und Automorphismus}
+  \begin{block}{Definition}
+    Die sortierte Liste aller Grade heißt \alert{Gradfolge}.
+    Ein Isomorphismus von \(G\) auf sich selbst heißt \alert{Automorphismus}. Er beschreibt eine Symmetrie von \(G\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}[every node/.style={vertex,minimum size=6mm}]
+    \foreach \i in {0,...,5} \node (s\i) at (60*\i:1) {};
+    \draw[edge] (s0)--(s1)--(s2)--(s3)--(s4)--(s5)--(s0);
+    \begin{scope}[xshift=5cm]
+      \foreach \i in {0,1,2} \node (l\i) at ([shift={(-1,-.2)}]90+120*\i:.85) {};
+      \foreach \i in {0,1,2} \node (r\i) at ([shift={(1.3,-.2)}]90+120*\i:.85) {};
+      \draw[edge] (l0)--(l1)--(l2)--(l0) (r0)--(r1)--(r2)--(r0);
+    \end{scope}
+  \end{tikzpicture}
+
+  \figurecaption{Verschiedene Gradfolgen beweisen \(G\not\cong H\). Gleiche reichen nicht: Hier ist sie beide Male \(2,2,2,2,2,2\), aber nur rechts gibt es Dreiecke.}
+\end{frame}
+
+% Diestel 1.1 (Komplement)
+\begin{frame}{Das Komplement enthält die fehlenden Kanten}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.46\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,1.8) {A};
+        \node[vertex] (b) at (2.2,1.8) {B};
+        \node[vertex] (c) at (2.2,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d);
+        \draw<2->[skip edge] (a) -- (c) (a) -- (d) (b) -- (d);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.50\textwidth}
+      \small
+      \(\overline G\) hat dieselben Knoten wie \(G\). Zwei verschiedene Knoten sind in \(\overline G\)
+      genau dann benachbart, wenn sie es in \(G\) nicht sind.
+
+      \medskip
+      \uncover<3->{\(\displaystyle |E(G)|+|E(\overline G)|=\binom n2\)\par\medskip
+      \(d_{\overline G}(v)=n-1-d_G(v)\)}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{\uncover<2->{Gestrichelt: das Komplement des Wegs A, B, C, D.}
+    \uncover<3->{Hier ist \(3+3=\binom42=6\).}}
+\end{frame}
+
+% Lecture 1; Diestel Proposition 1.2.2
+\begin{frame}{Zusatz: Ein Teilgraph mit großen Graden}
+  \begin{block}{Satz}
+    Jeder Graph \(G\) mit mindestens einer Kante hat einen Teilgraphen \(H\) mit \(\delta(H)>\frac mn\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Solange es einen Knoten \(v\) mit \(d(v)\leq\frac mn\) gibt, entferne ihn. Dabei sind \(n\) und \(m\) die aktuellen Werte.
+    \item<3-> Das Verhältnis wird nicht kleiner:
+      \(\displaystyle\frac{m-d(v)}{n-1}\geq\frac{m-\frac mn}{n-1}=\frac{m(n-1)}{n(n-1)}=\frac mn.\)
+    \item<4-> Das Verhältnis bleibt also positiv. Ein einzelner Knoten hätte Verhältnis 0, daher endet das Verfahren vorher.
+    \item<5-> Im letzten Graphen \(H\) hat jeder Knoten mehr als \(\frac{m_H}{n_H}\geq\frac mn\) Nachbarn. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Graphen und Grade}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Gibt es einen Graphen mit den Graden \(3,3,2,1,1,1\)?
+    \item Im vollständigen Graphen \(K_n\) sind je zwei Knoten benachbart. Wie viele Kanten hat er?
+    \item Zeige: In jedem Graphen mit \(n\geq 2\) Knoten haben zwei Knoten denselben Grad.
+    \item Zeichne das Komplement des Fünfecks. Zu welchem bekannten Graphen ist es isomorph?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Graphen und Grade}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Nein. Die Gradsumme 11 ist ungerade.
+    \item Jeder Knoten hat Grad \(n-1\). Aus \(n(n-1)=2m\) folgt \(m=\frac{n(n-1)}2\).
+    \item Mögliche Grade sind \(0,1,\dots,n-1\). Die Grade 0 und \(n-1\) kommen nicht gemeinsam vor, denn ein Knoten vom Grad \(n-1\) ist mit allen benachbart. Für \(n\) Knoten bleiben höchstens \(n-1\) verschiedene Grade.
+    \item Es ist wieder ein Fünfeck. Aus dem Kreis A, B, C, D, E, A wird der Kreis A, C, E, B, D, A.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

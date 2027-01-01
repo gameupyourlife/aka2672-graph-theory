@@ -1,0 +1,496 @@
+\documentclass[aspectratio=169,12pt,compress]{beamer}
+\usetheme{Berlin}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+    \insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\tikzset{
+  vertex/.style={circle,draw=navy,fill=navy!6,minimum size=9mm,inner sep=0pt},
+  selected vertex/.style={vertex,draw=teal,fill=teal!14},
+  warm vertex/.style={vertex,draw=rust,fill=rust!14},
+  edge/.style={draw=slate,semithick},
+  chosen/.style={draw=teal,very thick},
+  skip edge/.style={draw=rust,very thick,dashed},
+  arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+  \draw#2[overlay,chosen] (#1.center) circle[radius=5.6mm];%
+}
+
+% Aussagen und Beweise
+\setbeamercolor{block title}{fg=navy,bg=navy!12!white}
+\setbeamercolor{block body}{fg=black,bg=navy!4!white}
+\setbeamerfont{block title}{series=\bfseries,size=\small}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize item}{\color{teal}\textbullet}
+\setbeamertemplate{enumerate item}{\color{teal}\bfseries\insertenumlabel.}
+\newenvironment{beweis}{\par\raggedright\small\textcolor{teal}{\textbf{Beweis.}}\par
+  \begin{enumerate}\setlength{\itemsep}{.2em}}{\end{enumerate}}
+\renewcommand{\qed}{\hfill\textcolor{teal}{\(\square\)}}
+\newcommand{\menge}[1]{\{#1\}}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\weight}[1]{node[midway,fill=white,inner sep=1.5pt,font=\small] {\(#1\)}}
+
+% Beispielgraph aus Lecture 1 und 2
+\newcommand{\housegraph}{%
+  \node[vertex] (a) at (0,1.5) {A};
+  \node[vertex] (b) at (1.7,1.5) {B};
+  \node[vertex] (c) at (3.3,2.1) {C};
+  \node[vertex] (d) at (4.6,1.1) {D};
+  \node[vertex] (e) at (0,0) {E};
+  \node[vertex] (f) at (1.7,0) {F};
+  \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) -- (f) -- (b) (a) -- (f);
+}
+\newcommand{\lettergraph}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,0) {B};
+  \node[vertex] (c) at (4.2,0) {C};
+  \node[vertex] (d) at (4.2,-1.3) {D};
+  \draw[arc] (a) -- (b);
+  \draw[arc] (b) -- (c);
+}
+\newcommand{\searchnodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,1) {B};
+  \node[vertex] (c) at (2.1,-1) {C};
+  \node[vertex] (d) at (4.2,1) {D};
+}
+\newcommand{\weightednodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.2,1.5) {B};
+  \node[vertex] (c) at (4.4,0) {C};
+}
+\newcommand{\hamiltonnodes}{%
+  \node[vertex] (a) at (0,1.8) {A};
+  \node[vertex] (b) at (2.2,1.8) {B};
+  \node[vertex] (c) at (2.2,0) {C};
+  \node[vertex] (d) at (0,0) {D};
+  \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+}
+
+
+\title[Graphentheorie: Mathematik]{Graphentheorie}
+\subtitle{Mathematischer Teil, Einheit 3:\\Bäume und Spannbäume}
+\institute{Graphentheorie-Kurs der Aka Kunterbunt}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Inhalt}
+  \setbeamertemplate{section in toc}{\inserttocsection}
+  \tableofcontents
+\end{frame}
+
+\setcounter{section}{2}
+
+\section[Bäume]{Bäume und Spannbäume}
+\subsection{Bäume}
+
+% Lecture 2; Diestel 1.5
+\begin{frame}{Bäume, Wälder und Blätter}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,0) {A};
+    \node[vertex] (b) at (1.6,0) {B};
+    \node[selected vertex] (c) at (3.0,.9) {C};
+    \node[selected vertex] (d) at (3.0,-.9) {D};
+    \node[selected vertex] (e) at (-1.4,.9) {E};
+    \node[selected vertex] (f) at (-1.4,-.9) {F};
+    \draw[edge] (e) -- (a) -- (f) (a) -- (b) -- (c) (b) -- (d);
+  \end{tikzpicture}
+  \begin{itemize}
+    \item Ein \alert{Wald} ist ein Graph ohne Kreis.
+    \item Ein \alert{Baum} ist ein zusammenhängender Wald.
+    \item Ein \alert{Blatt} ist ein Knoten vom Grad 1.
+  \end{itemize}
+  \figurecaption{Dieser Baum hat die vier Blätter C, D, E und F.}
+\end{frame}
+
+\begin{frame}{Jeder Baum hat zwei Blätter}
+  \begin{block}{Lemma}
+    Ein Baum mit mindestens zwei Knoten hat mindestens zwei Blätter.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[selected vertex] (u) at (0,0) {\(u\)};
+    \node[vertex] (x) at (1.6,0) {};
+    \node[vertex] (w) at (3.2,0) {\(w\)};
+    \node[vertex] (y) at (4.8,0) {};
+    \node[selected vertex] (v) at (6.4,0) {\(v\)};
+    \draw[edge] (u) -- (x) -- (w) -- (y) -- (v);
+    \draw<3->[skip edge] (u) to[bend left=35] (w);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Nimm einen \alert{längsten} Weg mit Enden \(u\) und \(v\). Außerhalb des Wegs hat \(u\) keinen Nachbarn, sonst ließe er sich verlängern.
+    \item<3-> Ein zweiter Nachbar \(w\) auf dem Weg ergäbe einen Kreis.
+    \item<4-> Also hat \(u\) genau einen Nachbarn. Für \(v\) gilt dasselbe. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Ein Baum hat genau \(n-1\) Kanten}
+  \begin{block}{Satz}
+    Jeder Baum mit \(n\geq 1\) Knoten hat \(n-1\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Induktionsanfang:} Ein Knoten, keine Kante.
+    \item<3-> \textbf{Induktionsschritt:} Sei \(T\) ein Baum mit \(n\geq 2\) Knoten und \(v\) ein Blatt.
+    \item<4-> \(T-v\) ist ein Baum: Es entsteht kein Kreis und kein Weg zwischen anderen Knoten führt über das Blatt \(v\).
+    \item<5-> Nach Induktionsannahme hat \(T-v\) genau \(n-2\) Kanten. Mit der Kante an \(v\) sind es \(n-1\). \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 2 und 3; Diestel Theorem 1.5.1
+\begin{frame}{Vier Beschreibungen für denselben Begriff}
+  \begin{block}{Satz}
+    Für einen Graphen \(T\) sind äquivalent:
+    \begin{enumerate}
+      \item \(T\) ist ein Baum.
+      \item Je zwei Knoten sind durch \alert{genau einen} Weg verbunden.
+      \item \(T\) ist \alert{minimal zusammenhängend}: Ohne irgendeine Kante zerfällt \(T\).
+      \item \(T\) ist \alert{maximal kreisfrei}: Jede zusätzliche Kante schließt einen Kreis.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Nach Aussage 3 ist in einem Baum keine Kante überflüssig. Nach Aussage 4 schließt jede weitere Kante einen Kreis. Genau das prüft Kruskal.}
+\end{frame}
+
+\begin{frame}{Zwei Beobachtungen tragen den Beweis}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \textbf{Kreiskanten sind entbehrlich}\par\medskip
+      \begin{tikzpicture}
+        \node[vertex] (u) at (0,1.5) {\(u\)};
+        \node[vertex] (v) at (2.2,1.5) {\(v\)};
+        \node[vertex] (x) at (2.2,0) {};
+        \node[vertex] (y) at (0,0) {};
+        \draw[chosen] (u) -- (y) -- (x) -- (v);
+        \draw[skip edge] (u) -- (v);
+      \end{tikzpicture}
+      \figurecaption{Wer die Kante \(\menge{u,v}\) benutzt hat, nimmt jetzt den Rest des Kreises. Der Zusammenhang bleibt.}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \textbf{Zwei Wege ergeben einen Kreis}\par\medskip
+      \begin{tikzpicture}
+        \node[vertex] (u) at (-.4,.75) {\(u\)};
+        \node[vertex] (p) at (1,.75) {};
+        \node[vertex] (q) at (3.4,.75) {};
+        \node[vertex] (v) at (4.8,.75) {\(v\)};
+        \draw[edge] (u) -- (p) (q) -- (v);
+        \draw[chosen] (p) to[bend left=45] (q);
+        \draw[draw=rust,very thick] (p) to[bend right=45] (q);
+        \path (0,0) -- (0,1.95);
+      \end{tikzpicture}
+      \figurecaption{Zwischen der ersten Trennung und dem nächsten Treffpunkt schließen die beiden Wege einen Kreis.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Lecture 3 (2 paths gives cycle)
+\begin{frame}{Zwei Wege ergeben einen Kreis}
+  \begin{block}{Lemma 1}
+    Gibt es zwei verschiedene Wege \(P\) und \(Q\) von \(u\) nach \(v\), dann enthält der Graph einen Kreis.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Sei \(a\) der letzte Knoten, bis zu dem \(P\) und \(Q\) von \(u\) aus gleich verlaufen. Danach gehen sie verschieden weiter.
+    \item<3-> Folge \(P\) ab \(a\) bis zum nächsten Knoten \(b\), der auch auf \(Q\) liegt. Ihn gibt es, denn spätestens \(v\) liegt auf beiden.
+    \item<4-> Die Stücke von \(P\) und \(Q\) zwischen \(a\) und \(b\) haben nur \(a\) und \(b\) gemeinsam. Sie sind verschieden, also hat eines mehr als eine Kante. Zusammen bilden sie einen Kreis. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Brücken liegen auf keinem Kreis}
+  \small
+  Eine Kante \(e\) heißt \alert{Brücke}, wenn \(G-e\) mehr Komponenten hat als \(G\).
+  \begin{block}{Lemma 2}
+    Eine Kante \(e=uv\) ist genau dann eine Brücke, wenn sie auf keinem Kreis liegt.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(e\) liegt auf einem Kreis:} Der Rest des Kreises verbindet \(u\) und \(v\). Jeder Weg über \(e\) lässt sich über diesen Umweg führen, also bleibt alles verbunden. \(e\) ist keine Brücke.
+    \item<3-> \textbf{\(e\) ist keine Brücke:} Dann gibt es in \(G-e\) noch einen Weg von \(u\) nach \(v\). Zusammen mit \(e\) ist das ein Kreis. \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 2 und 3; Diestel Theorem 1.5.1
+\begin{frame}{Beweis der vier Beschreibungen}
+  \begin{beweis}
+    \item \textbf{\((1)\Rightarrow(2)\)} \(T\) ist zusammenhängend, also gibt es einen Weg. Zwei verschiedene Wege ergäben nach Lemma 1 einen Kreis.
+    \item<2-> \textbf{\((2)\Rightarrow(3)\)} \(T\) ist zusammenhängend. Für jede Kante \(uv\) ist sie selbst der einzige Weg von \(u\) nach \(v\). Ohne sie sind \(u\) und \(v\) getrennt.
+    \item<3-> \textbf{\((3)\Rightarrow(4)\)} Jede Kante ist eine Brücke, also gibt es nach Lemma 2 keinen Kreis. Fügt man \(xy\) hinzu, schließt der vorhandene Weg von \(x\) nach \(y\) mit \(xy\) einen Kreis.
+    \item<4-> \textbf{\((4)\Rightarrow(1)\)} \(T\) ist kreisfrei. Zu zeigen ist der Zusammenhang. Sind \(x,y\) nicht benachbart, enthält \(T+xy\) einen Kreis. Er benutzt \(xy\) und ohne diese Kante bleibt ein Weg von \(x\) nach \(y\) in \(T\). \qed
+  \end{beweis}
+\end{frame}
+
+% Diestel 1.5, Corollary 1.5.2
+\begin{frame}{Jeder zusammenhängende Graph hat einen Spannbaum}
+  \small
+  Ein \alert{Spannbaum} von \(G\) ist ein Baum \(T\subseteq G\) mit \(V(T)=V(G)\).
+  \begin{block}{Satz}
+    Ein zusammenhängender Graph \(G\) hat einen Spannbaum. Insbesondere ist \(m\geq n-1\).
+    \(G\) ist genau dann ein Baum, wenn \(m=n-1\) ist.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Solange es einen Kreis gibt, entferne eine seiner Kanten. Nach Lemma 2 bleibt der Graph zusammenhängend. Am Ende bleibt ein Spannbaum.
+    \item<3-> Er hat \(n-1\) Kanten. Ist \(m=n-1\), wurde keine Kante entfernt und \(G\) ist selbst der Baum. Die Umkehrung ist der Satz über die Kantenzahl. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Minimale Spannbäume}
+
+% Lecture 4 und 5
+% Lecture 5
+\begin{frame}{Gewichtete Graphen}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.40\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \weightednodes
+        \draw[edge] (a) -- (b) \weight{2};
+        \draw[edge] (b) -- (c) \weight{3};
+        \draw[edge] (a) -- (c) \weight{7};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.57\textwidth}
+      \begin{block}{Definition}
+        Ein \alert{gewichteter Graph} ist ein Graph \(G=(V,E)\) mit einer \alert{Gewichtsfunktion} \(w:E\to\mathbb R\).
+        Der Funktionswert \(w(e)\) heißt \alert{Gewicht} der Kante \(e\).
+      \end{block}
+      \small
+      Das Gewicht eines Teilgraphen \(H\subseteq G\) ist die Summe seiner Kantengewichte:
+      \[w(H)=\sum_{e\in E(H)}w(e).\]
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{A Katthult, B Gibberyd, C Kirche. Die Gewichte sind Gehminuten: \(w(AB)=2\), \(w(BC)=3\), \(w(AC)=7\).\par
+    Ist kein Gewicht angegeben, setzen wir \(w(e)=1\) für alle \(e\in E\).}
+\end{frame}
+
+\begin{frame}{Gewichte speichern}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.46\textwidth}
+      \centering
+      \textbf{Gewichtete Adjazenzliste}\par\medskip
+      \begin{tabular}{@{}cl@{}}
+        \toprule
+        Knoten & Nachbarn mit Gewicht \\
+        \midrule
+        A & (B, 2), (C, 7) \\
+        B & (A, 2), (C, 3) \\
+        C & (A, 7), (B, 3) \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering
+      \textbf{Gewichtsmatrix}\par\medskip
+      \begin{tabular}{@{}c|ccc@{}}
+        & A & B & C \\
+        \midrule
+        A & 0 & 2 & 7 \\
+        B & 2 & 0 & 3 \\
+        C & 7 & 3 & 0 \\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \begin{itemize}
+    \item Fehlt eine Kante, steht in der Gewichtsmatrix \(\infty\). Eine 0 wäre missverständlich, denn es gibt auch Kanten mit Gewicht 0.
+    \item Ein ungewichteter Graph ist der Sonderfall \(w(e)=1\) für alle \(e\). Dann ist \(w(H)\) die Anzahl der Kanten von \(H\).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Spannbäume rund um Katthult}
+  \centering
+  \begin{tikzpicture}[x=.68cm,y=.85cm]
+    \foreach \k/\s/\t in {1/0/5,2/6.6/9,3/13.2/10} {
+      \begin{scope}[xshift=\s*.68cm]
+        \node[vertex] (a\k) at (0,0) {A};
+        \node[vertex] (b\k) at (2.2,1.7) {B};
+        \node[vertex] (c\k) at (4.4,0) {C};
+        \node at (2.2,-1) {Gewicht \(\t\)};
+      \end{scope}
+    }
+    \draw[chosen] (a1) -- (b1) \weight{2};
+    \draw[chosen] (b1) -- (c1) \weight{3};
+    \draw[edge,dashed] (a1) -- (c1) \weight{7};
+    \draw[chosen] (a2) -- (b2) \weight{2};
+    \draw[edge,dashed] (b2) -- (c2) \weight{3};
+    \draw[chosen] (a2) -- (c2) \weight{7};
+    \draw[edge,dashed] (a3) -- (b3) \weight{2};
+    \draw[chosen] (b3) -- (c3) \weight{3};
+    \draw[chosen] (a3) -- (c3) \weight{7};
+  \end{tikzpicture}
+  \begin{block}{Definition}
+    Sei \(G\) zusammenhängend mit Gewichtsfunktion \(w:E\to\mathbb R\). Ein Spannbaum \(T\) heißt \alert{minimal},
+    wenn sein Gewicht \(w(T)=\sum_{e\in E(T)}w(e)\) unter allen Spannbäumen am kleinsten ist.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Woran man einen minimalen Spannbaum erkennt}
+  \begin{block}{Satz (Wegkriterium)}
+    Ein Spannbaum \(T\) von \(G\) ist genau dann minimal, wenn für jede Kante \(\menge{x,y}\notin E(T)\) gilt:
+    Keine Kante auf dem Weg von \(x\) nach \(y\) in \(T\) ist schwerer als \(\menge{x,y}\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}[y=.85cm]
+    \weightednodes
+    \draw[chosen] (a) -- (b) \weight{2};
+    \draw[chosen] (b) -- (c) \weight{3};
+    \draw[skip edge] (a) -- (c) \weight{7};
+  \end{tikzpicture}
+  \figurecaption{Auf dem Weg A, B, C liegen die Gewichte 2 und 3. Beide sind höchstens 7, also ist dieser Spannbaum minimal.}
+\end{frame}
+
+\begin{frame}{Beweis: Ein minimaler Spannbaum erfüllt das Kriterium}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (x) at (0,0) {\(x\)};
+    \node[vertex] (p) at (1.8,1) {};
+    \node[vertex] (q) at (4.0,1) {};
+    \node[vertex] (y) at (5.8,0) {\(y\)};
+    \draw[chosen] (x) -- (p) (q) -- (y);
+    \draw<1>[chosen] (p) -- node[above] {\(e\)} (q);
+    \draw<2->[skip edge] (p) -- node[above] {\(e\)} (q);
+    \draw<1>[edge,dashed] (x) -- (y);
+    \draw<2->[chosen] (x) -- (y);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item Angenommen, auf dem \(x\)-\(y\)-Weg in \(T\) liegt eine Kante \(e\) mit \(w(e)>w(xy)\).
+    \item<2-> \(T+xy\) enthält genau einen Kreis und \(e\) liegt darauf. Nimmt man \(e\) weg, bleibt \(T'=T+xy-e\) zusammenhängend und kreisfrei.
+    \item<3-> \(T'\) ist also ein Spannbaum mit \(w(T')<w(T)\). Dann war \(T\) nicht minimal. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Beweis: Das Kriterium reicht aus}
+  \begin{beweis}
+    \item \(T\) erfülle das Kriterium. Wähle unter allen minimalen Spannbäumen einen Baum \(M\), der möglichst viele Kanten mit \(T\) gemeinsam hat. Angenommen, \(M\neq T\).
+    \item<2-> Dann gibt es eine Kante \(xy\in E(M)\setminus E(T)\). Ohne sie zerfällt \(M\) in zwei Teile, \(x\) und \(y\) liegen in verschiedenen Teilen.
+    \item<3-> Der \(x\)-\(y\)-Weg in \(T\) wechselt irgendwo mit einer Kante \(e\) den Teil. Nach dem Kriterium ist \(w(e)\leq w(xy)\).
+    \item<4-> \(M-xy+e\) ist ein Spannbaum und höchstens so schwer wie \(M\), also minimal. Er hat aber eine Kante mehr mit \(T\) gemeinsam. Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 5
+\begin{frame}{Kruskals Verfahren}
+  \begin{block}{Algorithmus}
+    \begin{enumerate}
+      \item Sortiere die Kanten nach Gewicht: \(w(e_1)\leq w(e_2)\leq\dots\leq w(e_m)\). Setze \(T=\varnothing\).
+      \item Gehe die Kanten in dieser Reihenfolge durch. Nimm \(e_i\) in \(T\) auf, wenn ihre Enden in \(T\) noch nicht verbunden sind. Sonst überspringe sie.
+      \item Gib \(T\) aus.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Bei gleichen Gewichten ist die Reihenfolge beliebig.\par
+    Das Verfahren ist \enquote{gierig} (greedy): Es nimmt immer die leichteste mögliche Kante und macht keine Entscheidung rückgängig.
+    Dass das zum besten Ergebnis führt, muss man beweisen.}
+\end{frame}
+
+\begin{frame}{Kruskal liefert einen minimalen Spannbaum}
+  \begin{block}{Satz}
+    Für jeden zusammenhängenden gewichteten Graphen ist Kruskals Ergebnis \(T\) ein minimaler Spannbaum.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \(T\) ist kreisfrei, denn kreisschließende Kanten werden übersprungen.
+    \item<3-> \(T\) ist zusammenhängend: Sonst gäbe es in \(G\) eine Kante zwischen zwei Komponenten von \(T\). Kruskal hätte sie übernommen.
+    \item<4-> Wurde \(xy\) übersprungen, waren \(x\) und \(y\) schon durch früher geprüfte Kanten verbunden. Diese bilden den \(x\)-\(y\)-Weg in \(T\) und sind höchstens so schwer wie \(xy\).
+    \item<5-> Damit erfüllt \(T\) das Wegkriterium. \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 6
+\begin{frame}{Wie schnell ist Kruskal?}
+  \begin{block}{Satz}
+    Kruskal lässt sich so umsetzen, dass er \(O(m\log m+n\log n)\) Schritte braucht.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Das Sortieren kostet \(O(m\log m)\).
+    \item<3-> Jeder Knoten trägt den Namen seiner Komponente. Ob eine Kante zwei Komponenten verbindet, zeigt dann ein einziger Vergleich: zusammen \(O(m)\).
+    \item<4-> Beim Vereinigen benennt man die \alert{kleinere} Komponente um. Wird ein Knoten umbenannt, ist seine Komponente danach mindestens doppelt so groß.
+    \item<5-> Nach \(k\) Umbenennungen ist \(2^k\leq n\), also \(k\leq\log_2 n\). Zusammen: \(O(n\log n)\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Verschiedene Gewichte, eindeutiger Spannbaum}
+  \begin{block}{Satz}
+    Haben alle Kanten verschiedene Gewichte, dann gibt es nur einen minimalen Spannbaum.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Angenommen, \(S\neq T\) sind beide minimal. Sei \(e\) die leichteste Kante, die in genau einem der Bäume liegt, etwa in \(S\).
+    \item<3-> \(T+e\) enthält einen Kreis. Darauf liegt eine Kante \(f\notin E(S)\), denn \(S\) ist kreisfrei.
+    \item<4-> \(f\) liegt nur in \(T\), also ist \(w(f)>w(e)\). Dann ist \(T+e-f\) ein leichterer Spannbaum als \(T\). Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Spannwälder: ein Baum pro Komponente}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,0) {A};
+    \node[vertex] (b) at (1.6,1) {B};
+    \node[vertex] (c) at (3.2,0) {C};
+    \node[vertex] (d) at (5.1,0) {D};
+    \node[vertex] (e) at (6.7,0) {E};
+    \node[vertex] at (8.5,0) {F};
+    \draw[chosen] (a) -- (b) -- (c);
+    \draw[edge,dashed] (a) -- (c);
+    \draw[chosen] (d) -- (e);
+  \end{tikzpicture}
+  \begin{block}{Folgerung}
+    Ein Wald mit \(n\) Knoten und \(c\) Komponenten hat genau \(n-c\) Kanten.
+  \end{block}
+  \figurecaption{Jede Komponente mit \(n_i\) Knoten steuert \(n_i-1\) Kanten bei. Im Bild sind das \(6-3=3\) Kanten.}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Bäume und Spannbäume}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item In einem Baum mit 10 Knoten hat jeder Knoten Grad 1 oder 3. Wie viele Blätter gibt es?
+    \item Wie viele Spannbäume hat ein Kreis mit \(n\) Knoten?
+    \item Kanten: AB 1, BC 2, CD 3, DA 4, AC 5. Wende Kruskal an und prüfe das Ergebnis mit dem Wegkriterium.
+    \item Zeige: Ein zusammenhängender Graph mit \(n\) Knoten und \(n\) Kanten enthält genau einen Kreis.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Bäume und Spannbäume}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Sechs. Bei \(b\) Blättern und \(i\) inneren Knoten gilt \(b+i=10\) und \(b+3i=2\cdot 9=18\), also \(i=4\).
+    \item Genau \(n\), denn man lässt genau eine der \(n\) Kanten weg.
+    \item Kruskal wählt AB, BC und CD mit Gewicht 6. DA hat Gewicht 4, auf dem Weg liegen 1, 2, 3. AC hat Gewicht 5, auf dem Weg liegen 1, 2. Das Kriterium ist erfüllt.
+    \item Ein Spannbaum hat \(n-1\) Kanten, es bleibt also eine Kante \(\menge{x,y}\) übrig. Jeder Kreis muss sie enthalten. Zwischen \(x\) und \(y\) gibt es im Baum genau einen Weg, also gibt es genau einen Kreis.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

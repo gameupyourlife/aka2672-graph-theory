@@ -1,0 +1,498 @@
+\documentclass[aspectratio=169,12pt,compress]{beamer}
+\usetheme{Berlin}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+    \insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\tikzset{
+  vertex/.style={circle,draw=navy,fill=navy!6,minimum size=9mm,inner sep=0pt},
+  selected vertex/.style={vertex,draw=teal,fill=teal!14},
+  warm vertex/.style={vertex,draw=rust,fill=rust!14},
+  edge/.style={draw=slate,semithick},
+  chosen/.style={draw=teal,very thick},
+  skip edge/.style={draw=rust,very thick,dashed},
+  arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+  \draw#2[overlay,chosen] (#1.center) circle[radius=5.6mm];%
+}
+
+% Aussagen und Beweise
+\setbeamercolor{block title}{fg=navy,bg=navy!12!white}
+\setbeamercolor{block body}{fg=black,bg=navy!4!white}
+\setbeamerfont{block title}{series=\bfseries,size=\small}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize item}{\color{teal}\textbullet}
+\setbeamertemplate{enumerate item}{\color{teal}\bfseries\insertenumlabel.}
+\newenvironment{beweis}{\par\raggedright\small\textcolor{teal}{\textbf{Beweis.}}\par
+  \begin{enumerate}\setlength{\itemsep}{.2em}}{\end{enumerate}}
+\renewcommand{\qed}{\hfill\textcolor{teal}{\(\square\)}}
+\newcommand{\menge}[1]{\{#1\}}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\weight}[1]{node[midway,fill=white,inner sep=1.5pt,font=\small] {\(#1\)}}
+
+% Beispielgraph aus Lecture 1 und 2
+\newcommand{\housegraph}{%
+  \node[vertex] (a) at (0,1.5) {A};
+  \node[vertex] (b) at (1.7,1.5) {B};
+  \node[vertex] (c) at (3.3,2.1) {C};
+  \node[vertex] (d) at (4.6,1.1) {D};
+  \node[vertex] (e) at (0,0) {E};
+  \node[vertex] (f) at (1.7,0) {F};
+  \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) -- (f) -- (b) (a) -- (f);
+}
+\newcommand{\lettergraph}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,0) {B};
+  \node[vertex] (c) at (4.2,0) {C};
+  \node[vertex] (d) at (4.2,-1.3) {D};
+  \draw[arc] (a) -- (b);
+  \draw[arc] (b) -- (c);
+}
+\newcommand{\searchnodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,1) {B};
+  \node[vertex] (c) at (2.1,-1) {C};
+  \node[vertex] (d) at (4.2,1) {D};
+}
+\newcommand{\weightednodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.2,1.5) {B};
+  \node[vertex] (c) at (4.4,0) {C};
+}
+\newcommand{\hamiltonnodes}{%
+  \node[vertex] (a) at (0,1.8) {A};
+  \node[vertex] (b) at (2.2,1.8) {B};
+  \node[vertex] (c) at (2.2,0) {C};
+  \node[vertex] (d) at (0,0) {D};
+  \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+}
+
+
+\title[Graphentheorie: Mathematik]{Graphentheorie}
+\subtitle{Mathematischer Teil, Einheit 4:\\Kürzeste Wege}
+\institute{Graphentheorie-Kurs der Aka Kunterbunt}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Inhalt}
+  \setbeamertemplate{section in toc}{\inserttocsection}
+  \tableofcontents
+\end{frame}
+
+\setcounter{section}{3}
+
+\section[Kürzeste Wege]{Kürzeste Wege}
+\subsection{Abstände mit Gewichten}
+
+% Ergaenzung: Dijkstra und Bellman-Ford stehen weder in den Lecture Notes noch in Diestel.
+\begin{frame}{Gewicht statt Kantenzahl}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \weightednodes
+        \draw[arc,chosen] (a) -- (b) \weight{2};
+        \draw[arc,chosen] (b) -- (c) \weight{3};
+        \draw[arc] (a) -- (c) \weight{7};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.52\textwidth}
+      \small
+      Sei \(w:E\to\mathbb R\) eine Gewichtsfunktion. Für die Kante \((u,v)\) schreiben wir kurz \(w(u,v)\).\par\smallskip
+      Das \alert{Gewicht} einer Kantenfolge \(P=(v_0,\dots,v_k)\) ist
+      \[w(P)=\sum_{i=1}^{k} w(v_{i-1},v_i).\]
+      \(\dist(s,v)\) ist das kleinste Gewicht einer Kantenfolge von \(s\) nach \(v\).
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{A Katthult, B Gibberyd, C Kirche: \(\dist(A,C)=2+3=5<7\).\par
+    Ohne Angabe ist \(w(e)=1\). Dann ist \(w(P)\) die Kantenzahl und \(\dist\) der Abstand aus Einheit 2.}
+\end{frame}
+
+\begin{frame}{Negative Kreise zerstören den Abstand}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,0) {S};
+        \node[warm vertex] (a) at (1.7,0) {A};
+        \node[warm vertex] (b) at (4.1,0) {B};
+        \draw[arc] (s) -- (a) \weight{1};
+        \draw[arc,draw=rust] (a) to[bend left=30] node[above,font=\small] {\(-3\)} (b);
+        \draw[arc,draw=rust] (b) to[bend left=30] node[below,font=\small] {1} (a);
+      \end{tikzpicture}
+      \figurecaption{Jede Runde A, B, A hat Gewicht \(-2\).}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      \begin{block}{Definition}
+        Ein \alert{negativer Kreis} ist ein Kreis, dessen Gewicht kleiner als 0 ist.
+      \end{block}
+      \small
+      Ist von \(s\) aus ein negativer Kreis erreichbar und von dort \(v\), dann gibt es Kantenfolgen von \(s\) nach \(v\) mit beliebig kleinem Gewicht. Ein Minimum existiert nicht.
+    \end{column}
+  \end{columns}
+  \medskip
+  \figurecaption{Ohne erreichbaren negativen Kreis ist \(\dist(s,v)\) für jedes erreichbare \(v\) wohldefiniert.
+    Für unerreichbare \(v\) setzen wir \(\dist(s,v)=\infty\). Den Beweis liefert das Lemma vor Bellman-Ford.}
+\end{frame}
+
+% Lecture 3 (Teilwege kuerzester Wege)
+\begin{frame}{Teilwege kürzester Wege sind kürzeste Wege}
+  \begin{block}{Lemma}
+    Liegt \(x\) vor \(y\) auf einem kürzesten Weg \(P\) von \(s\) nach \(t\), dann ist auch das Stück von \(x\) nach \(y\) ein kürzester Weg.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (s) at (0,0) {\(s\)};
+    \node[vertex] (x) at (2,0) {\(x\)};
+    \node[vertex] (y) at (5,0) {\(y\)};
+    \node[vertex] (t) at (7,0) {\(t\)};
+    \draw[arc] (s) -- (x);
+    \draw[arc] (y) -- (t);
+    \draw[arc] (x) -- (y);
+    \draw<2->[arc,skip edge] (x) to[bend left=32] node[above,font=\small] {leichter?} (y);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Angenommen, es gäbe eine leichtere Verbindung von \(x\) nach \(y\).
+    \item<3-> Setzt man sie in \(P\) ein, wird auch die Verbindung von \(s\) nach \(t\) leichter. Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Dreiecksungleichung}
+  \begin{block}{Lemma}
+    Ist von \(s\) aus kein negativer Kreis erreichbar, dann gilt für jede Kante \((u,v)\):
+    \(\dist(s,v)\leq\dist(s,u)+w(u,v)\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (s) at (0,0) {\(s\)};
+    \node[vertex] (u) at (3,1) {\(u\)};
+    \node[vertex] (v) at (5,0) {\(v\)};
+    \draw[arc,chosen] (s) -- (u);
+    \draw[arc,chosen] (u) -- (v);
+    \draw[arc] (s) -- (v);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Ist \(u\) nicht erreichbar, steht rechts \(\infty\).
+    \item<3-> Sonst ergibt ein kürzester Weg nach \(u\) mit der Kante \((u,v)\) eine Kantenfolge nach \(v\) mit Gewicht \(\dist(s,u)+w(u,v)\). Das kleinste Gewicht ist höchstens so groß. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Relaxation hält die Werte über dem Abstand}
+  \begin{block}{Definition: Relaxation der Kante \((u,v)\)}
+    Ist \(d[u]+w(u,v)<d[v]\), setze \(d[v]=d[u]+w(u,v)\) und \(p(v)=u\).
+  \end{block}
+  \begin{block}{Invariante}
+    Es sei kein negativer Kreis von \(s\) aus erreichbar. Startet man mit \(d[s]=0\) und \(d[v]=\infty\) für \(v\neq s\), dann gilt nach beliebig vielen Relaxationen \(d[v]\geq\dist(s,v)\) für alle \(v\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Am Anfang stimmt es, denn \(\dist(s,s)=0\).
+    \item<3-> Eine Relaxation setzt \(d[v]=d[u]+w(u,v)\geq\dist(s,u)+w(u,v)\geq\dist(s,v)\). \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Dijkstra}
+
+\begin{frame}{Dijkstras Verfahren}
+  \begin{block}{Dijkstra ab \(s\), für \(w:E\to\mathbb R_{\geq 0}\)}
+    \begin{enumerate}
+      \item Setze \(d[s]=0\) und \(d[v]=\infty\) für alle anderen Knoten. Die Menge \(S\) der \alert{erledigten} Knoten ist leer.
+      \item Wähle unter den nicht erledigten Knoten einen Knoten \(u\) mit kleinstem \(d[u]\). Ist dieser Wert \(\infty\) oder gibt es keinen solchen Knoten, ist das Verfahren fertig.
+      \item Nimm \(u\) in \(S\) auf und relaxiere alle Kanten, die von \(u\) ausgehen. Weiter bei 2.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Wie bei BFS wächst das erforschte Gebiet von \(s\) nach außen. Statt des ältesten Knotens kommt aber der mit dem kleinsten Wert \(d\) dran.
+    Bei ungerichteten Graphen zählt jede Kante in beiden Richtungen.}
+\end{frame}
+
+\begin{frame}{Dijkstra Schritt für Schritt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,1) {S};
+        \node[vertex] (a) at (2,2) {A};
+        \node[vertex] (b) at (2,0) {B};
+        \node[vertex] (c) at (4,1) {C};
+        \draw[arc] (s) -- (a) \weight{2};
+        \draw[arc] (s) -- (b) \weight{5};
+        \draw[arc] (a) -- (b) \weight{1};
+        \draw[arc] (a) -- (c) \weight{6};
+        \draw[arc] (b) -- (c) \weight{2};
+        \currentvertex<2>{s}\currentvertex<3>{a}\currentvertex<4>{b}\currentvertex<5>{c}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Erledigt & \(d[S]\) & \(d[A]\) & \(d[B]\) & \(d[C]\) \\
+        \midrule
+        Start & 0 & \(\infty\) & \(\infty\) & \(\infty\) \\
+        \stepvalue{2}{S} & \stepvalue{2}{0} & \stepvalue{2}{2} & \stepvalue{2}{5} & \stepvalue{2}{\(\infty\)} \\
+        \stepvalue{3}{A} & \stepvalue{3}{0} & \stepvalue{3}{2} & \stepvalue{3}{3} & \stepvalue{3}{8} \\
+        \stepvalue{4}{B} & \stepvalue{4}{0} & \stepvalue{4}{2} & \stepvalue{4}{3} & \stepvalue{4}{5} \\
+        \stepvalue{5}{C} & \stepvalue{5}{0} & \stepvalue{5}{2} & \stepvalue{5}{3} & \stepvalue{5}{5} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{\uncover<3->{Von A aus wird der Weg nach B leichter: \(2+1=3<5\).}
+    \uncover<5->{Der kürzeste Weg nach C ist S, A, B, C mit Gewicht 5.}}
+\end{frame}
+
+\begin{frame}{Dijkstra legt Abstände endgültig fest}
+  \begin{block}{Satz}
+    Ist \(w(e)\geq 0\) für alle \(e\in E\), dann gilt \(d[u]=\dist(s,u)\), sobald Dijkstra den Knoten \(u\) als erledigt markiert.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \fill[teal!10,rounded corners=4mm] (-.75,-.8) rectangle (3.5,.95);
+    \node[teal,font=\small] at (1.35,-1.1) {erledigt \((S)\)};
+    \node[selected vertex] (s) at (0,0) {\(s\)};
+    \node[selected vertex] (x) at (2.7,.3) {\(x\)};
+    \node[vertex] (y) at (4.9,.3) {\(y\)};
+    \node[vertex] (u) at (7.6,-.3) {\(u\)};
+    \draw[arc,dashed] (s) -- (x);
+    \draw[arc,chosen] (x) -- (y);
+    \draw[arc,dashed] (y) -- (u);
+  \end{tikzpicture}
+  \figurecaption{Beweisidee: Betrachte den ersten Knoten \(u\), bei dem etwas schiefgeht, und einen kürzesten Weg dorthin.
+    \(y\) ist der erste Knoten des Wegs außerhalb von \(S\), \(x\) sein Vorgänger.}
+\end{frame}
+
+\begin{frame}{Beweis: Nichtnegative Gewichte sichern den nächsten Schritt}
+  \begin{beweis}
+    \item Sei \(u\) der erste Knoten, der mit \(d[u]>\dist(s,u)\) entnommen wird. Alle Knoten in \(S\) haben dann richtige Werte.
+    \item<2-> \(x\) liegt in \(S\) und die Kante \((x,y)\) wurde relaxiert. Da Teilwege kürzester Wege kürzeste Wege sind, folgt \(d[y]=\dist(s,y)\).
+    \item<3-> Das Stück von \(y\) nach \(u\) hat mindestens Gewicht 0. Außerdem wurde \(u\) vor \(y\) entnommen oder es ist \(u=y\). Also
+  \end{beweis}
+  \uncover<3->{\[d[u]\;\leq\; d[y]\;=\;\dist(s,y)\;\leq\;\dist(s,u).\]}
+  \uncover<4->{\small Das widerspricht \(d[u]>\dist(s,u)\). \qed
+  \figurecaption{Nur \(\dist(s,y)\leq\dist(s,u)\) braucht nichtnegative Gewichte.}}
+\end{frame}
+
+\begin{frame}{Eine negative Kante täuscht Dijkstra}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,0) {S};
+        \node[vertex] (x) at (2.2,1) {X};
+        \node[vertex] (y) at (2.2,-1) {Y};
+        \node[vertex] (z) at (4.4,1) {Z};
+        \draw[arc] (s) -- (x) \weight{2};
+        \draw[arc] (s) -- (y) \weight{3};
+        \draw[arc,draw=rust] (y) -- (x) \weight{-2};
+        \draw[arc] (x) -- (z) \weight{1};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.3}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Entnahme & \(d[X]\) & \(d[Y]\) & \(d[Z]\) \\
+        \midrule
+        S & 2 & 3 & \(\infty\) \\
+        \stepvalue{2}{X} & \stepvalue{2}{2} & \stepvalue{2}{3} & \stepvalue{2}{3} \\
+        \stepvalue{3}{Y} & \stepvalue{3}{1} & \stepvalue{3}{3} & \stepvalue{3}{3} \\
+        \stepvalue{4}{Z} & \stepvalue{4}{1} & \stepvalue{4}{3} & \stepvalue{4}{\textcolor{rust}{\textbf{3}}} \\
+        \midrule
+        \uncover<4->{\(\dist(S,\cdot)\)} & \uncover<4->{1} & \uncover<4->{3} & \uncover<4->{\textbf{2}} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{X ist schon erledigt, wenn der bessere Wert über Y eintrifft.\par
+    \uncover<4->{Die Verbesserung erreicht Z nicht mehr: \(d[Z]=3\), richtig wäre 2.}}
+\end{frame}
+
+\subsection{Bellman-Ford}
+
+\begin{frame}{Das Verfahren von Bellman und Ford}
+  \begin{block}{Bellman-Ford ab \(s\), für beliebiges \(w:E\to\mathbb R\)}
+    \begin{enumerate}
+      \item Setze \(d[s]=0\) und \(d[v]=\infty\) für alle anderen Knoten.
+      \item Führe \(n-1\) \alert{Runden} durch. In jeder Runde wird jede Kante einmal relaxiert, die Reihenfolge ist beliebig.
+      \item Führe zur Kontrolle eine \(n\)-te Runde durch. Ändert sich noch ein Wert, melde einen negativen Kreis.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Anders als Dijkstra legt Bellman-Ford keinen Knoten vorzeitig fest. Jeder Wert darf in jeder Runde noch sinken.}
+\end{frame}
+
+\begin{frame}{Bellman-Ford Schritt für Schritt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,1) {S};
+        \node[vertex] (x) at (2.2,2) {X};
+        \node[vertex] (y) at (2.2,0) {Y};
+        \node[vertex] (z) at (4.4,2) {Z};
+        \draw[arc] (s) -- (x) \weight{2};
+        \draw[arc] (s) -- (y) \weight{3};
+        \draw[arc,draw=rust] (y) -- (x) \weight{-2};
+        \draw[arc] (x) -- (z) \weight{1};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.54\textwidth}
+      \centering\small
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Nach Runde & \(d[S]\) & \(d[X]\) & \(d[Y]\) & \(d[Z]\) \\
+        \midrule
+        Start & 0 & \(\infty\) & \(\infty\) & \(\infty\) \\
+        \stepvalue{2}{1} & \stepvalue{2}{0} & \stepvalue{2}{2} & \stepvalue{2}{3} & \stepvalue{2}{\(\infty\)} \\
+        \stepvalue{3}{2} & \stepvalue{3}{0} & \stepvalue{3}{1} & \stepvalue{3}{3} & \stepvalue{3}{3} \\
+        \stepvalue{4}{3} & \stepvalue{4}{0} & \stepvalue{4}{1} & \stepvalue{4}{3} & \stepvalue{4}{2} \\
+        \stepvalue{5}{Kontrolle} & \stepvalue{5}{0} & \stepvalue{5}{1} & \stepvalue{5}{3} & \stepvalue{5}{2} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{In jeder Runde relaxieren wir XZ, YX, SX, SY in dieser Reihenfolge. Nach drei Runden stimmt auch \(d[Z]=2\). Die Kontrollrunde ändert nichts, also gibt es keinen negativen Kreis.}
+\end{frame}
+
+\begin{frame}{Kürzeste Wege brauchen höchstens \(n-1\) Kanten}
+  \begin{block}{Lemma}
+    Ist von \(s\) aus kein negativer Kreis erreichbar, dann gibt es zu jedem erreichbaren \(v\) einen kürzesten Weg mit höchstens \(n-1\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Wiederholt eine Kantenfolge einen Knoten, dann enthält sie einen geschlossenen Teil. Dessen Gewicht ist nicht negativ.
+    \item<3-> Streicht man ihn, hat die Folge weniger Kanten und ist nicht schwerer. Am Ende bleibt ein Weg ohne doppelten Knoten.
+    \item<4-> Ein Weg hat höchstens \(n\) Knoten, also höchstens \(n-1\) Kanten. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Jede Runde erlaubt eine Kante mehr}
+  \begin{block}{Satz}
+    Nach Runde \(k\) von Bellman-Ford ist \(d[v]\) höchstens so groß wie das Gewicht jeder Kantenfolge von \(s\) nach \(v\) mit höchstens \(k\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(k=0\):} Nur \(s\) ist mit null Kanten erreichbar und \(d[s]=0\).
+    \item<3-> \textbf{\(k-1\to k\):} Sei \(P\) eine solche Folge mit letzter Kante \((u,v)\) und \(P'\) ihr Anfang bis \(u\). Nach Runde \(k-1\) gilt \(d[u]\leq w(P')\).
+    \item<4-> Runde \(k\) relaxiert \((u,v)\). Danach ist \(d[v]\leq w(P')+w(u,v)=w(P)\). \qed
+  \end{beweis}
+  \uncover<5->{\figurecaption{Ohne negativen Kreis gilt damit nach \(n-1\) Runden \(d[v]=\dist(s,v)\).}}
+\end{frame}
+
+\begin{frame}{Die Kontrollrunde entlarvt negative Kreise}
+  \begin{block}{Satz}
+    Runde \(n\) verbessert genau dann einen Wert, wenn von \(s\) aus ein negativer Kreis erreichbar ist.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(\Rightarrow\)} Ohne negativen Kreis stimmen alle Werte nach \(n-1\) Runden. Runde \(n\) ändert nichts mehr.
+    \item<3-> \textbf{\(\Leftarrow\)} Sei \((v_0,v_1,\dots,v_k=v_0)\) ein erreichbarer negativer Kreis. Ohne Verbesserung wäre \(d[v_i]\leq d[v_{i-1}]+w(v_{i-1},v_i)\) für alle \(i\).
+    \item<4-> Summiert man über den Kreis, heben sich alle \(d\)-Werte weg und es bleibt
+      \(0\leq\sum_{i=1}^{k} w(v_{i-1},v_i)\). Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Wege und Laufzeit}
+
+\begin{frame}{Auch hier führen die Vorgänger zum kürzesten Weg}
+  \begin{block}{Satz}
+    Alle von \(s\) erreichbaren Kreise haben positives Gewicht und es gilt \(d[v]=\dist(s,v)\) für alle \(v\). Dann liefern die Vorgänger zu jedem erreichbaren \(v\) einen kürzesten Weg.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Beim Setzen von \(p(v)=u\) war \(d[v]=d[u]+w(u,v)\). Danach kann \(d[u]\) nur gesunken sein, also gilt am Ende \(d[v]\geq d[u]+w(u,v)\).
+    \item<3-> Mit der Dreiecksungleichung folgt \(d[v]=d[u]+w(u,v)\).
+    \item<4-> Ein Kreis aus Vorgängerkanten hätte nach Aufsummieren Gewicht 0. Den gibt es nicht, also endet man bei \(s\).
+    \item<5-> Die Summe der Gewichte auf diesem Weg ist \(d[v]-d[s]=\dist(s,v)\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Laufzeiten von Dijkstra und Bellman-Ford}
+  \begin{block}{Satz}
+    Dijkstra mit Min-Heap braucht \(O((n+m)\log n)\), Bellman-Ford \(O(n\cdot m)\) Schritte (für \(m\geq 1\)).
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Dijkstra:} Jeder Knoten wird höchstens einmal erledigt, jede Kante höchstens zweimal relaxiert.
+    \item<3-> Ein \alert{Min-Heap} liefert schnell den kleinsten Eintrag. Jede Verbesserung legt einen Eintrag an, zusammen höchstens \(2m+1\).
+    \item<4-> Eine Heap-Operation kostet \(O(\log m)\). Wegen \(m\leq n^2\) ist \(\log m\leq 2\log n\).
+    \item<5-> \textbf{Bellman-Ford:} Es gibt höchstens \(n\) Runden mit je \(O(m)\) Relaxationen. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Welches Verfahren passt?}
+  \centering
+  \renewcommand{\arraystretch}{1.5}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Verfahren & Voraussetzung & Kern des Beweises & Laufzeit \\
+    \midrule
+    BFS & alle Kanten zählen gleich & Schichten & \(O(n+m)\) \\
+    Dijkstra & \(w(e)\geq 0\) & erledigt heißt endgültig & \(O((n+m)\log n)\) \\
+    Bellman-Ford & kein negativer Kreis & Kantenzahl pro Runde & \(O(n\cdot m)\) \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Die Laufzeit von Dijkstra gilt mit Adjazenzlisten und Min-Heap.\par
+    Bellman-Ford erkennt erreichbare negative Kreise und meldet sie.}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Kürzeste Wege}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Gerichtete Kanten: SA 4, SB 1, BA 2, AC 1, BC 5. Führe Dijkstra ab S durch.
+    \item Warum ist eine \emph{ungerichtete} Kante mit negativem Gewicht für kürzeste Kantenfolgen immer ein Problem?
+    \item Jemand addiert zu allen Gewichten dieselbe Zahl, bis keines mehr negativ ist, und nutzt dann Dijkstra. Finde ein Gegenbeispiel.
+    \item Wie viele Runden mit Verbesserungen braucht Bellman-Ford auf einem gerichteten Weg bestenfalls und schlimmstenfalls?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Kürzeste Wege}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Reihenfolge S, B, A, C mit \(d[S]=0\), \(d[B]=1\), \(d[A]=3\), \(d[C]=4\).
+    \item Man kann die Kante hin und zurück laufen. Jedes Mal sinkt das Gewicht.
+    \item SX 2, SY 3, YX \(-2\). Der kürzeste Weg nach X führt über Y und hat Gewicht 1. Nach Addition von 2 hat er Gewicht 5, der direkte nur 4. Bei Wegen mit mehr Kanten steigt das Gewicht stärker.
+    \item Werden die Kanten in Wegrichtung relaxiert, reicht eine Runde. In umgekehrter Reihenfolge kommt pro Runde nur ein Knoten dazu, das sind \(n-1\) Runden.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

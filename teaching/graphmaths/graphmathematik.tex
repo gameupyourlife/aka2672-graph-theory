@@ -1,0 +1,2906 @@
+\documentclass[aspectratio=169,12pt,compress]{beamer}
+\usetheme{Berlin}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{navy}{HTML}{233B62}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{slate}{HTML}{526078}
+\definecolor{rust}{HTML}{A54422}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=navy!86!black}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy!72!black}
+\setbeamercolor{local footer}{fg=slate,bg=navy!6!white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=1em,rightskip=1em]{local footer}%
+    \insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\tikzset{
+  vertex/.style={circle,draw=navy,fill=navy!6,minimum size=9mm,inner sep=0pt},
+  selected vertex/.style={vertex,draw=teal,fill=teal!14},
+  warm vertex/.style={vertex,draw=rust,fill=rust!14},
+  edge/.style={draw=slate,semithick},
+  chosen/.style={draw=teal,very thick},
+  skip edge/.style={draw=rust,very thick,dashed},
+  arc/.style={edge,-{Stealth[length=2.4mm]}},
+}
+\newcommand{\figurecaption}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\stepvalue}[2]{\uncover<#1->{\alert<#1>{#2}}}
+\newcommand<>{\currentvertex}[1]{%
+  \draw#2[overlay,chosen] (#1.center) circle[radius=5.6mm];%
+}
+
+% Viele Folien: kleinere Punkte in der Kopfzeile
+\setbeamersize{mini frame size=.085cm,mini frame offset=.012cm}
+\setbeamertemplate{mini frame}{\begin{pgfpicture}{0pt}{0pt}{.06cm}{.1cm}\pgfpathcircle{\pgfpoint{.03cm}{.05cm}}{.03cm}\pgfusepath{fill,stroke}\end{pgfpicture}}
+\setbeamertemplate{mini frame in current subsection}{\begin{pgfpicture}{0pt}{0pt}{.06cm}{.1cm}\pgfpathcircle{\pgfpoint{.03cm}{.05cm}}{.03cm}\pgfusepath{stroke}\end{pgfpicture}}
+\setbeamertemplate{mini frame in other subsection}{\begin{pgfpicture}{0pt}{0pt}{.06cm}{.1cm}\pgfpathcircle{\pgfpoint{.03cm}{.05cm}}{.03cm}\pgfusepath{stroke}\end{pgfpicture}}
+
+% Aussagen und Beweise
+\setbeamercolor{block title}{fg=navy,bg=navy!12!white}
+\setbeamercolor{block body}{fg=black,bg=navy!4!white}
+\setbeamerfont{block title}{series=\bfseries,size=\small}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize item}{\color{teal}\textbullet}
+\setbeamertemplate{enumerate item}{\color{teal}\bfseries\insertenumlabel.}
+\newenvironment{beweis}{\par\raggedright\small\textcolor{teal}{\textbf{Beweis.}}\par
+  \begin{enumerate}\setlength{\itemsep}{.2em}}{\end{enumerate}}
+\renewcommand{\qed}{\hfill\textcolor{teal}{\(\square\)}}
+\newcommand{\menge}[1]{\{#1\}}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\weight}[1]{node[midway,fill=white,inner sep=1.5pt,font=\small] {\(#1\)}}
+
+% Beispielgraph aus Lecture 1 und 2
+\newcommand{\housegraph}{%
+  \node[vertex] (a) at (0,1.5) {A};
+  \node[vertex] (b) at (1.7,1.5) {B};
+  \node[vertex] (c) at (3.3,2.1) {C};
+  \node[vertex] (d) at (4.6,1.1) {D};
+  \node[vertex] (e) at (0,0) {E};
+  \node[vertex] (f) at (1.7,0) {F};
+  \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) -- (f) -- (b) (a) -- (f);
+}
+\newcommand{\lettergraph}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,0) {B};
+  \node[vertex] (c) at (4.2,0) {C};
+  \node[vertex] (d) at (4.2,-1.3) {D};
+  \draw[arc] (a) -- (b);
+  \draw[arc] (b) -- (c);
+}
+\newcommand{\searchnodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.1,1) {B};
+  \node[vertex] (c) at (2.1,-1) {C};
+  \node[vertex] (d) at (4.2,1) {D};
+}
+\newcommand{\weightednodes}{%
+  \node[vertex] (a) at (0,0) {A};
+  \node[vertex] (b) at (2.2,1.5) {B};
+  \node[vertex] (c) at (4.4,0) {C};
+}
+\newcommand{\hamiltonnodes}{%
+  \node[vertex] (a) at (0,1.8) {A};
+  \node[vertex] (b) at (2.2,1.8) {B};
+  \node[vertex] (c) at (2.2,0) {C};
+  \node[vertex] (d) at (0,0) {D};
+  \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+}
+
+
+\title[Graphentheorie: Mathematik]{Graphentheorie}
+\subtitle{Mathematischer Teil: Begriffe, Sätze und Beweise\\mit Beispielen aus Astrid Lindgrens Welt}
+\institute{Graphentheorie-Kurs der Aka Kunterbunt}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Sechs Einheiten und eine Vertiefung}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \tableofcontents[hideallsubsections,sections={1-4}]
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \tableofcontents[hideallsubsections,sections={5-7}]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section[Graphen]{Graphen und Grade}
+\subsection{Grundbegriffe}
+
+% Lecture 1; Diestel 1.1 und 1.10
+\begin{frame}{Das Briefnetz als Paar von Mengen}
+  \centering
+  \begin{tikzpicture}
+    \lettergraph
+  \end{tikzpicture}
+
+  \medskip
+  \(V=\menge{A,B,C,D}\qquad E=\menge{(A,B),\,(B,C)}\)
+  \figurecaption{A Lisa, B Inga, C Britta, D Bosse.\par
+    Lage und Form der Zeichnung gehören nicht zum Graphen. Es zählen nur \(V\) und \(E\).}
+\end{frame}
+
+\begin{frame}{Definition: Graph}
+  \begin{block}{Ungerichteter Graph}
+    Ein Graph \(G=(V,E)\) besteht aus einer endlichen Knotenmenge \(V\) und einer Kantenmenge
+    \(E\subseteq\bigl\{\menge{u,v} : u,v\in V,\ u\neq v\bigr\}\).
+  \end{block}
+  \begin{block}{Gerichteter Graph}
+    Die Kanten sind geordnete Paare: \(E\subseteq\bigl\{(u,v) : u,v\in V,\ u\neq v\bigr\}\).
+  \end{block}
+  \figurecaption{Wir schreiben \(n=|V|\) und \(m=|E|\). Schleifen und parallele Kanten gibt es hier nicht.}
+\end{frame}
+
+% Lecture 1 (adjazent, inzident) und Lecture 5 (Gewichte)
+\begin{frame}{Benachbart, inzident, gewichtet}
+  \begin{block}{Definition}
+    \small
+    \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+      \item Zwei Knoten \(u,v\) heißen \alert{benachbart} (adjazent), wenn \(\menge{u,v}\in E\) ist.
+      \item Ein Knoten \(v\) und eine Kante \(e\) heißen \alert{inzident}, wenn \(v\in e\) ist. Die beiden Knoten von \(e\) heißen \alert{Enden} von \(e\).
+      \item Ein Knoten ohne Nachbarn heißt \alert{isoliert}.
+    \end{itemize}
+  \end{block}
+  \begin{block}{Gewichteter Graph}
+    Ein Graph \(G=(V,E)\) mit einer Funktion \(w:E\to\mathbb R\), der \alert{Gewichtsfunktion}. Der Funktionswert \(w(e)\) heißt \alert{Gewicht} der Kante \(e\).
+    Ist kein Gewicht angegeben, setzen wir \(w(e)=1\) für alle \(e\in E\).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Graphen mit eigenem Namen}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.24\textwidth}
+      \centering
+      \begin{tikzpicture}[every node/.append style={minimum size=5.5mm}]
+        \foreach \i in {0,...,4} \node[vertex,minimum size=5.5mm] (v\i) at (90-72*\i:1.1) {};
+        \draw[edge] (v0) -- (v1) -- (v2) -- (v3) -- (v4) -- (v0) -- (v2) -- (v4) -- (v1) -- (v3) -- (v0);
+      \end{tikzpicture}
+      \figurecaption{Vollständiger Graph \(K_5\)}
+    \end{column}
+    \begin{column}{.24\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,...,4} \node[vertex,minimum size=5.5mm] (v\i) at (90-72*\i:1.1) {};
+        \draw[edge] (v0) -- (v1) -- (v2) -- (v3) -- (v4) -- (v0);
+      \end{tikzpicture}
+      \figurecaption{Kreis \(C_5\)}
+    \end{column}
+    \begin{column}{.24\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,...,4} \node[vertex,minimum size=5.5mm] (v\i) at (90-72*\i:1.1) {};
+        \draw[edge] (v3) -- (v4) -- (v0) -- (v1) -- (v2);
+      \end{tikzpicture}
+      \figurecaption{Weg \(P_5\)}
+    \end{column}
+    \begin{column}{.24\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,1} \node[vertex,minimum size=5.5mm] (l\i) at (0,.45+1.1*\i) {};
+        \foreach \i in {0,1,2} {
+          \node[vertex,minimum size=5.5mm] (r\i) at (1.8,\i) {};
+          \draw[edge] (l0) -- (r\i) (l1) -- (r\i);
+        }
+      \end{tikzpicture}
+      \figurecaption{Vollständig bipartit: \(K_{2,3}\)}
+    \end{column}
+  \end{columns}
+  \small
+  \begin{itemize}
+    \item \(K_n\), \(C_n\) und \(P_n\) haben jeweils \(n\) Knoten. In \(K_n\) sind je zwei Knoten benachbart.
+    \item In \(K_{r,s}\) ist jeder von \(r\) linken Knoten mit jedem von \(s\) rechten verbunden, sonst gibt es keine Kanten.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Vier Werkzeuge für Beweise}
+  \small
+  \begin{itemize}\setlength{\itemsep}{.45em}
+    \item \alert{Widerspruch:} Man nimmt das Gegenteil der Behauptung an und folgert etwas Unmögliches.
+    \item \alert{Vollständige Induktion:} Die Aussage gilt im kleinsten Fall. Gilt sie für alle kleineren Graphen, dann auch für den nächsten.
+    \item \alert{Doppeltes Abzählen:} Man zählt dieselbe Sache auf zwei Arten.
+    \item \alert{Extremfall wählen:} Man betrachtet etwa einen längsten Weg.
+  \end{itemize}
+  \begin{block}{Genau dann, wenn}
+    \enquote{\(A\) gilt genau dann, wenn \(B\) gilt} besteht aus zwei Aussagen: Aus \(A\) folgt \(B\) (\(\Rightarrow\)) und aus \(B\) folgt \(A\) (\(\Leftarrow\)).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Nachbarn und Grad}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.47\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \housegraph
+        \draw<2->[overlay,chosen] (b) -- (a) (b) -- (c) (b) -- (f);
+        \currentvertex<2->{b}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.50\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{.5em}
+        \item \(N(v)\) ist die Menge aller Nachbarn von \(v\).
+        \item \(d(v)=|N(v)|\) heißt \alert{Grad} von \(v\).
+        \item \(\delta(G)\) ist der kleinste, \(\Delta(G)\) der größte Grad.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{\uncover<2->{\(N(B)=\menge{A,C,F}\), also \(d(B)=3\).}
+    \uncover<3->{Hier ist \(\delta(G)=d(D)=1\) und \(\Delta(G)=3\).}}
+\end{frame}
+
+\subsection{Zählen}
+
+% Lecture 1 (doppeltes Abzählen); Diestel 1.2
+\begin{frame}{Das Handschlaglemma}
+  \begin{block}{Satz}
+    In jedem ungerichteten Graphen gilt \(\displaystyle\sum_{v\in V} d(v)=2\,|E|\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Zähle alle Paare \((v,e)\), bei denen der Knoten \(v\) ein Ende der Kante \(e\) ist.
+    \item<3-> \textbf{Nach Knoten:} Zu \(v\) gehören \(d(v)\) Paare, zusammen \(\sum_{v} d(v)\).
+    \item<4-> \textbf{Nach Kanten:} Jede Kante hat zwei Enden, zusammen \(2|E|\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Gradsumme am Beispiel}
+  \centering
+  \begin{tikzpicture}
+    \housegraph
+  \end{tikzpicture}
+
+  \medskip
+  \begin{tabular}{@{}lccccccr@{}}
+    \toprule
+    Knoten & A & B & C & D & E & F & Summe \\
+    \midrule
+    Grad & 3 & 3 & 2 & 1 & 2 & 3 & \textcolor{teal}{\textbf{14}} \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Sieben Kanten ergeben die Gradsumme \(2\cdot 7=14\).}
+\end{frame}
+
+% Lecture 1; Diestel 1.2
+\begin{frame}{Durchschnittsgrad und reguläre Graphen}
+  \begin{block}{Definition}
+    Für \(n\geq 1\) heißt \(d(G)=\frac1n\sum_{v\in V}d(v)\) der \alert{Durchschnittsgrad} von \(G\).\par
+    \(G\) heißt \alert{\(r\)-regulär}, wenn alle Knoten Grad \(r\) haben.
+  \end{block}
+  \begin{block}{Folgerung}
+    \(\delta(G)\leq d(G)=\dfrac{2m}{n}\leq\Delta(G)\). Ein \(r\)-regulärer Graph hat \(m=\dfrac{rn}{2}\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Nach dem Handschlaglemma ist die Gradsumme \(2m\). Ein Durchschnitt liegt immer zwischen dem kleinsten und dem größten Wert.
+    \item<3-> Bei einem \(r\)-regulären Graphen ist die Gradsumme \(rn\), also \(rn=2m\). \qed
+  \end{beweis}
+\end{frame}
+
+% Diestel Proposition 1.2.1
+\begin{frame}{Ungerade Grade treten paarweise auf}
+  \begin{block}{Folgerung}
+    Die Anzahl der Knoten mit ungeradem Grad ist gerade.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Die Gradsumme \(2|E|\) ist gerade, die Summe der geraden Grade ebenfalls.
+    \item<3-> Also ist auch die Summe der ungeraden Grade gerade. Das geht nur bei gerader Anzahl. \qed
+  \end{beweis}
+  \uncover<4->{\figurecaption{\textbf{Frage aus Bullerbü:} Können fünf Kinder jeweils genau drei Brieffreunde haben?\par
+    Nein, die Gradsumme wäre \(5\cdot 3=15\).}}
+\end{frame}
+
+% Lecture 9 (N^+ und N^-)
+\begin{frame}{Eingangs- und Ausgangsgrad}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.50\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.85cm]
+        \lettergraph
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering
+      \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        & A & B & C & D & \(\sum\) \\
+        \midrule
+        \(d^+\) & 1 & 1 & 0 & 0 & \textcolor{teal}{\textbf{2}} \\
+        \(d^-\) & 0 & 1 & 1 & 0 & \textcolor{teal}{\textbf{2}} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{block}{Handschlaglemma für gerichtete Graphen}
+    \centering\(\displaystyle\sum_{v\in V} d^+(v)=\sum_{v\in V} d^-(v)=|E|\)
+  \end{block}
+  \figurecaption{\(d^+(v)\) zählt abgehende, \(d^-(v)\) ankommende Kanten. Jede Kante hat genau einen Anfang und ein Ende.}
+\end{frame}
+
+% Lecture 4 (Adjazenzliste)
+\begin{frame}{Die Adjazenzliste}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.40\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,1.5) {A};
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.56\textwidth}
+      \centering
+      \small
+      \begin{tabular}{@{}clc@{}}
+        \toprule
+        \(v\) & Liste \(N(v)\) & Länge \(d(v)\) \\
+        \midrule
+        A & B, C, D & 3 \\
+        B & A, C & 2 \\
+        C & A, B, D & 3 \\
+        D & A, C & 2 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \begin{block}{Definition und Größe}
+    Die \alert{Adjazenzliste} speichert zu jedem Knoten \(v\) die Liste seiner Nachbarn.
+    Alle Listen zusammen haben \(\sum_{v}d(v)=2m\) Einträge, im gerichteten Fall \(\sum_v d^+(v)=m\).
+  \end{block}
+  \figurecaption{Der Speicherbedarf ist also proportional zu \(n+m\). Viele Algorithmen laufen diese Listen durch.}
+\end{frame}
+
+\begin{frame}{Die Adjazenzmatrix}
+  \begin{block}{Definition}
+    Für \(V=\menge{v_1,\dots,v_n}\) ist die \alert{Adjazenzmatrix} \(A=(a_{ij})\) die \(n\times n\)-Matrix mit
+    \[a_{ij}=\begin{cases}1, & \text{falls es eine Kante von \(v_i\) nach \(v_j\) gibt},\\ 0, & \text{sonst.}\end{cases}\]
+  \end{block}
+  \small
+  \begin{itemize}
+    \item \textbf{Ungerichtet:} \(a_{ij}=a_{ji}\), die Matrix ist symmetrisch. Zeilensumme und Spaltensumme sind \(d(v_i)\).
+    \item \textbf{Gerichtet:} Die Zeilensumme ist \(d^+(v_i)\), die Spaltensumme \(d^-(v_i)\).
+    \item \textbf{Ohne Schleifen:} Auf der Diagonale stehen nur Nullen.
+  \end{itemize}
+\end{frame}
+
+% Diestel 1.9 (Adjazenzmatrix)
+\begin{frame}{Was die Adjazenzmatrix über Grade verrät}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.46\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,1.5) {A};
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.50\textwidth}
+      \centering
+      \begin{tabular}{@{}lcccc|c@{}}
+        & A & B & C & D & \(d\) \\
+        \midrule
+        A & 0 & 1 & 1 & 1 & \textcolor{teal}{\textbf{3}} \\
+        B & 1 & 0 & 1 & 0 & \textcolor{teal}{\textbf{2}} \\
+        C & 1 & 1 & 0 & 1 & \textcolor{teal}{\textbf{3}} \\
+        D & 1 & 0 & 1 & 0 & \textcolor{teal}{\textbf{2}} \\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{itemize}
+    \item \(a_{uv}=1\), falls \(\menge{u,v}\in E\), sonst \(0\). Deshalb ist \(A\) symmetrisch mit Nulldiagonale.
+    \item Die Zeilensumme von \(v\) ist \(d(v)\). Alle Einträge zusammen ergeben \(2|E|\).
+  \end{itemize}
+\end{frame}
+
+\subsection{Graphen vergleichen}
+
+% Lecture 1; Diestel 1.1
+\begin{frame}{Teilgraph und induzierter Teilgraph}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \housegraph
+        \draw[overlay,chosen] (a) -- (b) (b) -- (f);
+        \currentvertex{a}\currentvertex{b}\currentvertex{f}
+      \end{tikzpicture}
+      \figurecaption{Teilgraph: Die Kante A--F fehlt.}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \housegraph
+        \draw[overlay,chosen] (a) -- (b) -- (f) -- (a);
+        \currentvertex{a}\currentvertex{b}\currentvertex{f}
+      \end{tikzpicture}
+      \figurecaption{Induzierter Teilgraph \(G[\menge{A,B,F}]\)}
+    \end{column}
+  \end{columns}
+  \begin{itemize}
+    \item \(H\subseteq G\) bedeutet \(V(H)\subseteq V(G)\) und \(E(H)\subseteq E(G)\).
+    \item \(G[U]\) enthält \alert{alle} Kanten von \(G\), deren beide Enden in \(U\) liegen.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Knoten und Kanten entfernen}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.32\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.95cm,y=.9cm]
+        \node[vertex] (a) at (0,1.5) {A};
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c);
+      \end{tikzpicture}
+      \figurecaption{\(G\)}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.95cm,y=.9cm]
+        \node[vertex] (a) at (0,1.5) {A};
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a);
+      \end{tikzpicture}
+      \figurecaption{\(G-AC\): Nur die Kante fehlt.}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.95cm,y=.9cm]
+        \node[vertex] (b) at (1.8,1.5) {B};
+        \node[vertex] (c) at (1.8,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (b) -- (c) -- (d);
+        \path (0,1.97);
+      \end{tikzpicture}
+      \figurecaption{\(G-A\): Der Knoten und seine Kanten fehlen.}
+    \end{column}
+  \end{columns}
+  \begin{block}{Schreibweisen}
+    \(G-e\) entsteht durch Entfernen der Kante \(e\), \(G+xy\) durch Hinzufügen der Kante \(\menge{x,y}\).\par
+    \(G-v=G[V\setminus\menge{v}]\), ebenso \(G-S=G[V\setminus S]\) für \(S\subseteq V\).\par
+    Statt \(\menge{x,y}\) schreiben wir oft kurz \(xy\).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Gleicher Graph, andere Zeichnung}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,1.5) {A};
+    \node[vertex] (b) at (1.7,1.5) {B};
+    \node[vertex] (c) at (1.7,0) {C};
+    \node[vertex] (d) at (0,0) {D};
+    \draw[edge] (a) -- (b) -- (c) -- (d) -- (a);
+    \node at (3.6,.75) {\(\cong\)};
+    \node[vertex] (w) at (5.5,1.5) {1};
+    \node[vertex] (x) at (7.2,1.5) {2};
+    \node[vertex] (y) at (7.2,0) {3};
+    \node[vertex] (z) at (5.5,0) {4};
+    \draw[edge] (w) -- (y) -- (x) -- (z) -- (w);
+  \end{tikzpicture}
+  \begin{block}{Definition: isomorph}
+    \(G\cong H\), wenn es eine Bijektion \(f:V(G)\to V(H)\) gibt mit
+    \(\menge{u,v}\in E(G)\iff\menge{f(u),f(v)}\in E(H)\).
+  \end{block}
+  \figurecaption{Eine Bijektion ordnet jedem Knoten von \(G\) genau einen Partner in \(H\) zu und umgekehrt. Hier passt \(A\mapsto 1,\ B\mapsto 3,\ C\mapsto 2,\ D\mapsto 4\).}
+\end{frame}
+
+\begin{frame}{Isomorphe Graphen haben dieselben Grade}
+  \begin{block}{Satz}
+    Ist \(f:V(G)\to V(H)\) ein Isomorphismus, dann gilt \(d_G(v)=d_H(f(v))\) für alle \(v\in V(G)\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> \(u\) ist genau dann Nachbar von \(v\), wenn \(f(u)\) Nachbar von \(f(v)\) ist.
+    \item<3-> Also bildet \(f\) die Menge \(N(v)\) bijektiv auf \(N(f(v))\) ab. Beide sind gleich groß. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Gradfolge und Automorphismus}
+  \begin{block}{Definition}
+    Die sortierte Liste aller Grade heißt \alert{Gradfolge}.
+    Ein Isomorphismus von \(G\) auf sich selbst heißt \alert{Automorphismus}. Er beschreibt eine Symmetrie von \(G\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}[every node/.style={vertex,minimum size=6mm}]
+    \foreach \i in {0,...,5} \node (s\i) at (60*\i:1) {};
+    \draw[edge] (s0)--(s1)--(s2)--(s3)--(s4)--(s5)--(s0);
+    \begin{scope}[xshift=5cm]
+      \foreach \i in {0,1,2} \node (l\i) at ([shift={(-1,-.2)}]90+120*\i:.85) {};
+      \foreach \i in {0,1,2} \node (r\i) at ([shift={(1.3,-.2)}]90+120*\i:.85) {};
+      \draw[edge] (l0)--(l1)--(l2)--(l0) (r0)--(r1)--(r2)--(r0);
+    \end{scope}
+  \end{tikzpicture}
+
+  \figurecaption{Verschiedene Gradfolgen beweisen \(G\not\cong H\). Gleiche reichen nicht: Hier ist sie beide Male \(2,2,2,2,2,2\), aber nur rechts gibt es Dreiecke.}
+\end{frame}
+
+% Diestel 1.1 (Komplement)
+\begin{frame}{Das Komplement enthält die fehlenden Kanten}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.46\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,1.8) {A};
+        \node[vertex] (b) at (2.2,1.8) {B};
+        \node[vertex] (c) at (2.2,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d);
+        \draw<2->[skip edge] (a) -- (c) (a) -- (d) (b) -- (d);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.50\textwidth}
+      \small
+      \(\overline G\) hat dieselben Knoten wie \(G\). Zwei verschiedene Knoten sind in \(\overline G\)
+      genau dann benachbart, wenn sie es in \(G\) nicht sind.
+
+      \medskip
+      \uncover<3->{\(\displaystyle |E(G)|+|E(\overline G)|=\binom n2\)\par\medskip
+      \(d_{\overline G}(v)=n-1-d_G(v)\)}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{\uncover<2->{Gestrichelt: das Komplement des Wegs A, B, C, D.}
+    \uncover<3->{Hier ist \(3+3=\binom42=6\).}}
+\end{frame}
+
+% Lecture 1; Diestel Proposition 1.2.2
+\begin{frame}{Zusatz: Ein Teilgraph mit großen Graden}
+  \begin{block}{Satz}
+    Jeder Graph \(G\) mit mindestens einer Kante hat einen Teilgraphen \(H\) mit \(\delta(H)>\frac mn\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Solange es einen Knoten \(v\) mit \(d(v)\leq\frac mn\) gibt, entferne ihn. Dabei sind \(n\) und \(m\) die aktuellen Werte.
+    \item<3-> Das Verhältnis wird nicht kleiner:
+      \(\displaystyle\frac{m-d(v)}{n-1}\geq\frac{m-\frac mn}{n-1}=\frac{m(n-1)}{n(n-1)}=\frac mn.\)
+    \item<4-> Das Verhältnis bleibt also positiv. Ein einzelner Knoten hätte Verhältnis 0, daher endet das Verfahren vorher.
+    \item<5-> Im letzten Graphen \(H\) hat jeder Knoten mehr als \(\frac{m_H}{n_H}\geq\frac mn\) Nachbarn. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Graphen und Grade}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Gibt es einen Graphen mit den Graden \(3,3,2,1,1,1\)?
+    \item Im vollständigen Graphen \(K_n\) sind je zwei Knoten benachbart. Wie viele Kanten hat er?
+    \item Zeige: In jedem Graphen mit \(n\geq 2\) Knoten haben zwei Knoten denselben Grad.
+    \item Zeichne das Komplement des Fünfecks. Zu welchem bekannten Graphen ist es isomorph?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Graphen und Grade}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Nein. Die Gradsumme 11 ist ungerade.
+    \item Jeder Knoten hat Grad \(n-1\). Aus \(n(n-1)=2m\) folgt \(m=\frac{n(n-1)}2\).
+    \item Mögliche Grade sind \(0,1,\dots,n-1\). Die Grade 0 und \(n-1\) kommen nicht gemeinsam vor, denn ein Knoten vom Grad \(n-1\) ist mit allen benachbart. Für \(n\) Knoten bleiben höchstens \(n-1\) verschiedene Grade.
+    \item Es ist wieder ein Fünfeck. Aus dem Kreis A, B, C, D, E, A wird der Kreis A, C, E, B, D, A.
+  \end{enumerate}
+\end{frame}
+
+\section[Suche]{Wege, Abstände und Suche}
+\subsection{Zusammenhang}
+
+% Lecture 2; Diestel 1.3
+\begin{frame}{Kantenfolge, Kantenzug, Weg und Kreis}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.38\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.74cm,y=.95cm]
+        \housegraph
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.60\textwidth}
+      \centering
+      \footnotesize\setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        Begriff & Bedingung & Beispiel \\
+        \midrule
+        Kantenfolge & Nachbarn hintereinander & A, B, C, B, F \\
+        Kantenzug & keine Kante doppelt & A, B, F, A, E \\
+        Weg & kein Knoten doppelt & A, F, B, C \\
+        Kreis & geschlossen, \(\geq 3\) Knoten, & A, B, F, E, A \\
+        & sonst keiner doppelt &  \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Die Länge ist die Anzahl der durchlaufenen Kanten. Ein einzelner Knoten ist ein Weg der Länge 0.\par In gerichteten Graphen folgt man den Pfeilen. Ein Kreis darf dort auch nur zwei Knoten haben.}
+\end{frame}
+
+\begin{frame}{Jede Kantenfolge enthält einen Weg}
+  \begin{block}{Lemma}
+    Gibt es eine Kantenfolge von \(u\) nach \(v\), dann gibt es auch einen Weg von \(u\) nach \(v\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (u) at (0,0) {\(u\)};
+    \node[selected vertex] (w) at (2.4,0) {\(w\)};
+    \node[vertex] (v) at (4.8,0) {\(v\)};
+    \draw[chosen] (u) -- (w) -- (v);
+    \draw<1>[edge] (w) to[out=130,in=50,looseness=9] (w);
+    \draw<2->[skip edge] (w) to[out=130,in=50,looseness=9] (w);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Wähle eine kürzeste Kantenfolge. Kommt ein Knoten \(w\) doppelt vor, lässt sich das Stück dazwischen ausschneiden.
+    \item<3-> Die neue Folge wäre kürzer, ein Widerspruch. Also ist kein Knoten doppelt. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Wann hängt ein Graph zusammen?}
+  \begin{block}{Definition}
+    \small
+    \begin{itemize}
+      \item \(v\) ist von \(u\) aus \alert{erreichbar}, wenn es einen Weg von \(u\) nach \(v\) gibt.
+      \item Ein ungerichteter Graph ist \alert{zusammenhängend}, wenn je zwei Knoten durch einen Weg verbunden sind.
+      \item Eine \alert{Zusammenhangskomponente} ist ein zusammenhängender Teilgraph, der sich nicht vergrößern lässt, ohne den Zusammenhang zu verlieren.
+    \end{itemize}
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,0) {A};
+    \node[vertex] (b) at (2,0) {B};
+    \draw[arc] (a) -- (b);
+  \end{tikzpicture}
+  \figurecaption{Gerichtete Wege folgen den Pfeilen: B ist von A aus erreichbar, A von B aus nicht.}
+\end{frame}
+
+\begin{frame}{Erreichbarkeit zerlegt den Graphen}
+  \small
+  Schreibe \(u\sim v\), wenn es in einem ungerichteten Graphen einen Weg von \(u\) nach \(v\) gibt.
+  \begin{itemize}\setlength{\itemsep}{.3em}
+    \item<1-> \textbf{reflexiv:} Der Weg \((u)\) hat Länge 0.
+    \item<2-> \textbf{symmetrisch:} Jeder Weg lässt sich rückwärts lesen.
+    \item<3-> \textbf{transitiv:} Zwei Wege ergeben eine Kantenfolge und diese enthält einen Weg.
+  \end{itemize}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,0) {A};
+    \node[vertex] (b) at (1.4,0) {B};
+    \node[vertex] (c) at (2.8,0) {C};
+    \node[vertex] (d) at (5.1,0) {D};
+    \node[vertex] (e) at (6.5,0) {E};
+    \node[vertex] (f) at (8.8,0) {F};
+    \draw[edge] (a) -- (b) -- (c) (d) -- (e);
+    \draw<4->[overlay,draw=teal,thick,dashed,rounded corners=3mm] (-.65,-.65) rectangle (3.45,.65);
+    \draw<4->[overlay,draw=teal,thick,dashed,rounded corners=3mm] (4.45,-.65) rectangle (7.15,.65);
+    \draw<4->[overlay,draw=teal,thick,dashed,rounded corners=3mm] (8.15,-.65) rectangle (9.45,.65);
+  \end{tikzpicture}
+
+  \medskip
+  \figurecaption{\uncover<4->{Eine Relation mit diesen drei Eigenschaften heißt Äquivalenzrelation. Sie zerlegt \(V\) in Klassen.
+    Hier sind das die Knotenmengen der Komponenten.}}
+\end{frame}
+
+% Diestel Proposition 1.3.1
+\begin{frame}{Große Grade erzwingen lange Wege und Kreise}
+  \begin{block}{Satz}
+    Jeder Graph enthält einen Weg der Länge mindestens \(\delta(G)\). Ist \(\delta(G)\geq 2\), dann enthält er auch einen Kreis der Länge mindestens \(\delta(G)+1\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}[x=1.05cm]
+    \foreach \i/\t in {0/{v_0},1/{},2/{v_i},3/{},4/{},5/{v_k}} \node[vertex] (v\i) at (1.4*\i,0) {\(\t\)};
+    \draw[edge] (v0) -- (v1) -- (v2);
+    \draw[chosen] (v2) -- (v3) -- (v4) -- (v5);
+    \draw[chosen] (v5) to[bend right=28] (v2);
+    \draw[edge] (v5) to[bend right=24] (v3);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Sei \(v_0v_1\dots v_k\) ein längster Weg. Alle Nachbarn von \(v_k\) liegen darauf, also ist \(k\geq d(v_k)\geq\delta(G)\).
+    \item<3-> Sei \(v_i\) der Nachbar von \(v_k\) mit kleinstem Index. Dann ist \(v_iv_{i+1}\dots v_kv_i\) ein Kreis. Er enthält \(v_k\) und alle Nachbarn von \(v_k\), also mindestens \(\delta(G)+1\) Knoten. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Breitensuche}
+
+% Lecture 4, 5 und 6
+\begin{frame}{Wie erkundet man einen Graphen?}
+  \small
+  \textbf{Aufgabe:} Finde von einem Start \(s\) aus alle erreichbaren Knoten. Man kennt immer nur die Nachbarn der Knoten, die man schon gefunden hat.
+  \begin{block}{Breitensuche (BFS, breadth-first search)}
+    Erst alle Nachbarn von \(s\), dann deren neue Nachbarn und so weiter. Die Suche breitet sich wie eine Welle aus.
+  \end{block}
+  \begin{block}{Tiefensuche (DFS, depth-first search)}
+    Immer weiter zu einem neuen Nachbarn gehen. Erst wenn es keinen mehr gibt, einen Schritt zurückgehen und dort den nächsten neuen Nachbarn suchen.
+  \end{block}
+  \figurecaption{In Bullerbü: Bei BFS fragt Lisa erst alle Nachbarhöfe und dann die Höfe dahinter. Bei DFS folgt sie einem Pfad bis zum Ende und kehrt dann zur letzten Abzweigung zurück.}
+\end{frame}
+
+\begin{frame}{Abstand und Schichten in Bullerbü}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \fill[teal!10,rounded corners] (-.6,-1.7) rectangle (.6,1.7);
+        \fill[teal!10,rounded corners] (1.5,-1.7) rectangle (2.7,1.7);
+        \fill[teal!10,rounded corners] (3.6,-1.7) rectangle (4.8,1.7);
+        \searchnodes
+        \draw[edge] (a) -- (b) -- (d) (a) -- (c);
+        \node at (0,-2.05) {\(N_0\)};
+        \node at (2.1,-2.05) {\(N_1\)};
+        \node at (4.2,-2.05) {\(N_2\)};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \small
+      \(\dist(u,v)\) ist die Länge eines kürzesten Wegs von \(u\) nach \(v\).
+      Gibt es keinen Weg, setzen wir \(\dist(u,v)=\infty\).
+
+      \medskip
+      Für einen Start \(s\) sei
+      \[N_i=\menge{v\in V : \dist(s,v)=i}.\]
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Start ist der Mittelhof (A). Der Kaufladen (D) liegt in Schicht 2.}
+\end{frame}
+
+\begin{frame}{Queue und Stack}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \textbf{Warteschlange (Queue)}\par\medskip
+      \begin{tikzpicture}[box/.style={draw=navy,minimum size=8mm,fill=navy!6}]
+        \node[box,draw=teal,fill=teal!14] (a) at (0,0) {B};
+        \node[box] at (.8,0) {C};
+        \node[box] (c) at (1.6,0) {D};
+        \draw[arc,chosen] (a.west) -- ++(-.9,0) node[above,font=\small,xshift=3mm] {raus};
+        \draw[arc] (c.east) ++(.9,0) node[above,font=\small,xshift=-2mm] {rein} -- (c.east);
+      \end{tikzpicture}
+      \figurecaption{Wer zuerst kommt, ist zuerst dran (first in, first out). Wie an der Kasse im Kaufladen.}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \textbf{Stapel (Stack)}\par\medskip
+      \begin{tikzpicture}[box/.style={draw=navy,minimum width=14mm,minimum height=6mm,fill=navy!6}]
+        \node[box] at (0,0) {B};
+        \node[box] at (0,.6) {C};
+        \node[box,draw=teal,fill=teal!14] (d) at (0,1.2) {D};
+        \draw[arc] (-1.7,1.6) node[left,font=\small] {rein} -- (d.north west);
+        \draw[arc,chosen] (d.north east) -- (1.7,1.6) node[right,font=\small] {raus};
+      \end{tikzpicture}
+      \figurecaption{Was zuletzt kam, ist zuerst dran (last in, first out). Wie bei einem Stapel Pfannkuchen.}
+    \end{column}
+  \end{columns}
+  \figurecaption{In beiden Bildern kamen die Knoten in der Reihenfolge B, C, D hinein.}
+\end{frame}
+
+\begin{frame}{Breitensuche als Verfahren}
+  \small
+  Ein Knoten ist \alert{entdeckt}, sobald die Suche ihn zum ersten Mal erreicht.
+  Mit \(d[v]\) notieren wir den berechneten Abstand, mit \(p(v)\) den \alert{Vorgänger}, also den Knoten, von dem aus \(v\) entdeckt wurde.
+  \begin{block}{BFS ab \(s\)}
+    \begin{enumerate}
+      \item Markiere \(s\) als entdeckt, setze \(d[s]=0\) und lege \(s\) in eine leere Warteschlange \(Q\).
+      \item Ist \(Q\) leer, ist die Suche fertig. Sonst nimm den vordersten Knoten \(u\) aus \(Q\).
+      \item \alert{Bearbeite} \(u\): Jeden unentdeckten Nachbarn \(v\) von \(u\) als entdeckt markieren, \(d[v]=d[u]+1\) und \(p(v)=u\) setzen und \(v\) hinten in \(Q\) einreihen. Weiter bei 2.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Breitensuche Schritt für Schritt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.9cm]
+        \housegraph
+        \draw<2->[overlay,chosen] (a) -- (b) (a) -- (e) (a) -- (f);
+        \draw<3->[overlay,chosen] (b) -- (c);
+        \draw<6->[overlay,chosen] (c) -- (d);
+        \currentvertex<2>{a}\currentvertex<3>{b}\currentvertex<4>{e}\currentvertex<5>{f}\currentvertex<6>{c}\currentvertex<7>{d}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \centering
+      \footnotesize
+      \renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        Bearbeitet & Neu entdeckt & Schlange danach \\
+        \midrule
+        Start & A mit \(d=0\) & A \\
+        \stepvalue{2}{A} & \stepvalue{2}{B, E, F mit \(d=1\)} & \stepvalue{2}{B, E, F} \\
+        \stepvalue{3}{B} & \stepvalue{3}{C mit \(d=2\)} & \stepvalue{3}{E, F, C} \\
+        \stepvalue{4}{E} & \stepvalue{4}{nichts} & \stepvalue{4}{F, C} \\
+        \stepvalue{5}{F} & \stepvalue{5}{nichts} & \stepvalue{5}{C} \\
+        \stepvalue{6}{C} & \stepvalue{6}{D mit \(d=3\)} & \stepvalue{6}{D} \\
+        \stepvalue{7}{D} & \stepvalue{7}{nichts} & \stepvalue{7}{leer} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Nachbarn werden alphabetisch geprüft. Die farbigen Kanten führen vom Vorgänger zum neu entdeckten Knoten.}
+\end{frame}
+
+\begin{frame}{Wurzel, Elternknoten und Kinder}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.38\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[selected vertex] (a) at (0,2.6) {A};
+        \node[vertex] (b) at (-1.3,1.3) {B};
+        \node[vertex] (e) at (0,1.3) {E};
+        \node[vertex] (f) at (1.3,1.3) {F};
+        \node[vertex] (c) at (-1.3,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) (a) -- (e) (a) -- (f);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.59\textwidth}
+      \begin{block}{Definition}
+        \begin{itemize}
+          \item Der Start \(s\) heißt \alert{Wurzel}.
+          \item Wird \(w\) von \(v\) aus entdeckt, ist \(v=p(w)\) der \alert{Elternknoten} (Vorgänger, parent) von \(w\) und \(w\) ein \alert{Kind} (child) von \(v\).
+          \item Die \alert{Vorfahren} von \(w\) sind \(p(w)\), \(p(p(w))\) und so weiter bis \(s\).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{B, E und F sind Kinder der Wurzel A. D ist Kind von C und hat die Vorfahren C, B und A.}
+\end{frame}
+
+
+% Lecture 3
+\begin{frame}{Kanten überspringen keine Schicht}
+  \begin{block}{Lemma}
+    Ist \(\menge{u,v}\) eine Kante und \(u\) von \(s\) aus erreichbar, dann gilt
+    \(|\dist(s,u)-\dist(s,v)|\leq 1\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (s) at (0,0) {\(s\)};
+    \node[vertex] (u) at (4,.6) {\(u\)};
+    \node[vertex] (v) at (5.9,-.3) {\(v\)};
+    \draw[edge,dashed] (s) to[bend left=12] node[above,font=\small] {kürzester Weg} (u);
+    \draw[chosen] (u) -- (v);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Ein kürzester Weg nach \(u\) und die Kante \(\menge{u,v}\) ergeben \(\dist(s,v)\leq\dist(s,u)+1\).
+    \item<3-> Mit vertauschten Rollen folgt \(\dist(s,u)\leq\dist(s,v)+1\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Breitensuche berechnet Abstände}
+  \begin{block}{Satz}
+    Nach der Breitensuche ab \(s\) gilt \(d[v]=\dist(s,v)\) für jeden erreichbaren Knoten \(v\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Behauptung für jedes \(i\):} BFS entdeckt alle Knoten aus \(N_i\), gibt ihnen \(d=i\) und entdeckt sie vor allen Knoten mit größerem Abstand.
+    \item<3-> \textbf{Anfang \(i=0\):} \(N_0=\menge{s}\), \(d[s]=0\) und \(s\) wird zuerst entdeckt.
+    \item<4-> \textbf{Schritt \(i\to i+1\):} Sei \(u\in N_i\) gerade in Bearbeitung und \(v\) ein unentdeckter Nachbar. Nach dem Lemma ist \(\dist(s,v)\leq i+1\). Knoten mit Abstand höchstens \(i\) sind schon entdeckt. Also liegt \(v\) in \(N_{i+1}\) und bekommt \(d[v]=i+1\).
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Warum BFS keinen Knoten vergisst}
+  \begin{beweis}
+    \setcounter{enumi}{3}
+    \item \textbf{Alle aus \(N_{i+1}\) werden gefunden:} Zu \(v\in N_{i+1}\) gibt es einen kürzesten Weg. Sein vorletzter Knoten \(u\) hat Abstand \(i\), liegt also in \(N_i\) und ist ein Nachbar von \(v\). Spätestens beim Bearbeiten von \(u\) wird \(v\) entdeckt.
+    \item<2-> \textbf{Die Reihenfolge stimmt:} In der Warteschlange stehen die Knoten aus \(N_i\) vor denen aus \(N_{i+1}\). Erst wenn ein Knoten aus \(N_{i+1}\) bearbeitet wird, kann einer mit Abstand \(i+2\) entdeckt werden. Dann sind aber alle Knoten aus \(N_i\) bearbeitet und damit alle aus \(N_{i+1}\) entdeckt.
+    \item<3-> Damit gilt die Behauptung für \(i+1\) und nach Induktion für alle \(i\). \qed
+  \end{beweis}
+  \uncover<3->{\figurecaption{Hier geht die Warteschlange ein: Mit einem Stapel wäre die Reihenfolge falsch und \(d\) im Allgemeinen nicht der Abstand.}}
+\end{frame}
+
+\begin{frame}{Die Vorgänger liefern einen kürzesten Weg}
+  \begin{block}{Folgerung}
+    Folgt man nach der Breitensuche von \(v\) aus den Vorgängern bis \(s\), erhält man rückwärts gelesen einen kürzesten Weg von \(s\) nach \(v\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> BFS setzt \(p(w)=u\) und \(d[w]=d[u]+1\) gleichzeitig. Entlang der Vorgänger sinkt \(d\) also in jedem Schritt um genau 1.
+    \item<3-> Nach \(d[v]\) Schritten ist der Wert 0 erreicht. Nur \(s\) hat den Wert 0.
+    \item<4-> Der Weg hat also \(d[v]=\dist(s,v)\) Kanten. Kürzer geht es nicht. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Tiefensuche}
+
+\begin{frame}{Tiefensuche als Verfahren}
+  \begin{block}{DFS ab \(s\)}
+    \small
+    \begin{enumerate}\setlength{\itemsep}{.15em}
+      \item Markiere \(s\) als entdeckt und lege \(s\) auf einen leeren Stapel.
+      \item Ist der Stapel leer, ist die Suche fertig. Sonst sei \(u\) der \alert{oberste} Knoten. Er bleibt liegen.
+      \item Hat \(u\) einen unentdeckten Nachbarn \(v\), markiere \(v\) als entdeckt, setze \(p(v)=u\) und lege \(v\) oben auf den Stapel. Weiter bei 2.
+      \item Sonst nimm \(u\) vom Stapel (Schritt zurück). Weiter bei 2.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Auf dem Stapel liegt von unten nach oben immer der Weg vom Start zur aktuellen Stelle.}
+\end{frame}
+
+\begin{frame}{Tiefensuche Schritt für Schritt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.9cm]
+        \housegraph
+        \draw<2->[overlay,chosen] (a) -- (b);
+        \draw<3->[overlay,chosen] (b) -- (c);
+        \draw<4->[overlay,chosen] (c) -- (d);
+        \draw<6->[overlay,chosen] (b) -- (f);
+        \draw<7->[overlay,chosen] (f) -- (e);
+        \currentvertex<1>{a}\currentvertex<2>{b}\currentvertex<3>{c}\currentvertex<4>{d}\currentvertex<5>{b}\currentvertex<6>{f}\currentvertex<7>{e}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \centering
+      \footnotesize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Schritt & Stapel (oben ist rechts) \\
+        \midrule
+        Start bei A & A \\
+        \stepvalue{2}{A entdeckt B} & \stepvalue{2}{A, B} \\
+        \stepvalue{3}{B entdeckt C} & \stepvalue{3}{A, B, C} \\
+        \stepvalue{4}{C entdeckt D} & \stepvalue{4}{A, B, C, D} \\
+        \stepvalue{5}{zurück von D und C} & \stepvalue{5}{A, B} \\
+        \stepvalue{6}{B entdeckt F} & \stepvalue{6}{A, B, F} \\
+        \stepvalue{7}{F entdeckt E} & \stepvalue{7}{A, B, F, E} \\
+        \stepvalue{8}{zurück von E, F, B und A} & \stepvalue{8}{leer} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Nachbarn werden alphabetisch geprüft.
+    \uncover<8->{E wird hier erst über A, B, F erreicht, obwohl E Nachbar von A ist. DFS liefert also keine Abstände.}}
+\end{frame}
+
+\subsection{Suche allgemein}
+
+% Lecture 4 und 5 (Spannbaumalgorithmus, Korrektheit)
+\begin{frame}{BFS und DFS erreichen die ganze Komponente}
+  \begin{block}{Satz}
+    Beide Suchen entdecken genau die Knoten, die von \(s\) aus erreichbar sind.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \fill[teal!10,rounded corners=4mm] (-.7,-.65) rectangle (3.5,.65);
+    \node[teal,font=\small] at (1.4,.38) {entdeckt};
+    \node[selected vertex] (s) at (0,0) {\(s\)};
+    \node[selected vertex] (w) at (2.8,0) {\(w\)};
+    \node[vertex] (x) at (4.8,0) {\(x\)};
+    \node[vertex] (v) at (7.2,0) {\(v\)};
+    \draw[edge,dashed] (s) -- (w) (x) -- (v);
+    \draw<1-2>[edge] (w) -- (x);
+    \draw<3->[skip edge] (w) -- (x);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Die Suche läuft nur über Kanten. Sie entdeckt also nur Erreichbares.
+    \item<3-> Angenommen, ein erreichbares \(v\) bleibt unentdeckt. Auf einem Weg von \(s\) nach \(v\) sei \(x\) der erste unentdeckte Knoten und \(w\) der Knoten davor.
+    \item<4-> \(w\) wurde entdeckt. Bevor die Suche endet, werden aber alle Nachbarn von \(w\) geprüft, also auch \(x\). Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Vorgängerkanten bilden einen Baum}
+  \begin{block}{Definition und Satz}
+    Ein \alert{Baum} ist ein zusammenhängender Graph ohne Kreis. Die Kanten \(\menge{p(v),v}\) bilden auf den entdeckten Knoten einen Baum, den \alert{Suchbaum}.
+  \end{block}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=.95cm]
+        \housegraph
+        \draw[overlay,chosen] (a) -- (b) (a) -- (e) (a) -- (f) (b) -- (c) (c) -- (d);
+        \currentvertex{a}
+      \end{tikzpicture}
+      \figurecaption{BFS ab A: fünf Vorgängerkanten für sechs Knoten}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \begin{beweis}
+        \item<2-> Zu Beginn gibt es nur \(s\) und keine Kante.
+        \item<3-> Jede Kante verbindet einen alten mit einem \alert{neuen} Knoten. Der Zusammenhang bleibt.
+        \item<4-> Der neue Knoten hat nur diese eine Kante, liegt also auf keinem Kreis. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Lecture 4
+\begin{frame}{Laufzeit und O-Notation}
+  \small
+  Wir zählen die elementaren Schritte eines Verfahrens: vergleichen, rechnen, einen Eintrag lesen oder schreiben.
+  \begin{block}{Definition}
+    Für \(f,g:\mathbb N\to\mathbb R_{>0}\) schreiben wir \(f=O(g)\), wenn es eine Zahl \(M>0\) gibt mit
+    \(f(n)\leq M\cdot g(n)\) für alle \(n\).
+  \end{block}
+  \begin{itemize}
+    \item \(3n+5=O(n)\), denn \(3n+5\leq 8n\) für alle \(n\geq 1\).
+    \item \(O(n)\) heißt \alert{linear}, \(O(n^2)\) quadratisch. Feste Faktoren spielen keine Rolle.
+    \item Bei Graphen messen wir die Laufzeit in \(n\) und \(m\). \(O(n+m)\) ist linear in der Größe der Adjazenzliste.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Suche braucht lineare Zeit}
+  \begin{block}{Satz}
+    Mit Adjazenzlisten laufen BFS und DFS in Zeit \(O(n+m)\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Jeder Knoten wird höchstens einmal entdeckt. Er kommt also höchstens einmal in die Warteschlange oder auf den Stapel und einmal heraus: zusammen \(O(n)\).
+    \item<3-> Jede Nachbarliste wird insgesamt nur einmal durchlaufen. Bei DFS merkt man sich dafür, wie weit man in der Liste von \(u\) schon war.
+    \item<4-> Die Listen haben zusammen \(\sum_v d(v)=2m\) Einträge, also kostet das \(O(m)\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{BFS und DFS im Vergleich}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & Breitensuche & Tiefensuche \\
+    \midrule
+    Datenstruktur & Queue: ältester zuerst & Stack: jüngster zuerst \\
+    Bewegung & Schicht für Schicht & ein Zweig bis zum Ende \\
+    Findet alle Erreichbaren & ja & ja \\
+    Liefert Abstände & ja & nein \\
+    Typische Anwendung & kürzeste Wege ohne Gewichte & Kreise finden \\
+    Laufzeit & \(O(n+m)\) & \(O(n+m)\) \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Die Komponenten eines Graphen findet man mit beiden: Starte neu, solange es unentdeckte Knoten gibt.}
+\end{frame}
+
+\begin{frame}{Drei Zustände in der Tiefensuche}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.34\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[selected vertex] (a) at (0,2.8) {A};
+        \node[selected vertex] (b) at (1.3,1.4) {B};
+        \node[vertex,fill=slate!35] (c) at (-1.3,1.4) {C};
+        \node[vertex,dashed] (d) at (1.3,0) {D};
+        \draw[arc] (a) -- (c);
+        \draw[arc,chosen] (a) -- (b);
+        \draw[arc] (b) -- (d);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.63\textwidth}
+      \begin{block}{Definition}
+        \begin{itemize}\setlength{\itemsep}{.1em}
+          \item \alert{unentdeckt}: noch nicht erreicht (D)
+          \item \alert{aktiv}: entdeckt, aber noch nicht fertig geprüft (A, B)
+          \item \alert{abgeschlossen}: alle Nachbarn sind geprüft (C)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{block}{Beobachtung}
+    Die aktiven Knoten bilden immer einen Weg von der Wurzel zum zuletzt entdeckten aktiven Knoten, den \alert{aktiven Pfad}. DFS arbeitet nur an seinem Ende.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Kreise in ungerichteten Graphen erkennen}
+  \begin{block}{Satz}
+    Ein ungerichteter Graph enthält genau dann einen Kreis, wenn die Suche (mit Neustart in jeder Komponente) eine Kante findet, die keine Vorgängerkante ist.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(\Leftarrow\)} Sei \(xy\) eine solche Kante. Im Suchbaum gibt es schon einen Weg von \(x\) nach \(y\). Zusammen mit \(xy\) entsteht ein Kreis.
+    \item<3-> \textbf{\(\Rightarrow\)} Sind alle Kanten Vorgängerkanten, dann besteht der Graph nur aus den Suchbäumen. Diese sind kreisfrei. \qed
+  \end{beweis}
+  \uncover<3->{\figurecaption{In der Praxis: Trifft man auf einen schon entdeckten Nachbarn, der nicht der eigene Elternknoten ist und dessen Elternknoten man nicht selbst ist, gibt es einen Kreis.}}
+\end{frame}
+
+% Ergaenzung: nicht in Lecture Notes oder Diestel enthalten
+\begin{frame}{Warum DFS jeden gerichteten Kreis findet}
+  \begin{block}{Satz}
+    Ein gerichteter Graph enthält genau dann einen Kreis, wenn die Tiefensuche auf eine Kante zu einem
+    aktiven Knoten trifft.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(\Leftarrow\)} Führt \((u,v)\) zu einem aktiven Knoten \(v\), dann verläuft der aktive Pfad von \(v\) nach \(u\). Zusammen mit \((u,v)\) entsteht ein Kreis.
+    \item<3-> \textbf{\(\Rightarrow\)} Sei \(v\) der zuerst entdeckte Knoten eines Kreises und \(u\) sein Vorgänger auf dem Kreis.
+    \item<4-> Von \(v\) führt der Kreis über lauter unentdeckte Knoten nach \(u\). Deshalb entdeckt DFS auch \(u\), bevor \(v\) abgeschlossen ist. Die Kante \((u,v)\) trifft dann auf das aktive \(v\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Matrixpotenzen zählen Kantenfolgen}
+  \begin{block}{Satz}
+    Der Eintrag von \(A^k\) in Zeile \(u\) und Spalte \(v\) ist die Anzahl der Kantenfolgen der Länge \(k\) von \(u\) nach \(v\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(k=1\):} \(A\) enthält eine 1 genau dort, wo es eine Kante gibt.
+    \item<3-> \textbf{\(k\to k+1\):} Eine Kantenfolge der Länge \(k+1\) besteht aus einer Folge der Länge \(k\) von \(u\) zu einem Knoten \(x\) und einer Kante von \(x\) nach \(v\).
+    \item<4-> Summiert man über alle \(x\), erhält man
+      \(\sum_{x}(A^k)_{ux}\,a_{xv}=(A^{k+1})_{uv}\). \qed
+  \end{beweis}
+  \uncover<4->{\figurecaption{Ungerichtet ist \((A^2)_{vv}=d(v)\): Man läuft zu einem Nachbarn und wieder zurück.}}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Wege, Abstände und Suche}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Bestimme im Beispielgraphen alle Schichten \(N_i\) ab dem Start D.
+    \item Zeige an einem Graphen mit drei Knoten, dass die Tiefensuche nicht immer kürzeste Wege liefert.
+    \item Genau zwei Knoten \(u\) und \(v\) haben ungeraden Grad. Zeige: Es gibt einen Weg von \(u\) nach \(v\).
+    \item Zeige: Gilt \(d(v)\geq\frac{n-1}2\) für alle \(v\), dann ist der Graph zusammenhängend.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Wege, Abstände und Suche}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item \(N_0=\menge{D}\), \(N_1=\menge{C}\), \(N_2=\menge{B}\), \(N_3=\menge{A,F}\), \(N_4=\menge{E}\).
+    \item Im Dreieck A, B, C kann DFS ab A zuerst B und von dort C besuchen. Der gefundene Weg nach C hat Länge 2, der Abstand ist 1.
+    \item Die Komponente von \(u\) ist selbst ein Graph. Sie enthält eine gerade Anzahl von Knoten mit ungeradem Grad, also auch \(v\).
+    \item Seien \(u,v\) nicht benachbart. Ohne gemeinsamen Nachbarn gäbe es mindestens \(2+2\cdot\frac{n-1}2=n+1\) Knoten. Also haben \(u\) und \(v\) einen gemeinsamen Nachbarn.
+  \end{enumerate}
+\end{frame}
+
+\section[Bäume]{Bäume und Spannbäume}
+\subsection{Bäume}
+
+% Lecture 2; Diestel 1.5
+\begin{frame}{Bäume, Wälder und Blätter}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,0) {A};
+    \node[vertex] (b) at (1.6,0) {B};
+    \node[selected vertex] (c) at (3.0,.9) {C};
+    \node[selected vertex] (d) at (3.0,-.9) {D};
+    \node[selected vertex] (e) at (-1.4,.9) {E};
+    \node[selected vertex] (f) at (-1.4,-.9) {F};
+    \draw[edge] (e) -- (a) -- (f) (a) -- (b) -- (c) (b) -- (d);
+  \end{tikzpicture}
+  \begin{itemize}
+    \item Ein \alert{Wald} ist ein Graph ohne Kreis.
+    \item Ein \alert{Baum} ist ein zusammenhängender Wald.
+    \item Ein \alert{Blatt} ist ein Knoten vom Grad 1.
+  \end{itemize}
+  \figurecaption{Dieser Baum hat die vier Blätter C, D, E und F.}
+\end{frame}
+
+\begin{frame}{Jeder Baum hat zwei Blätter}
+  \begin{block}{Lemma}
+    Ein Baum mit mindestens zwei Knoten hat mindestens zwei Blätter.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[selected vertex] (u) at (0,0) {\(u\)};
+    \node[vertex] (x) at (1.6,0) {};
+    \node[vertex] (w) at (3.2,0) {\(w\)};
+    \node[vertex] (y) at (4.8,0) {};
+    \node[selected vertex] (v) at (6.4,0) {\(v\)};
+    \draw[edge] (u) -- (x) -- (w) -- (y) -- (v);
+    \draw<3->[skip edge] (u) to[bend left=35] (w);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Nimm einen \alert{längsten} Weg mit Enden \(u\) und \(v\). Außerhalb des Wegs hat \(u\) keinen Nachbarn, sonst ließe er sich verlängern.
+    \item<3-> Ein zweiter Nachbar \(w\) auf dem Weg ergäbe einen Kreis.
+    \item<4-> Also hat \(u\) genau einen Nachbarn. Für \(v\) gilt dasselbe. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Ein Baum hat genau \(n-1\) Kanten}
+  \begin{block}{Satz}
+    Jeder Baum mit \(n\geq 1\) Knoten hat \(n-1\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Induktionsanfang:} Ein Knoten, keine Kante.
+    \item<3-> \textbf{Induktionsschritt:} Sei \(T\) ein Baum mit \(n\geq 2\) Knoten und \(v\) ein Blatt.
+    \item<4-> \(T-v\) ist ein Baum: Es entsteht kein Kreis und kein Weg zwischen anderen Knoten führt über das Blatt \(v\).
+    \item<5-> Nach Induktionsannahme hat \(T-v\) genau \(n-2\) Kanten. Mit der Kante an \(v\) sind es \(n-1\). \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 2 und 3; Diestel Theorem 1.5.1
+\begin{frame}{Vier Beschreibungen für denselben Begriff}
+  \begin{block}{Satz}
+    Für einen Graphen \(T\) sind äquivalent:
+    \begin{enumerate}
+      \item \(T\) ist ein Baum.
+      \item Je zwei Knoten sind durch \alert{genau einen} Weg verbunden.
+      \item \(T\) ist \alert{minimal zusammenhängend}: Ohne irgendeine Kante zerfällt \(T\).
+      \item \(T\) ist \alert{maximal kreisfrei}: Jede zusätzliche Kante schließt einen Kreis.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Nach Aussage 3 ist in einem Baum keine Kante überflüssig. Nach Aussage 4 schließt jede weitere Kante einen Kreis. Genau das prüft Kruskal.}
+\end{frame}
+
+\begin{frame}{Zwei Beobachtungen tragen den Beweis}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \textbf{Kreiskanten sind entbehrlich}\par\medskip
+      \begin{tikzpicture}
+        \node[vertex] (u) at (0,1.5) {\(u\)};
+        \node[vertex] (v) at (2.2,1.5) {\(v\)};
+        \node[vertex] (x) at (2.2,0) {};
+        \node[vertex] (y) at (0,0) {};
+        \draw[chosen] (u) -- (y) -- (x) -- (v);
+        \draw[skip edge] (u) -- (v);
+      \end{tikzpicture}
+      \figurecaption{Wer die Kante \(\menge{u,v}\) benutzt hat, nimmt jetzt den Rest des Kreises. Der Zusammenhang bleibt.}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \textbf{Zwei Wege ergeben einen Kreis}\par\medskip
+      \begin{tikzpicture}
+        \node[vertex] (u) at (-.4,.75) {\(u\)};
+        \node[vertex] (p) at (1,.75) {};
+        \node[vertex] (q) at (3.4,.75) {};
+        \node[vertex] (v) at (4.8,.75) {\(v\)};
+        \draw[edge] (u) -- (p) (q) -- (v);
+        \draw[chosen] (p) to[bend left=45] (q);
+        \draw[draw=rust,very thick] (p) to[bend right=45] (q);
+        \path (0,0) -- (0,1.95);
+      \end{tikzpicture}
+      \figurecaption{Zwischen der ersten Trennung und dem nächsten Treffpunkt schließen die beiden Wege einen Kreis.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Lecture 3 (2 paths gives cycle)
+\begin{frame}{Zwei Wege ergeben einen Kreis}
+  \begin{block}{Lemma 1}
+    Gibt es zwei verschiedene Wege \(P\) und \(Q\) von \(u\) nach \(v\), dann enthält der Graph einen Kreis.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Sei \(a\) der letzte Knoten, bis zu dem \(P\) und \(Q\) von \(u\) aus gleich verlaufen. Danach gehen sie verschieden weiter.
+    \item<3-> Folge \(P\) ab \(a\) bis zum nächsten Knoten \(b\), der auch auf \(Q\) liegt. Ihn gibt es, denn spätestens \(v\) liegt auf beiden.
+    \item<4-> Die Stücke von \(P\) und \(Q\) zwischen \(a\) und \(b\) haben nur \(a\) und \(b\) gemeinsam. Sie sind verschieden, also hat eines mehr als eine Kante. Zusammen bilden sie einen Kreis. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Brücken liegen auf keinem Kreis}
+  \small
+  Eine Kante \(e\) heißt \alert{Brücke}, wenn \(G-e\) mehr Komponenten hat als \(G\).
+  \begin{block}{Lemma 2}
+    Eine Kante \(e=uv\) ist genau dann eine Brücke, wenn sie auf keinem Kreis liegt.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(e\) liegt auf einem Kreis:} Der Rest des Kreises verbindet \(u\) und \(v\). Jeder Weg über \(e\) lässt sich über diesen Umweg führen, also bleibt alles verbunden. \(e\) ist keine Brücke.
+    \item<3-> \textbf{\(e\) ist keine Brücke:} Dann gibt es in \(G-e\) noch einen Weg von \(u\) nach \(v\). Zusammen mit \(e\) ist das ein Kreis. \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 2 und 3; Diestel Theorem 1.5.1
+\begin{frame}{Beweis der vier Beschreibungen}
+  \begin{beweis}
+    \item \textbf{\((1)\Rightarrow(2)\)} \(T\) ist zusammenhängend, also gibt es einen Weg. Zwei verschiedene Wege ergäben nach Lemma 1 einen Kreis.
+    \item<2-> \textbf{\((2)\Rightarrow(3)\)} \(T\) ist zusammenhängend. Für jede Kante \(uv\) ist sie selbst der einzige Weg von \(u\) nach \(v\). Ohne sie sind \(u\) und \(v\) getrennt.
+    \item<3-> \textbf{\((3)\Rightarrow(4)\)} Jede Kante ist eine Brücke, also gibt es nach Lemma 2 keinen Kreis. Fügt man \(xy\) hinzu, schließt der vorhandene Weg von \(x\) nach \(y\) mit \(xy\) einen Kreis.
+    \item<4-> \textbf{\((4)\Rightarrow(1)\)} \(T\) ist kreisfrei. Zu zeigen ist der Zusammenhang. Sind \(x,y\) nicht benachbart, enthält \(T+xy\) einen Kreis. Er benutzt \(xy\) und ohne diese Kante bleibt ein Weg von \(x\) nach \(y\) in \(T\). \qed
+  \end{beweis}
+\end{frame}
+
+% Diestel 1.5, Corollary 1.5.2
+\begin{frame}{Jeder zusammenhängende Graph hat einen Spannbaum}
+  \small
+  Ein \alert{Spannbaum} von \(G\) ist ein Baum \(T\subseteq G\) mit \(V(T)=V(G)\).
+  \begin{block}{Satz}
+    Ein zusammenhängender Graph \(G\) hat einen Spannbaum. Insbesondere ist \(m\geq n-1\).
+    \(G\) ist genau dann ein Baum, wenn \(m=n-1\) ist.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Solange es einen Kreis gibt, entferne eine seiner Kanten. Nach Lemma 2 bleibt der Graph zusammenhängend. Am Ende bleibt ein Spannbaum.
+    \item<3-> Er hat \(n-1\) Kanten. Ist \(m=n-1\), wurde keine Kante entfernt und \(G\) ist selbst der Baum. Die Umkehrung ist der Satz über die Kantenzahl. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Minimale Spannbäume}
+
+% Lecture 4 und 5
+% Lecture 5
+\begin{frame}{Gewichtete Graphen}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.40\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \weightednodes
+        \draw[edge] (a) -- (b) \weight{2};
+        \draw[edge] (b) -- (c) \weight{3};
+        \draw[edge] (a) -- (c) \weight{7};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.57\textwidth}
+      \begin{block}{Definition}
+        Ein \alert{gewichteter Graph} ist ein Graph \(G=(V,E)\) mit einer \alert{Gewichtsfunktion} \(w:E\to\mathbb R\).
+        Der Funktionswert \(w(e)\) heißt \alert{Gewicht} der Kante \(e\).
+      \end{block}
+      \small
+      Das Gewicht eines Teilgraphen \(H\subseteq G\) ist die Summe seiner Kantengewichte:
+      \[w(H)=\sum_{e\in E(H)}w(e).\]
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{A Katthult, B Gibberyd, C Kirche. Die Gewichte sind Gehminuten: \(w(AB)=2\), \(w(BC)=3\), \(w(AC)=7\).\par
+    Ist kein Gewicht angegeben, setzen wir \(w(e)=1\) für alle \(e\in E\).}
+\end{frame}
+
+\begin{frame}{Gewichte speichern}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.46\textwidth}
+      \centering
+      \textbf{Gewichtete Adjazenzliste}\par\medskip
+      \begin{tabular}{@{}cl@{}}
+        \toprule
+        Knoten & Nachbarn mit Gewicht \\
+        \midrule
+        A & (B, 2), (C, 7) \\
+        B & (A, 2), (C, 3) \\
+        C & (A, 7), (B, 3) \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering
+      \textbf{Gewichtsmatrix}\par\medskip
+      \begin{tabular}{@{}c|ccc@{}}
+        & A & B & C \\
+        \midrule
+        A & 0 & 2 & 7 \\
+        B & 2 & 0 & 3 \\
+        C & 7 & 3 & 0 \\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \begin{itemize}
+    \item Fehlt eine Kante, steht in der Gewichtsmatrix \(\infty\). Eine 0 wäre missverständlich, denn es gibt auch Kanten mit Gewicht 0.
+    \item Ein ungewichteter Graph ist der Sonderfall \(w(e)=1\) für alle \(e\). Dann ist \(w(H)\) die Anzahl der Kanten von \(H\).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Spannbäume rund um Katthult}
+  \centering
+  \begin{tikzpicture}[x=.68cm,y=.85cm]
+    \foreach \k/\s/\t in {1/0/5,2/6.6/9,3/13.2/10} {
+      \begin{scope}[xshift=\s*.68cm]
+        \node[vertex] (a\k) at (0,0) {A};
+        \node[vertex] (b\k) at (2.2,1.7) {B};
+        \node[vertex] (c\k) at (4.4,0) {C};
+        \node at (2.2,-1) {Gewicht \(\t\)};
+      \end{scope}
+    }
+    \draw[chosen] (a1) -- (b1) \weight{2};
+    \draw[chosen] (b1) -- (c1) \weight{3};
+    \draw[edge,dashed] (a1) -- (c1) \weight{7};
+    \draw[chosen] (a2) -- (b2) \weight{2};
+    \draw[edge,dashed] (b2) -- (c2) \weight{3};
+    \draw[chosen] (a2) -- (c2) \weight{7};
+    \draw[edge,dashed] (a3) -- (b3) \weight{2};
+    \draw[chosen] (b3) -- (c3) \weight{3};
+    \draw[chosen] (a3) -- (c3) \weight{7};
+  \end{tikzpicture}
+  \begin{block}{Definition}
+    Sei \(G\) zusammenhängend mit Gewichtsfunktion \(w:E\to\mathbb R\). Ein Spannbaum \(T\) heißt \alert{minimal},
+    wenn sein Gewicht \(w(T)=\sum_{e\in E(T)}w(e)\) unter allen Spannbäumen am kleinsten ist.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Woran man einen minimalen Spannbaum erkennt}
+  \begin{block}{Satz (Wegkriterium)}
+    Ein Spannbaum \(T\) von \(G\) ist genau dann minimal, wenn für jede Kante \(\menge{x,y}\notin E(T)\) gilt:
+    Keine Kante auf dem Weg von \(x\) nach \(y\) in \(T\) ist schwerer als \(\menge{x,y}\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}[y=.85cm]
+    \weightednodes
+    \draw[chosen] (a) -- (b) \weight{2};
+    \draw[chosen] (b) -- (c) \weight{3};
+    \draw[skip edge] (a) -- (c) \weight{7};
+  \end{tikzpicture}
+  \figurecaption{Auf dem Weg A, B, C liegen die Gewichte 2 und 3. Beide sind höchstens 7, also ist dieser Spannbaum minimal.}
+\end{frame}
+
+\begin{frame}{Beweis: Ein minimaler Spannbaum erfüllt das Kriterium}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (x) at (0,0) {\(x\)};
+    \node[vertex] (p) at (1.8,1) {};
+    \node[vertex] (q) at (4.0,1) {};
+    \node[vertex] (y) at (5.8,0) {\(y\)};
+    \draw[chosen] (x) -- (p) (q) -- (y);
+    \draw<1>[chosen] (p) -- node[above] {\(e\)} (q);
+    \draw<2->[skip edge] (p) -- node[above] {\(e\)} (q);
+    \draw<1>[edge,dashed] (x) -- (y);
+    \draw<2->[chosen] (x) -- (y);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item Angenommen, auf dem \(x\)-\(y\)-Weg in \(T\) liegt eine Kante \(e\) mit \(w(e)>w(xy)\).
+    \item<2-> \(T+xy\) enthält genau einen Kreis und \(e\) liegt darauf. Nimmt man \(e\) weg, bleibt \(T'=T+xy-e\) zusammenhängend und kreisfrei.
+    \item<3-> \(T'\) ist also ein Spannbaum mit \(w(T')<w(T)\). Dann war \(T\) nicht minimal. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Beweis: Das Kriterium reicht aus}
+  \begin{beweis}
+    \item \(T\) erfülle das Kriterium. Wähle unter allen minimalen Spannbäumen einen Baum \(M\), der möglichst viele Kanten mit \(T\) gemeinsam hat. Angenommen, \(M\neq T\).
+    \item<2-> Dann gibt es eine Kante \(xy\in E(M)\setminus E(T)\). Ohne sie zerfällt \(M\) in zwei Teile, \(x\) und \(y\) liegen in verschiedenen Teilen.
+    \item<3-> Der \(x\)-\(y\)-Weg in \(T\) wechselt irgendwo mit einer Kante \(e\) den Teil. Nach dem Kriterium ist \(w(e)\leq w(xy)\).
+    \item<4-> \(M-xy+e\) ist ein Spannbaum und höchstens so schwer wie \(M\), also minimal. Er hat aber eine Kante mehr mit \(T\) gemeinsam. Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 5
+\begin{frame}{Kruskals Verfahren}
+  \begin{block}{Algorithmus}
+    \begin{enumerate}
+      \item Sortiere die Kanten nach Gewicht: \(w(e_1)\leq w(e_2)\leq\dots\leq w(e_m)\). Setze \(T=\varnothing\).
+      \item Gehe die Kanten in dieser Reihenfolge durch. Nimm \(e_i\) in \(T\) auf, wenn ihre Enden in \(T\) noch nicht verbunden sind. Sonst überspringe sie.
+      \item Gib \(T\) aus.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Bei gleichen Gewichten ist die Reihenfolge beliebig.\par
+    Das Verfahren ist \enquote{gierig} (greedy): Es nimmt immer die leichteste mögliche Kante und macht keine Entscheidung rückgängig.
+    Dass das zum besten Ergebnis führt, muss man beweisen.}
+\end{frame}
+
+\begin{frame}{Kruskal liefert einen minimalen Spannbaum}
+  \begin{block}{Satz}
+    Für jeden zusammenhängenden gewichteten Graphen ist Kruskals Ergebnis \(T\) ein minimaler Spannbaum.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \(T\) ist kreisfrei, denn kreisschließende Kanten werden übersprungen.
+    \item<3-> \(T\) ist zusammenhängend: Sonst gäbe es in \(G\) eine Kante zwischen zwei Komponenten von \(T\). Kruskal hätte sie übernommen.
+    \item<4-> Wurde \(xy\) übersprungen, waren \(x\) und \(y\) schon durch früher geprüfte Kanten verbunden. Diese bilden den \(x\)-\(y\)-Weg in \(T\) und sind höchstens so schwer wie \(xy\).
+    \item<5-> Damit erfüllt \(T\) das Wegkriterium. \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 6
+\begin{frame}{Wie schnell ist Kruskal?}
+  \begin{block}{Satz}
+    Kruskal lässt sich so umsetzen, dass er \(O(m\log m+n\log n)\) Schritte braucht.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Das Sortieren kostet \(O(m\log m)\).
+    \item<3-> Jeder Knoten trägt den Namen seiner Komponente. Ob eine Kante zwei Komponenten verbindet, zeigt dann ein einziger Vergleich: zusammen \(O(m)\).
+    \item<4-> Beim Vereinigen benennt man die \alert{kleinere} Komponente um. Wird ein Knoten umbenannt, ist seine Komponente danach mindestens doppelt so groß.
+    \item<5-> Nach \(k\) Umbenennungen ist \(2^k\leq n\), also \(k\leq\log_2 n\). Zusammen: \(O(n\log n)\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Verschiedene Gewichte, eindeutiger Spannbaum}
+  \begin{block}{Satz}
+    Haben alle Kanten verschiedene Gewichte, dann gibt es nur einen minimalen Spannbaum.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Angenommen, \(S\neq T\) sind beide minimal. Sei \(e\) die leichteste Kante, die in genau einem der Bäume liegt, etwa in \(S\).
+    \item<3-> \(T+e\) enthält einen Kreis. Darauf liegt eine Kante \(f\notin E(S)\), denn \(S\) ist kreisfrei.
+    \item<4-> \(f\) liegt nur in \(T\), also ist \(w(f)>w(e)\). Dann ist \(T+e-f\) ein leichterer Spannbaum als \(T\). Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Spannwälder: ein Baum pro Komponente}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (a) at (0,0) {A};
+    \node[vertex] (b) at (1.6,1) {B};
+    \node[vertex] (c) at (3.2,0) {C};
+    \node[vertex] (d) at (5.1,0) {D};
+    \node[vertex] (e) at (6.7,0) {E};
+    \node[vertex] at (8.5,0) {F};
+    \draw[chosen] (a) -- (b) -- (c);
+    \draw[edge,dashed] (a) -- (c);
+    \draw[chosen] (d) -- (e);
+  \end{tikzpicture}
+  \begin{block}{Folgerung}
+    Ein Wald mit \(n\) Knoten und \(c\) Komponenten hat genau \(n-c\) Kanten.
+  \end{block}
+  \figurecaption{Jede Komponente mit \(n_i\) Knoten steuert \(n_i-1\) Kanten bei. Im Bild sind das \(6-3=3\) Kanten.}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Bäume und Spannbäume}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item In einem Baum mit 10 Knoten hat jeder Knoten Grad 1 oder 3. Wie viele Blätter gibt es?
+    \item Wie viele Spannbäume hat ein Kreis mit \(n\) Knoten?
+    \item Kanten: AB 1, BC 2, CD 3, DA 4, AC 5. Wende Kruskal an und prüfe das Ergebnis mit dem Wegkriterium.
+    \item Zeige: Ein zusammenhängender Graph mit \(n\) Knoten und \(n\) Kanten enthält genau einen Kreis.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Bäume und Spannbäume}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Sechs. Bei \(b\) Blättern und \(i\) inneren Knoten gilt \(b+i=10\) und \(b+3i=2\cdot 9=18\), also \(i=4\).
+    \item Genau \(n\), denn man lässt genau eine der \(n\) Kanten weg.
+    \item Kruskal wählt AB, BC und CD mit Gewicht 6. DA hat Gewicht 4, auf dem Weg liegen 1, 2, 3. AC hat Gewicht 5, auf dem Weg liegen 1, 2. Das Kriterium ist erfüllt.
+    \item Ein Spannbaum hat \(n-1\) Kanten, es bleibt also eine Kante \(\menge{x,y}\) übrig. Jeder Kreis muss sie enthalten. Zwischen \(x\) und \(y\) gibt es im Baum genau einen Weg, also gibt es genau einen Kreis.
+  \end{enumerate}
+\end{frame}
+
+\section[Kürzeste Wege]{Kürzeste Wege}
+\subsection{Abstände mit Gewichten}
+
+% Ergaenzung: Dijkstra und Bellman-Ford stehen weder in den Lecture Notes noch in Diestel.
+\begin{frame}{Gewicht statt Kantenzahl}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \weightednodes
+        \draw[arc,chosen] (a) -- (b) \weight{2};
+        \draw[arc,chosen] (b) -- (c) \weight{3};
+        \draw[arc] (a) -- (c) \weight{7};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.52\textwidth}
+      \small
+      Sei \(w:E\to\mathbb R\) eine Gewichtsfunktion. Für die Kante \((u,v)\) schreiben wir kurz \(w(u,v)\).\par\smallskip
+      Das \alert{Gewicht} einer Kantenfolge \(P=(v_0,\dots,v_k)\) ist
+      \[w(P)=\sum_{i=1}^{k} w(v_{i-1},v_i).\]
+      \(\dist(s,v)\) ist das kleinste Gewicht einer Kantenfolge von \(s\) nach \(v\).
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{A Katthult, B Gibberyd, C Kirche: \(\dist(A,C)=2+3=5<7\).\par
+    Ohne Angabe ist \(w(e)=1\). Dann ist \(w(P)\) die Kantenzahl und \(\dist\) der Abstand aus Einheit 2.}
+\end{frame}
+
+\begin{frame}{Negative Kreise zerstören den Abstand}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,0) {S};
+        \node[warm vertex] (a) at (1.7,0) {A};
+        \node[warm vertex] (b) at (4.1,0) {B};
+        \draw[arc] (s) -- (a) \weight{1};
+        \draw[arc,draw=rust] (a) to[bend left=30] node[above,font=\small] {\(-3\)} (b);
+        \draw[arc,draw=rust] (b) to[bend left=30] node[below,font=\small] {1} (a);
+      \end{tikzpicture}
+      \figurecaption{Jede Runde A, B, A hat Gewicht \(-2\).}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      \begin{block}{Definition}
+        Ein \alert{negativer Kreis} ist ein Kreis, dessen Gewicht kleiner als 0 ist.
+      \end{block}
+      \small
+      Ist von \(s\) aus ein negativer Kreis erreichbar und von dort \(v\), dann gibt es Kantenfolgen von \(s\) nach \(v\) mit beliebig kleinem Gewicht. Ein Minimum existiert nicht.
+    \end{column}
+  \end{columns}
+  \medskip
+  \figurecaption{Ohne erreichbaren negativen Kreis ist \(\dist(s,v)\) für jedes erreichbare \(v\) wohldefiniert.
+    Für unerreichbare \(v\) setzen wir \(\dist(s,v)=\infty\). Den Beweis liefert das Lemma vor Bellman-Ford.}
+\end{frame}
+
+% Lecture 3 (Teilwege kuerzester Wege)
+\begin{frame}{Teilwege kürzester Wege sind kürzeste Wege}
+  \begin{block}{Lemma}
+    Liegt \(x\) vor \(y\) auf einem kürzesten Weg \(P\) von \(s\) nach \(t\), dann ist auch das Stück von \(x\) nach \(y\) ein kürzester Weg.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (s) at (0,0) {\(s\)};
+    \node[vertex] (x) at (2,0) {\(x\)};
+    \node[vertex] (y) at (5,0) {\(y\)};
+    \node[vertex] (t) at (7,0) {\(t\)};
+    \draw[arc] (s) -- (x);
+    \draw[arc] (y) -- (t);
+    \draw[arc] (x) -- (y);
+    \draw<2->[arc,skip edge] (x) to[bend left=32] node[above,font=\small] {leichter?} (y);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Angenommen, es gäbe eine leichtere Verbindung von \(x\) nach \(y\).
+    \item<3-> Setzt man sie in \(P\) ein, wird auch die Verbindung von \(s\) nach \(t\) leichter. Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Dreiecksungleichung}
+  \begin{block}{Lemma}
+    Ist von \(s\) aus kein negativer Kreis erreichbar, dann gilt für jede Kante \((u,v)\):
+    \(\dist(s,v)\leq\dist(s,u)+w(u,v)\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (s) at (0,0) {\(s\)};
+    \node[vertex] (u) at (3,1) {\(u\)};
+    \node[vertex] (v) at (5,0) {\(v\)};
+    \draw[arc,chosen] (s) -- (u);
+    \draw[arc,chosen] (u) -- (v);
+    \draw[arc] (s) -- (v);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Ist \(u\) nicht erreichbar, steht rechts \(\infty\).
+    \item<3-> Sonst ergibt ein kürzester Weg nach \(u\) mit der Kante \((u,v)\) eine Kantenfolge nach \(v\) mit Gewicht \(\dist(s,u)+w(u,v)\). Das kleinste Gewicht ist höchstens so groß. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Relaxation hält die Werte über dem Abstand}
+  \begin{block}{Definition: Relaxation der Kante \((u,v)\)}
+    Ist \(d[u]+w(u,v)<d[v]\), setze \(d[v]=d[u]+w(u,v)\) und \(p(v)=u\).
+  \end{block}
+  \begin{block}{Invariante}
+    Es sei kein negativer Kreis von \(s\) aus erreichbar. Startet man mit \(d[s]=0\) und \(d[v]=\infty\) für \(v\neq s\), dann gilt nach beliebig vielen Relaxationen \(d[v]\geq\dist(s,v)\) für alle \(v\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Am Anfang stimmt es, denn \(\dist(s,s)=0\).
+    \item<3-> Eine Relaxation setzt \(d[v]=d[u]+w(u,v)\geq\dist(s,u)+w(u,v)\geq\dist(s,v)\). \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Dijkstra}
+
+\begin{frame}{Dijkstras Verfahren}
+  \begin{block}{Dijkstra ab \(s\), für \(w:E\to\mathbb R_{\geq 0}\)}
+    \begin{enumerate}
+      \item Setze \(d[s]=0\) und \(d[v]=\infty\) für alle anderen Knoten. Die Menge \(S\) der \alert{erledigten} Knoten ist leer.
+      \item Wähle unter den nicht erledigten Knoten einen Knoten \(u\) mit kleinstem \(d[u]\). Ist dieser Wert \(\infty\) oder gibt es keinen solchen Knoten, ist das Verfahren fertig.
+      \item Nimm \(u\) in \(S\) auf und relaxiere alle Kanten, die von \(u\) ausgehen. Weiter bei 2.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Wie bei BFS wächst das erforschte Gebiet von \(s\) nach außen. Statt des ältesten Knotens kommt aber der mit dem kleinsten Wert \(d\) dran.
+    Bei ungerichteten Graphen zählt jede Kante in beiden Richtungen.}
+\end{frame}
+
+\begin{frame}{Dijkstra Schritt für Schritt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,1) {S};
+        \node[vertex] (a) at (2,2) {A};
+        \node[vertex] (b) at (2,0) {B};
+        \node[vertex] (c) at (4,1) {C};
+        \draw[arc] (s) -- (a) \weight{2};
+        \draw[arc] (s) -- (b) \weight{5};
+        \draw[arc] (a) -- (b) \weight{1};
+        \draw[arc] (a) -- (c) \weight{6};
+        \draw[arc] (b) -- (c) \weight{2};
+        \currentvertex<2>{s}\currentvertex<3>{a}\currentvertex<4>{b}\currentvertex<5>{c}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Erledigt & \(d[S]\) & \(d[A]\) & \(d[B]\) & \(d[C]\) \\
+        \midrule
+        Start & 0 & \(\infty\) & \(\infty\) & \(\infty\) \\
+        \stepvalue{2}{S} & \stepvalue{2}{0} & \stepvalue{2}{2} & \stepvalue{2}{5} & \stepvalue{2}{\(\infty\)} \\
+        \stepvalue{3}{A} & \stepvalue{3}{0} & \stepvalue{3}{2} & \stepvalue{3}{3} & \stepvalue{3}{8} \\
+        \stepvalue{4}{B} & \stepvalue{4}{0} & \stepvalue{4}{2} & \stepvalue{4}{3} & \stepvalue{4}{5} \\
+        \stepvalue{5}{C} & \stepvalue{5}{0} & \stepvalue{5}{2} & \stepvalue{5}{3} & \stepvalue{5}{5} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{\uncover<3->{Von A aus wird der Weg nach B leichter: \(2+1=3<5\).}
+    \uncover<5->{Der kürzeste Weg nach C ist S, A, B, C mit Gewicht 5.}}
+\end{frame}
+
+\begin{frame}{Dijkstra legt Abstände endgültig fest}
+  \begin{block}{Satz}
+    Ist \(w(e)\geq 0\) für alle \(e\in E\), dann gilt \(d[u]=\dist(s,u)\), sobald Dijkstra den Knoten \(u\) als erledigt markiert.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \fill[teal!10,rounded corners=4mm] (-.75,-.8) rectangle (3.5,.95);
+    \node[teal,font=\small] at (1.35,-1.1) {erledigt \((S)\)};
+    \node[selected vertex] (s) at (0,0) {\(s\)};
+    \node[selected vertex] (x) at (2.7,.3) {\(x\)};
+    \node[vertex] (y) at (4.9,.3) {\(y\)};
+    \node[vertex] (u) at (7.6,-.3) {\(u\)};
+    \draw[arc,dashed] (s) -- (x);
+    \draw[arc,chosen] (x) -- (y);
+    \draw[arc,dashed] (y) -- (u);
+  \end{tikzpicture}
+  \figurecaption{Beweisidee: Betrachte den ersten Knoten \(u\), bei dem etwas schiefgeht, und einen kürzesten Weg dorthin.
+    \(y\) ist der erste Knoten des Wegs außerhalb von \(S\), \(x\) sein Vorgänger.}
+\end{frame}
+
+\begin{frame}{Beweis: Nichtnegative Gewichte sichern den nächsten Schritt}
+  \begin{beweis}
+    \item Sei \(u\) der erste Knoten, der mit \(d[u]>\dist(s,u)\) entnommen wird. Alle Knoten in \(S\) haben dann richtige Werte.
+    \item<2-> \(x\) liegt in \(S\) und die Kante \((x,y)\) wurde relaxiert. Da Teilwege kürzester Wege kürzeste Wege sind, folgt \(d[y]=\dist(s,y)\).
+    \item<3-> Das Stück von \(y\) nach \(u\) hat mindestens Gewicht 0. Außerdem wurde \(u\) vor \(y\) entnommen oder es ist \(u=y\). Also
+  \end{beweis}
+  \uncover<3->{\[d[u]\;\leq\; d[y]\;=\;\dist(s,y)\;\leq\;\dist(s,u).\]}
+  \uncover<4->{\small Das widerspricht \(d[u]>\dist(s,u)\). \qed
+  \figurecaption{Nur \(\dist(s,y)\leq\dist(s,u)\) braucht nichtnegative Gewichte.}}
+\end{frame}
+
+\begin{frame}{Eine negative Kante täuscht Dijkstra}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,0) {S};
+        \node[vertex] (x) at (2.2,1) {X};
+        \node[vertex] (y) at (2.2,-1) {Y};
+        \node[vertex] (z) at (4.4,1) {Z};
+        \draw[arc] (s) -- (x) \weight{2};
+        \draw[arc] (s) -- (y) \weight{3};
+        \draw[arc,draw=rust] (y) -- (x) \weight{-2};
+        \draw[arc] (x) -- (z) \weight{1};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.3}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Entnahme & \(d[X]\) & \(d[Y]\) & \(d[Z]\) \\
+        \midrule
+        S & 2 & 3 & \(\infty\) \\
+        \stepvalue{2}{X} & \stepvalue{2}{2} & \stepvalue{2}{3} & \stepvalue{2}{3} \\
+        \stepvalue{3}{Y} & \stepvalue{3}{1} & \stepvalue{3}{3} & \stepvalue{3}{3} \\
+        \stepvalue{4}{Z} & \stepvalue{4}{1} & \stepvalue{4}{3} & \stepvalue{4}{\textcolor{rust}{\textbf{3}}} \\
+        \midrule
+        \uncover<4->{\(\dist(S,\cdot)\)} & \uncover<4->{1} & \uncover<4->{3} & \uncover<4->{\textbf{2}} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{X ist schon erledigt, wenn der bessere Wert über Y eintrifft.\par
+    \uncover<4->{Die Verbesserung erreicht Z nicht mehr: \(d[Z]=3\), richtig wäre 2.}}
+\end{frame}
+
+\subsection{Bellman-Ford}
+
+\begin{frame}{Das Verfahren von Bellman und Ford}
+  \begin{block}{Bellman-Ford ab \(s\), für beliebiges \(w:E\to\mathbb R\)}
+    \begin{enumerate}
+      \item Setze \(d[s]=0\) und \(d[v]=\infty\) für alle anderen Knoten.
+      \item Führe \(n-1\) \alert{Runden} durch. In jeder Runde wird jede Kante einmal relaxiert, die Reihenfolge ist beliebig.
+      \item Führe zur Kontrolle eine \(n\)-te Runde durch. Ändert sich noch ein Wert, melde einen negativen Kreis.
+    \end{enumerate}
+  \end{block}
+  \figurecaption{Anders als Dijkstra legt Bellman-Ford keinen Knoten vorzeitig fest. Jeder Wert darf in jeder Runde noch sinken.}
+\end{frame}
+
+\begin{frame}{Bellman-Ford Schritt für Schritt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,1) {S};
+        \node[vertex] (x) at (2.2,2) {X};
+        \node[vertex] (y) at (2.2,0) {Y};
+        \node[vertex] (z) at (4.4,2) {Z};
+        \draw[arc] (s) -- (x) \weight{2};
+        \draw[arc] (s) -- (y) \weight{3};
+        \draw[arc,draw=rust] (y) -- (x) \weight{-2};
+        \draw[arc] (x) -- (z) \weight{1};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.54\textwidth}
+      \centering\small
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Nach Runde & \(d[S]\) & \(d[X]\) & \(d[Y]\) & \(d[Z]\) \\
+        \midrule
+        Start & 0 & \(\infty\) & \(\infty\) & \(\infty\) \\
+        \stepvalue{2}{1} & \stepvalue{2}{0} & \stepvalue{2}{2} & \stepvalue{2}{3} & \stepvalue{2}{\(\infty\)} \\
+        \stepvalue{3}{2} & \stepvalue{3}{0} & \stepvalue{3}{1} & \stepvalue{3}{3} & \stepvalue{3}{3} \\
+        \stepvalue{4}{3} & \stepvalue{4}{0} & \stepvalue{4}{1} & \stepvalue{4}{3} & \stepvalue{4}{2} \\
+        \stepvalue{5}{Kontrolle} & \stepvalue{5}{0} & \stepvalue{5}{1} & \stepvalue{5}{3} & \stepvalue{5}{2} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{In jeder Runde relaxieren wir XZ, YX, SX, SY in dieser Reihenfolge. Nach drei Runden stimmt auch \(d[Z]=2\). Die Kontrollrunde ändert nichts, also gibt es keinen negativen Kreis.}
+\end{frame}
+
+\begin{frame}{Kürzeste Wege brauchen höchstens \(n-1\) Kanten}
+  \begin{block}{Lemma}
+    Ist von \(s\) aus kein negativer Kreis erreichbar, dann gibt es zu jedem erreichbaren \(v\) einen kürzesten Weg mit höchstens \(n-1\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Wiederholt eine Kantenfolge einen Knoten, dann enthält sie einen geschlossenen Teil. Dessen Gewicht ist nicht negativ.
+    \item<3-> Streicht man ihn, hat die Folge weniger Kanten und ist nicht schwerer. Am Ende bleibt ein Weg ohne doppelten Knoten.
+    \item<4-> Ein Weg hat höchstens \(n\) Knoten, also höchstens \(n-1\) Kanten. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Jede Runde erlaubt eine Kante mehr}
+  \begin{block}{Satz}
+    Nach Runde \(k\) von Bellman-Ford ist \(d[v]\) höchstens so groß wie das Gewicht jeder Kantenfolge von \(s\) nach \(v\) mit höchstens \(k\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(k=0\):} Nur \(s\) ist mit null Kanten erreichbar und \(d[s]=0\).
+    \item<3-> \textbf{\(k-1\to k\):} Sei \(P\) eine solche Folge mit letzter Kante \((u,v)\) und \(P'\) ihr Anfang bis \(u\). Nach Runde \(k-1\) gilt \(d[u]\leq w(P')\).
+    \item<4-> Runde \(k\) relaxiert \((u,v)\). Danach ist \(d[v]\leq w(P')+w(u,v)=w(P)\). \qed
+  \end{beweis}
+  \uncover<5->{\figurecaption{Ohne negativen Kreis gilt damit nach \(n-1\) Runden \(d[v]=\dist(s,v)\).}}
+\end{frame}
+
+\begin{frame}{Die Kontrollrunde entlarvt negative Kreise}
+  \begin{block}{Satz}
+    Runde \(n\) verbessert genau dann einen Wert, wenn von \(s\) aus ein negativer Kreis erreichbar ist.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(\Rightarrow\)} Ohne negativen Kreis stimmen alle Werte nach \(n-1\) Runden. Runde \(n\) ändert nichts mehr.
+    \item<3-> \textbf{\(\Leftarrow\)} Sei \((v_0,v_1,\dots,v_k=v_0)\) ein erreichbarer negativer Kreis. Ohne Verbesserung wäre \(d[v_i]\leq d[v_{i-1}]+w(v_{i-1},v_i)\) für alle \(i\).
+    \item<4-> Summiert man über den Kreis, heben sich alle \(d\)-Werte weg und es bleibt
+      \(0\leq\sum_{i=1}^{k} w(v_{i-1},v_i)\). Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Wege und Laufzeit}
+
+\begin{frame}{Auch hier führen die Vorgänger zum kürzesten Weg}
+  \begin{block}{Satz}
+    Alle von \(s\) erreichbaren Kreise haben positives Gewicht und es gilt \(d[v]=\dist(s,v)\) für alle \(v\). Dann liefern die Vorgänger zu jedem erreichbaren \(v\) einen kürzesten Weg.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Beim Setzen von \(p(v)=u\) war \(d[v]=d[u]+w(u,v)\). Danach kann \(d[u]\) nur gesunken sein, also gilt am Ende \(d[v]\geq d[u]+w(u,v)\).
+    \item<3-> Mit der Dreiecksungleichung folgt \(d[v]=d[u]+w(u,v)\).
+    \item<4-> Ein Kreis aus Vorgängerkanten hätte nach Aufsummieren Gewicht 0. Den gibt es nicht, also endet man bei \(s\).
+    \item<5-> Die Summe der Gewichte auf diesem Weg ist \(d[v]-d[s]=\dist(s,v)\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Laufzeiten von Dijkstra und Bellman-Ford}
+  \begin{block}{Satz}
+    Dijkstra mit Min-Heap braucht \(O((n+m)\log n)\), Bellman-Ford \(O(n\cdot m)\) Schritte (für \(m\geq 1\)).
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Dijkstra:} Jeder Knoten wird höchstens einmal erledigt, jede Kante höchstens zweimal relaxiert.
+    \item<3-> Ein \alert{Min-Heap} liefert schnell den kleinsten Eintrag. Jede Verbesserung legt einen Eintrag an, zusammen höchstens \(2m+1\).
+    \item<4-> Eine Heap-Operation kostet \(O(\log m)\). Wegen \(m\leq n^2\) ist \(\log m\leq 2\log n\).
+    \item<5-> \textbf{Bellman-Ford:} Es gibt höchstens \(n\) Runden mit je \(O(m)\) Relaxationen. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Welches Verfahren passt?}
+  \centering
+  \renewcommand{\arraystretch}{1.5}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Verfahren & Voraussetzung & Kern des Beweises & Laufzeit \\
+    \midrule
+    BFS & alle Kanten zählen gleich & Schichten & \(O(n+m)\) \\
+    Dijkstra & \(w(e)\geq 0\) & erledigt heißt endgültig & \(O((n+m)\log n)\) \\
+    Bellman-Ford & kein negativer Kreis & Kantenzahl pro Runde & \(O(n\cdot m)\) \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Die Laufzeit von Dijkstra gilt mit Adjazenzlisten und Min-Heap.\par
+    Bellman-Ford erkennt erreichbare negative Kreise und meldet sie.}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Kürzeste Wege}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Gerichtete Kanten: SA 4, SB 1, BA 2, AC 1, BC 5. Führe Dijkstra ab S durch.
+    \item Warum ist eine \emph{ungerichtete} Kante mit negativem Gewicht für kürzeste Kantenfolgen immer ein Problem?
+    \item Jemand addiert zu allen Gewichten dieselbe Zahl, bis keines mehr negativ ist, und nutzt dann Dijkstra. Finde ein Gegenbeispiel.
+    \item Wie viele Runden mit Verbesserungen braucht Bellman-Ford auf einem gerichteten Weg bestenfalls und schlimmstenfalls?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Kürzeste Wege}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Reihenfolge S, B, A, C mit \(d[S]=0\), \(d[B]=1\), \(d[A]=3\), \(d[C]=4\).
+    \item Man kann die Kante hin und zurück laufen. Jedes Mal sinkt das Gewicht.
+    \item SX 2, SY 3, YX \(-2\). Der kürzeste Weg nach X führt über Y und hat Gewicht 1. Nach Addition von 2 hat er Gewicht 5, der direkte nur 4. Bei Wegen mit mehr Kanten steigt das Gewicht stärker.
+    \item Werden die Kanten in Wegrichtung relaxiert, reicht eine Runde. In umgekehrter Reihenfolge kommt pro Runde nur ein Knoten dazu, das sind \(n-1\) Runden.
+  \end{enumerate}
+\end{frame}
+
+\section[Euler/Hamilton]{Euler- und Hamiltonprobleme}
+\subsection{Eulerzüge}
+
+% Lecture 7; Diestel 1.8
+\begin{frame}{Die Königsberger Brücken}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (n) at (0,3) {N};
+        \node[vertex] (k) at (0,1.5) {K};
+        \node[vertex] (s) at (0,0) {S};
+        \node[vertex] (o) at (2.6,1.5) {O};
+        \draw[edge] (n) to[bend left=28] (k) (n) to[bend right=28] (k);
+        \draw[edge] (s) to[bend left=28] (k) (s) to[bend right=28] (k);
+        \draw[edge] (n) -- (o) (k) -- (o) (s) -- (o);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.51\textwidth}
+      Gibt es einen Spaziergang über jede der sieben Brücken genau einmal?
+
+      \bigskip
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Ufer & N & K & S & O \\
+        \midrule
+        Brücken & 3 & 5 & 3 & 3 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{N Nordufer, S Südufer, K Kneiphof, O östlicher Stadtteil.\par
+    Setzt man auf jede doppelte Brücke einen Zwischenknoten, entsteht ein Graph ohne parallele Kanten.}
+\end{frame}
+
+% Lecture 7 (Trick mit Zwischenknoten)
+\begin{frame}{Kanten unterteilen}
+  \begin{block}{Definition}
+    Eine Kante \(uv\) \alert{unterteilen} heißt: Man ersetzt sie durch einen Weg \(u,x,v\) mit einem neuen Knoten \(x\).
+    Eine \alert{Unterteilung} von \(G\) entsteht durch beliebig viele solche Schritte.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (n) at (0,0) {N}; \node[vertex] (k) at (2.4,0) {K};
+    \draw[edge] (n) to[bend left=35] (k); \draw[edge] (n) to[bend right=35] (k);
+    \node at (4,0) {\(\longrightarrow\)};
+    \node[vertex] (a) at (5.6,0) {N}; \node[vertex] (b) at (9,0) {K};
+    \node[selected vertex] (x) at (7.3,.75) {\(x\)}; \node[selected vertex] (y) at (7.3,-.75) {\(y\)};
+    \draw[edge] (a) -- (x) -- (b) -- (y) -- (a);
+  \end{tikzpicture}
+
+  \figurecaption{So wird aus zwei parallelen Brücken ein gewöhnlicher Graph. Die Grade der alten Knoten bleiben gleich und die neuen Knoten haben Grad 2.}
+\end{frame}
+
+\begin{frame}{Unterteilen ändert die Antwort nicht}
+  \begin{block}{Lemma}
+    Ein Spaziergang, der jede Kante genau einmal benutzt, existiert vor dem Unterteilen genau dann, wenn er danach existiert.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Hin:} Ersetze im Spaziergang die Kante \(uv\) durch \(ux\), \(xv\).
+    \item<3-> \textbf{Zurück:} \(x\) hat Grad 2. Wer über \(x\) läuft, benutzt beide Kanten direkt nacheinander. Ersetze sie durch \(uv\).
+    \item<4-> \textbf{Sonderfall:} Beginnt ein geschlossener Spaziergang in \(x\), starte ihn in \(v\). Ein offener kann dort nicht beginnen, denn \(x\) hat geraden Grad. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Der Satz von Euler}
+  \small
+  Ein \alert{Eulerzug} ist ein Kantenzug, der jede Kante genau einmal benutzt.
+  Ein \alert{Eulerkreis} ist ein geschlossener Eulerzug. Anders als ein Kreis darf er Knoten mehrfach besuchen.
+  \begin{block}{Satz (Euler 1736)}
+    Ein zusammenhängender Graph hat genau dann einen Eulerkreis, wenn jeder Knoten geraden Grad hat.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (v) at (0,0) {\(v\)};
+    \draw[arc,chosen] (-2,.55) -- (v);
+    \draw[arc,chosen] (v) -- (2,.55);
+    \draw[arc,draw=rust,very thick] (-2,-.55) -- (v);
+    \draw[arc,draw=rust,very thick] (v) -- (2,-.55);
+  \end{tikzpicture}
+  \figurecaption{\textbf{Beweis, \(\Rightarrow\):} Bei jedem Besuch von \(v\) gehören eine Ankunft und ein Abgang zusammen.
+    Am Start passen der erste Abgang und die letzte Ankunft zusammen. Die Kanten an \(v\) bilden also Paare.}
+\end{frame}
+
+\begin{frame}{Bei geraden Graden bleibt man nur am Start stecken}
+  \begin{block}{Lemma}
+    Haben alle Knoten geraden Grad, dann ist jeder Kantenzug, der sich nicht verlängern lässt, geschlossen.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Der Kantenzug ende in \(v\), der Start sei ein anderer Knoten.
+    \item<3-> Jeder frühere Besuch von \(v\) verbraucht zwei Kanten, die letzte Ankunft eine. Zusammen ist das eine \alert{ungerade} Anzahl.
+    \item<4-> \(d(v)\) ist gerade. Also ist an \(v\) noch eine Kante frei und der Kantenzug lässt sich verlängern. Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Beweis: Gerade Grade reichen aus}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.36\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,2.1) {A};
+        \node[vertex] (b) at (0,.3) {B};
+        \node[vertex] (v) at (1.5,1.2) {\(v\)};
+        \node[vertex] (c) at (3,2.1) {C};
+        \node[vertex] (d) at (3,.3) {D};
+        \draw[chosen] (a) -- (b) -- (v) -- (a);
+        \draw<1>[edge] (v) -- (c) -- (d) -- (v);
+        \draw<2->[draw=rust,very thick] (v) -- (c) -- (d) -- (v);
+      \end{tikzpicture}
+      \figurecaption{\(v\), A, B, \(v\)\uncover<2->{\textcolor{rust}{, C, D, \(v\)}}}
+    \end{column}
+    \begin{column}{.61\textwidth}
+      \begin{beweis}
+        \item Sei \(W\) ein längster Kantenzug. Nach dem Lemma ist er geschlossen.
+        \item<2-> Fehlt eine Kante, liegt wegen des Zusammenhangs eine \alert{freie} (nicht in \(W\)) an einem Knoten \(v\) von \(W\).
+        \item<3-> Ohne die Kanten von \(W\) sind alle Grade weiter gerade. Ab \(v\) gibt es also einen geschlossenen Kantenzug aus freien Kanten.
+        \item<4-> Fügt man ihn bei \(v\) in \(W\) ein, wird \(W\) länger. Widerspruch. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Offene Eulerzüge: genau zwei ungerade Grade}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.36\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,0) {A};
+        \node[vertex] (b) at (1.3,1.25) {B};
+        \node[vertex] (c) at (2.6,0) {C};
+        \node[vertex] (d) at (-1.25,0) {D};
+        \draw[chosen] (d) -- (a) -- (b) -- (c) -- (a);
+        \node<3->[warm vertex] (x) at (-.6,-1.5) {\(x\)};
+        \draw<3->[skip edge] (d) -- (x) -- (a);
+        \path (0,-1.95);
+      \end{tikzpicture}
+      \figurecaption{Pippis Garten: \(d(A)=3\), \(d(D)=1\)}
+    \end{column}
+    \begin{column}{.61\textwidth}
+      \begin{block}{Folgerung}
+        Ein zusammenhängender Graph hat genau dann einen offenen Eulerzug, wenn genau zwei Grade ungerade sind.
+      \end{block}
+      \begin{beweis}
+        \item<2-> \textbf{\(\Rightarrow\)} Nur an Start und Ziel bleibt je eine Kante ohne Partner.
+        \item<3-> \textbf{\(\Leftarrow\)} Verbinde beide Knoten mit einem neuen Knoten \(x\). Alle Grade sind jetzt gerade.
+        \item<4-> Schneide \(x\) aus dem Eulerkreis heraus. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Zusatz: Eulerkreise in gerichteten Graphen}
+  \begin{block}{Satz}
+    Ein gerichteter Graph, der ohne Beachtung der Richtungen zusammenhängt, hat genau dann einen gerichteten Eulerkreis, wenn \(d^+(v)=d^-(v)\) für alle \(v\) gilt.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(\Rightarrow\)} Zu jeder Ankunft in \(v\) gehört ein Abgang.
+    \item<3-> \textbf{\(\Leftarrow\)} Ein Kantenzug, der sich nicht verlängern lässt, endet am Start: In jedem anderen Knoten wäre noch eine abgehende Kante frei.
+    \item<4-> Entfernt man einen geschlossenen Kantenzug, bleibt \(d^+=d^-\) überall erhalten. Ein längster Kantenzug lässt sich daher wie im ungerichteten Fall durch Einfügen verlängern, solange eine Kante fehlt. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Hamiltonkreise}
+
+% Lecture 17; Diestel 10.1
+\begin{frame}{Jede Station statt jeder Kante}
+  \begin{block}{Definition}
+    Ein \alert{Hamiltonkreis} ist ein Kreis, der jeden Knoten des Graphen enthält.
+    Ein \alert{Hamiltonweg} ist ein Weg, der jeden Knoten enthält.
+  \end{block}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & Eulerkreis & Hamiltonkreis \\
+    \midrule
+    Genau einmal & jede Kante & jeder Knoten \\
+    Kriterium & alle Grade gerade & kein einfaches bekannt \\
+    Entscheidung & in Zeit \(O(n+m)\) & NP-vollständig \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Für Hamiltonkreise gibt es Bedingungen, die nötig sind, und andere, die ausreichen.}
+\end{frame}
+
+\begin{frame}{Was bedeutet NP-vollständig?}
+  \small
+  Wir betrachten Fragen mit Antwort ja oder nein, zum Beispiel: \enquote{Hat \(G\) einen Hamiltonkreis?}
+  \begin{itemize}\setlength{\itemsep}{.4em}
+    \item \alert{P}: Die Antwort lässt sich in polynomieller Zeit berechnen, also in \(O(n^k)\) Schritten für ein festes \(k\). Beispiel: Gibt es einen Eulerkreis?
+    \item \alert{NP}: Eine Ja-Antwort lässt sich mit einem Hinweis in polynomieller Zeit \emph{überprüfen}. Hier ist der Hinweis der Kreis selbst.
+    \item \alert{NP-vollständig}: Das Problem liegt in NP und jedes Problem aus NP lässt sich in polynomieller Zeit darauf zurückführen.
+  \end{itemize}
+  \begin{block}{Bedeutung}
+    Ein polynomielles Verfahren für Hamiltonkreise würde P = NP beweisen. Das ist offen.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Notwendig: Wenige Knoten zerlegen wenig}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.36\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,2.4) {A};
+        \node[vertex] (b) at (0,1.2) {B};
+        \node[vertex] (c) at (0,0) {C};
+        \node[vertex] (x) at (2.2,1.9) {X};
+        \node[vertex] (y) at (2.2,.5) {Y};
+        \draw<1-2>[edge] (a) -- (x) -- (b) -- (y) -- (c) (a) -- (y) (c) -- (x);
+        \draw<3->[edge,dashed,draw=slate!35] (a) -- (x) -- (b) -- (y) -- (c) (a) -- (y) (c) -- (x);
+        \node<3->[warm vertex] at (x) {X};
+        \node<3->[warm vertex] at (y) {Y};
+      \end{tikzpicture}
+      \figurecaption{\(K_{3,2}\)}
+    \end{column}
+    \begin{column}{.61\textwidth}
+      \begin{block}{Satz}
+        Hat \(G\) einen Hamiltonkreis, dann hat \(G-S\) für jede nichtleere Menge \(S\subsetneq V\) höchstens \(|S|\) Komponenten.
+      \end{block}
+      \begin{beweis}
+        \item<2-> Ohne die Knoten aus \(S\) zerfällt der Kreis in höchstens \(|S|\) Stücke. Die übrigen Kanten von \(G\) können Stücke nur verbinden. \qed
+      \end{beweis}
+      \uncover<3->{\figurecaption{Ohne X und Y bleiben drei Komponenten, also gibt es hier keinen Hamiltonkreis.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hinreichend: Der Satz von Dirac}
+  \begin{block}{Satz (Dirac 1952)}
+    Hat ein Graph \(n\geq 3\) Knoten und gilt \(\delta(G)\geq\frac n2\), dann hat er einen Hamiltonkreis.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{\(G\) ist zusammenhängend.} Ein Knoten und seine Nachbarn liegen in einer Komponente. Sie hat mindestens \(\frac n2+1\) Knoten, für eine zweite ist kein Platz.
+    \item<3-> \textbf{Längster Weg.} Sei \(P=v_0v_1\dots v_k\) ein längster Weg in \(G\). Alle Nachbarn von \(v_0\) und von \(v_k\) liegen auf \(P\).
+    \item<4-> \textbf{Ziel.} Wir schließen \(P\) zu einem Kreis und zeigen, dass dieser alle Knoten enthält.
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Dirac: Aus dem längsten Weg wird ein Kreis}
+  \centering
+  \begin{tikzpicture}[x=1.15cm]
+    \node[vertex] (v0) at (0,0) {\(v_0\)};
+    \node[vertex] (p) at (1.5,0) {};
+    \node[vertex] (vi) at (3,0) {\(v_i\)};
+    \node[vertex] (vj) at (4.5,0) {\scriptsize\(v_{i+1}\)};
+    \node[vertex] (q) at (6,0) {};
+    \node[vertex] (vk) at (7.5,0) {\(v_k\)};
+    \draw[chosen] (v0) -- (p) -- (vi) (vj) -- (q) -- (vk);
+    \draw<1>[chosen] (vi) -- (vj);
+    \draw<2->[skip edge] (vi) -- (vj);
+    \draw<1>[edge] (v0) to[bend left=28] (vj);
+    \draw<1>[edge] (vi) to[bend left=28] (vk);
+    \draw<2->[chosen] (v0) to[bend left=28] (vj);
+    \draw<2->[chosen] (vi) to[bend left=28] (vk);
+  \end{tikzpicture}
+  \begin{beweis}
+    \setcounter{enumi}{3}
+    \item \(P\) hat \(k<n\) Kanten \(v_iv_{i+1}\). Bei mindestens \(\frac n2\) davon ist \(v_{i+1}\) Nachbar von \(v_0\), bei mindestens \(\frac n2\) ist \(v_i\) Nachbar von \(v_k\). Also trifft beides bei einer Kante zu.
+    \item<2-> Tausche diese Kante gegen \(v_0v_{i+1}\) und \(v_iv_k\). Es entsteht ein Kreis \(C\) auf allen Knoten von \(P\).
+    \item<3-> Läge ein Knoten außerhalb von \(C\), dann wäre wegen des Zusammenhangs einer davon zu \(C\) benachbart. Mit ihm und \(C\) gäbe es einen längeren Weg als \(P\). Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Die Schranke von Dirac ist scharf}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,2) {A};
+        \node[vertex] (b) at (1.5,2) {B};
+        \node[vertex] (c) at (3,2) {C};
+        \node[warm vertex] (x) at (.75,0) {X};
+        \node[warm vertex] (y) at (2.25,0) {Y};
+        \draw[edge] (a) -- (x) -- (b) -- (y) -- (c) (a) -- (y) (c) -- (x);
+      \end{tikzpicture}
+      \figurecaption{\(n=5\), \(\delta=2<\frac52\), kein Hamiltonkreis}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \l [count=\i from 0] in {A,B,C,D,E} {
+          \node[vertex] (\l) at (90-72*\i:1.25) {\l};
+        }
+        \draw[chosen] (A) -- (B) -- (C) -- (D) -- (E) -- (A);
+      \end{tikzpicture}
+      \figurecaption{\(n=5\), \(\delta=2<\frac52\), trotzdem Hamiltonkreis}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Links wechselt jeder Kreis zwischen oben und unten, braucht also gleich viele Knoten auf beiden Seiten.\par
+    Rechts zeigt sich: Die Bedingung von Dirac ist hinreichend, aber nicht notwendig.}
+\end{frame}
+
+% Lecture 17; Diestel 10.2
+\begin{frame}{Zusatz: Der Satz von Chvátal}
+  \small
+  Wir sortieren die Gradfolge von \(G\) aufsteigend: \(d_1\leq d_2\leq\dots\leq d_n\).
+  \begin{block}{Satz (Chvátal 1972)}
+    Sei \(n\geq 3\) und gelte für jedes \(i<\frac n2\): Aus \(d_i\leq i\) folgt \(d_{n-i}\geq n-i\).
+    Dann hat \(G\) einen Hamiltonkreis.
+  \end{block}
+  \begin{itemize}
+    \item<2-> \textbf{Dirac ist ein Spezialfall:} Ist \(\delta(G)\geq\frac n2\), dann ist \(d_i\leq i\) für kein \(i<\frac n2\) erfüllt. Die Bedingung gilt also automatisch.
+    \item<3-> \textbf{Mehr geht mit Graden nicht:} Verletzt eine Folge die Bedingung, gibt es einen Graphen ohne Hamiltonkreis, dessen Grade an jeder Stelle mindestens so groß sind.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Zusatz: Beweis von Chvátal (1/2)}
+  \begin{beweis}
+    \item Angenommen, es gibt ein Gegenbeispiel. Wähle bei festem \(n\) eines mit möglichst vielen Kanten. Mit mehr Kanten bleibt die Bedingung erfüllt.
+    \item<2-> \(G\) ist nicht vollständig. Wähle nicht benachbarte \(x,y\) mit \(d(x)\leq d(y)\) und möglichst großer Summe \(d(x)+d(y)\).
+    \item<3-> \(G+xy\) hat einen Hamiltonkreis. Er benutzt \(xy\). Also hat \(G\) einen Hamiltonweg \(x=x_1,x_2,\dots,x_n=y\).
+    \item<4-> Sei \(I=\menge{i : xx_{i+1}\in E}\) und \(J=\menge{i : x_iy\in E}\). Gäbe es \(i\in I\cap J\), entstünde wie bei Dirac ein Hamiltonkreis.
+    \item<5-> Also sind \(I,J\subseteq\menge{1,\dots,n-1}\) disjunkt und \(d(x)+d(y)=|I|+|J|\leq n-1\).
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Beweis von Chvátal (2/2)}
+  \begin{beweis}
+    \setcounter{enumi}{5}
+    \item Setze \(h=d(x)\). Wegen \(d(x)\leq d(y)\) und \(d(x)+d(y)<n\) ist \(h<\frac n2\). Außerdem ist \(h\geq 1\), denn \(x_2\) ist Nachbar von \(x\).
+    \item<2-> Für \(i\in I\) ist \(i\notin J\), also \(x_iy\notin E\). Nach Wahl von \(x,y\) gilt \(d(x_i)\leq d(x)=h\).
+    \item<3-> Das sind \(|I|=h\) Knoten vom Grad höchstens \(h\). Also ist \(d_h\leq h\) und nach Voraussetzung \(d_{n-h}\geq n-h\).
+    \item<4-> Somit haben mindestens \(h+1\) Knoten einen Grad von mindestens \(n-h\). Da \(x\) nur \(h\) Nachbarn hat, ist einer davon, \(z\), nicht zu \(x\) benachbart. Es ist \(z\neq x\), denn \(d(x)=h<n-h\).
+    \item<5-> Dann wäre \(d(x)+d(z)\geq h+(n-h)=n\) größer als \(d(x)+d(y)\). Das widerspricht der Wahl von \(x,y\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Warum die Bedingung bestmöglich ist}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.34\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (w1) at (0,2.2) {};
+        \node[vertex] (w2) at (0,.4) {};
+        \node[warm vertex] (u1) at (1.6,2.2) {};
+        \node[warm vertex] (u2) at (1.6,.4) {};
+        \node[selected vertex] (r) at (3,1.3) {};
+        \draw[edge] (w1) -- (u1) (w1) -- (u2) (w2) -- (u1) (w2) -- (u2);
+        \draw[edge] (u1) -- (u2) -- (r) -- (u1);
+        \node at (0,-.4) {\(W\)};
+        \node at (1.6,-.4) {\(U\)};
+        \node at (3,-.4) {Rest};
+      \end{tikzpicture}
+      \figurecaption{\(n=5\), \(h=2\)}
+    \end{column}
+    \begin{column}{.63\textwidth}
+      \begin{beweis}
+        \item Die Folge \(a_1\leq\dots\leq a_n<n\) verletze die Bedingung: \(a_h\leq h\), \(a_{n-h}<n-h\), \(1\leq h<\frac n2\).
+        \item<2-> Nimm \(K_{n-h}\), wähle darin \(h\) Knoten \(U\) und verbinde \(h\) neue Knoten \(W\) mit ganz \(U\).
+        \item<3-> Die Gradfolge ist \(h\)-mal \(h\), dann \((n-2h)\)-mal \(n-h-1\), dann \(h\)-mal \(n-1\). Sie liegt überall über \((a_i)\).
+        \item<4-> Ohne \(U\) bleiben \(h+1>|U|\) Komponenten, also kein Hamiltonkreis. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Euler und Hamilton}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Für welche \(n\geq 3\) hat \(K_n\) einen Eulerkreis? Für welche einen Hamiltonkreis?
+    \item Wie viele Brücken muss man in Königsberg mindestens bauen, damit ein Eulerzug möglich wird? Wie viele für einen Eulerkreis?
+    \item Warum muss man beim Haus vom Nikolaus unten anfangen?
+    \item Im Graphen \(K_{r,s}\) mit \(r,s\geq 2\) ist jeder der \(r\) linken Knoten mit jedem der \(s\) rechten verbunden. Wann gibt es einen Hamiltonkreis?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Euler und Hamilton}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Eulerkreis: genau für ungerades \(n\), denn alle Grade sind \(n-1\). Hamiltonkreis: immer, jede Reihenfolge der Knoten liefert einen.
+    \item Alle vier Knoten sind ungerade. Eine Brücke zwischen zwei von ihnen lässt zwei ungerade übrig, das reicht für einen offenen Eulerzug. Für einen Eulerkreis braucht man zwei Brücken.
+    \item Nur die beiden unteren Ecken haben ungeraden Grad, nämlich 3. Die oberen Ecken haben Grad 4, die Dachspitze Grad 2. Ein offener Eulerzug beginnt und endet an den ungeraden Knoten.
+    \item Genau für \(r=s\). Ein Kreis wechselt ständig die Seite und braucht gleich viele Knoten auf beiden. Für \(r=s\) läuft man abwechselnd.
+  \end{enumerate}
+\end{frame}
+
+\section[Färbung]{Graphfärbung}
+\subsection{Chromatische Zahl}
+
+% Lecture 18; Diestel Kapitel 5
+\begin{frame}{Färbung und chromatische Zahl}
+  \centering
+  \begin{tikzpicture}
+    \node[selected vertex] (a) at (0,0) {A};
+    \node[warm vertex] (b) at (2,0) {B};
+    \node[selected vertex] (c) at (4,0) {C};
+    \draw[edge] (a) -- (b) -- (c);
+  \end{tikzpicture}
+  \figurecaption{Pippi (A) und Annika (C) sitzen an Tisch 0, Tommy (B) an Tisch 1.}
+  \begin{block}{Definition}
+    Eine \alert{Färbung} mit \(k\) Farben ist eine Abbildung \(f:V\to\menge{0,\dots,k-1}\) mit
+    \(f(u)\neq f(v)\) für jede Kante \(\menge{u,v}\).\par\smallskip
+    Alle Knoten derselben Farbe bilden eine \alert{Farbklasse}. Die \alert{chromatische Zahl} \(\chi(G)\) ist das kleinste \(k\), für das es eine solche Färbung gibt.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Drei Familien zum Merken}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.32\textwidth}
+      \centering
+      \textbf{Vollständig}\par\medskip
+      \begin{tikzpicture}[third/.style={vertex,draw=navy,fill=navy!35},fourth/.style={vertex,fill=white}]
+        \node[selected vertex] (a) at (0,1.8) {0};
+        \node[warm vertex] (b) at (1.8,1.8) {1};
+        \node[third] (c) at (1.8,0) {2};
+        \node[fourth] (d) at (0,0) {3};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a) -- (c) (b) -- (d);
+      \end{tikzpicture}
+      \figurecaption{\(\chi(K_n)=n\)}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \centering
+      \textbf{Gerader Kreis}\par\medskip
+      \begin{tikzpicture}
+        \node[selected vertex] (a) at (0,1.8) {0};
+        \node[warm vertex] (b) at (1.8,1.8) {1};
+        \node[selected vertex] (c) at (1.8,0) {0};
+        \node[warm vertex] (d) at (0,0) {1};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a);
+      \end{tikzpicture}
+      \figurecaption{\(\chi(C_{2k})=2\)}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \centering
+      \textbf{Ungerader Kreis}\par\medskip
+      \begin{tikzpicture}[third/.style={vertex,draw=navy,fill=navy!35}]
+        \node[selected vertex] (a) at (90:1) {0};
+        \node[warm vertex] (b) at (18:1) {1};
+        \node[selected vertex] (c) at (-54:1) {0};
+        \node[warm vertex] (d) at (-126:1) {1};
+        \node[third] (e) at (162:1) {2};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (e) -- (a);
+      \end{tikzpicture}
+      \figurecaption{\(\chi(C_{2k+1})=3\)}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Um \(\chi(G)=k\) zu zeigen, braucht es zweierlei: eine Färbung mit \(k\) Farben und
+    eine Begründung, warum \(k-1\) Farben nicht reichen.}
+\end{frame}
+
+% Lecture 18
+\begin{frame}{Beweis für die drei Familien}
+  \begin{beweis}
+    \item \textbf{\(\chi(K_n)=n\):} Je zwei Knoten sind benachbart, also brauchen alle verschiedene Farben. Mit \(n\) Farben geht es immer.
+    \item<2-> \textbf{\(\chi(C_{2k})=2\):} Färbt man reihum abwechselnd 0 und 1, passt es auch an der Schließkante, denn der letzte Knoten hat Farbe 1. Eine Farbe reicht nicht, weil es Kanten gibt.
+    \item<3-> \textbf{\(\chi(C_{2k+1})\geq 3\):} Mit zwei Farben wäre die Färbung nach Wahl der ersten Farbe festgelegt und müsste abwechseln. Der letzte Knoten hätte dann dieselbe Farbe wie der erste, sein Nachbar.
+    \item<4-> \textbf{\(\chi(C_{2k+1})\leq 3\):} Färbe abwechselnd 0 und 1, den letzten Knoten mit 2. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zwei untere Schranken}
+  \small
+  \begin{itemize}
+    \item \(\omega(G)\): Größe einer größten \alert{Clique} (alle paarweise benachbart)
+    \item \(\alpha(G)\): Größe einer größten \alert{unabhängigen Menge} (keine Kante dazwischen)
+  \end{itemize}
+  \begin{block}{Satz}
+    Für jeden Graphen mit \(n\geq 1\) Knoten gilt \(\chi(G)\geq\omega(G)\) und \(\chi(G)\geq\frac{n}{\alpha(G)}\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> In einer Clique braucht jeder Knoten seine eigene Farbe.
+    \item<3-> Jede Farbklasse ist unabhängig, hat also höchstens \(\alpha(G)\) Knoten. Zusammen: \(n\leq\chi(G)\cdot\alpha(G)\). \qed
+  \end{beweis}
+  \uncover<4->{\figurecaption{Fünfeck: \(\omega=\alpha=2\). Die zweite Schranke liefert \(\chi\geq\frac52\), also \(\chi\geq 3\).}}
+\end{frame}
+
+\subsection{Greedy-Schranken}
+
+% Lecture 19; Diestel 5.2
+% Lecture 19
+\begin{frame}{Greedy-Färbung}
+  \begin{block}{Verfahren}
+    Lege eine Reihenfolge \(v_1,\dots,v_n\) der Knoten fest. Gib nacheinander jedem Knoten die \alert{kleinste} Farbe \(0,1,2,\dots\), die keiner seiner schon gefärbten Nachbarn hat.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \foreach \l [count=\i from 0] in {A,B,C,D} \node[vertex] (\l) at (1.6*\i,0) {\l};
+    \draw[edge] (A) -- (B) -- (C) -- (D);
+  \end{tikzpicture}
+
+  \medskip
+  \small
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Reihenfolge & A & B & C & D & Farben \\
+    \midrule
+    A, B, C, D & 0 & 1 & 0 & 1 & 2 \\
+    A, D, B, C & 0 & 1 & 2 & 0 & 3 \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Das Ergebnis ist immer eine gültige Färbung, aber nicht immer eine mit \(\chi(G)\) Farben. In der zweiten Zeile hat C die Nachbarn B mit Farbe 1 und D mit Farbe 0.}
+\end{frame}
+
+\begin{frame}{Greedy braucht höchstens \(\Delta+1\) Farben}
+  \begin{block}{Satz}
+    In jeder Reihenfolge benutzt Greedy höchstens \(\Delta(G)+1\) Farben. Also ist \(\chi(G)\leq\Delta(G)+1\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[vertex] (v) at (0,0) {\(v\)};
+    \node[selected vertex] (a) at (-2,.5) {0};
+    \node[warm vertex] (b) at (-2,-.5) {1};
+    \node[vertex] (c) at (2,0) {?};
+    \draw[edge] (a) -- (v) -- (b) (v) -- (c);
+    \node[right,font=\small] at (2.8,0) {für \(v\) ist Farbe 2 frei};
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Wenn \(v\) an der Reihe ist, sperren seine gefärbten Nachbarn höchstens \(d(v)\leq\Delta(G)\) Farben.
+    \item<3-> Unter den \(\Delta(G)+1\) Farben \(0,\dots,\Delta(G)\) ist also mindestens eine frei. \qed
+  \end{beweis}
+\end{frame}
+
+
+
+\begin{frame}{Kleine Grade gehören ans Ende}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.29\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[selected vertex] (m) at (0,0) {0};
+        \foreach \w in {0,60,...,300} {
+          \node[warm vertex] (x\w) at (\w:1.25) {1};
+          \draw[edge] (m) -- (x\w);
+        }
+      \end{tikzpicture}
+      \figurecaption{Stern: \(\Delta=6\), \(\chi=2\)}
+    \end{column}
+    \begin{column}{.69\textwidth}
+      \begin{block}{Satz}
+        \(\chi(G)\leq 1+\max\menge{\delta(H) : \varnothing\neq H\subseteq G}\)
+      \end{block}
+      \begin{beweis}
+        \item<2-> Setze \(G_n=G\). Wähle für \(i=n,\dots,1\) einen Knoten \(v_i\) kleinsten Grades in \(G_i\) und setze \(G_{i-1}=G_i-v_i\).
+        \item<3-> Färbe in der Reihenfolge \(v_1,\dots,v_n\). Dann hat \(v_i\) genau \(\delta(G_i)\) bereits gefärbte Nachbarn.
+        \item<4-> Greedy braucht höchstens \(1+\max_i\delta(G_i)\) Farben und alle \(G_i\) sind Teilgraphen von \(G\). \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Ergaenzung zur CS-Folie "Die Reihenfolge entscheidet mit"
+\begin{frame}{Es gibt immer eine optimale Reihenfolge}
+  \begin{block}{Satz}
+    Zu jedem Graphen gibt es eine Reihenfolge, in der Greedy genau \(\chi(G)\) Farben benutzt.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Nimm eine Färbung \(f\) mit \(\chi(G)\) Farben. Ordne die Knoten nach \(f\): erst Farbe 0, dann Farbe 1 und so weiter.
+    \item<3-> \textbf{Behauptung:} Greedy gibt jedem Knoten \(v\) höchstens die Farbe \(f(v)\).
+    \item<4-> Frühere Nachbarn \(u\) haben \(f(u)<f(v)\), denn innerhalb einer Farbklasse gibt es keine Kante. Nach Induktion ist ihre Greedy-Farbe höchstens \(f(u)\). Also ist Farbe \(f(v)\) für \(v\) frei. \qed
+  \end{beweis}
+  \uncover<4->{\figurecaption{Um sie zu finden, muss man eine optimale Färbung schon kennen.}}
+\end{frame}
+
+\begin{frame}{Der Satz von Brooks}
+  \begin{block}{Satz (Brooks 1941)}
+    Ist \(G\) zusammenhängend und weder vollständig noch ein ungerader Kreis, dann gilt \(\chi(G)\leq\Delta(G)\).
+  \end{block}
+  \centering
+  \begin{tikzpicture}[third/.style={vertex,draw=navy,fill=navy!35}]
+    \foreach \i/\s in {0/selected vertex,1/warm vertex,2/selected vertex,3/warm vertex,4/third} {
+      \node[\s,minimum size=4.5mm] (v\i) at (90-72*\i:1.35) {};
+    }
+    \foreach \i/\s in {0/warm vertex,1/selected vertex,2/third,3/third,4/warm vertex} {
+      \node[\s,minimum size=4.5mm] (u\i) at (90-72*\i:.68) {};
+      \draw[edge] (v\i) -- (u\i);
+    }
+    \draw[edge] (v0) -- (v1) -- (v2) -- (v3) -- (v4) -- (v0);
+    \draw[edge] (u0) -- (u2) -- (u4) -- (u1) -- (u3) -- (u0);
+  \end{tikzpicture}
+  \figurecaption{Petersen-Graph: \(\Delta=3\), also \(\chi\leq 3\). Er enthält ein Fünfeck, daher ist \(\chi=3\).\par
+    Die Ausnahmen brauchen \(\Delta+1\) Farben. Der Beweis steht auf den Zusatzfolien.}
+\end{frame}
+
+% Lecture 19 (Beweis nach Zajac 2018)
+\begin{frame}{Zusatz: Brooks beweisen wir über Wege}
+  \begin{block}{Satz (Zając 2018)}
+    Sei \(k\geq 3\) und \(G\) ein Graph mit \(\Delta(G)\leq k\), der keinen \(K_{k+1}\) enthält. Dann ist \(G\) mit \(k\) Farben färbbar.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Induktion über \(n\). Für \(n\leq k\) bekommt jeder Knoten eine eigene Farbe.
+    \item<3-> Hat ein Knoten Grad kleiner als \(k\), entferne ihn, färbe den Rest und füge ihn wieder ein. Seine Nachbarn sperren höchstens \(k-1\) Farben.
+  \end{beweis}
+  \uncover<3->{\figurecaption{Ab jetzt haben also alle Knoten genau Grad \(k\). Dieser Fall braucht ein Werkzeug.}}
+\end{frame}
+
+\begin{frame}{Zusatz: Färben entlang eines Wegs}
+  \begin{block}{Werkzeug}
+    Sei \(\Delta(G)\leq k\), \(G\) teilweise mit \(k\) Farben gefärbt und \(u_1u_2\dots u_j\) ein Weg aus ungefärbten Knoten.
+    Dann lassen sich \(u_1,\dots,u_{j-1}\) der Reihe nach färben. Nur \(u_j\) bleibt übrig.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \node[selected vertex] (a) at (0,0) {\(u_1\)};
+    \node[warm vertex] (b) at (1.8,0) {\(u_2\)};
+    \node[vertex] (c) at (3.6,0) {\(u_3\)};
+    \node[vertex] (d) at (5.4,0) {\(u_4\)};
+    \draw[edge] (a) -- (b) -- (c) -- (d);
+  \end{tikzpicture}
+  \begin{beweis}
+    \item<2-> Wenn \(u_i\) mit \(i<j\) an der Reihe ist, ist sein Nachbar \(u_{i+1}\) noch ungefärbt.
+    \item<3-> Gefärbt sind also höchstens \(k-1\) Nachbarn. Von \(k\) Farben bleibt eine frei. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Ein längstmöglicher Weg (Fall 1)}
+  \centering
+  \begin{tikzpicture}[x=.95cm]
+    \node[warm vertex] (a) at (0,0) {\(v_1\)};
+    \node[vertex] (b) at (1.4,0) {\(v_2\)};
+    \node[warm vertex] (c) at (2.8,0) {\(v_3\)};
+    \node[vertex] (d) at (4.2,0) {\(v_4\)};
+    \node[vertex] (e) at (6.4,0) {\(v_j\)};
+    \node[vertex] (f) at (8.6,0) {\(v_n\)};
+    \draw[edge] (a) -- (b) -- (c) -- (d);
+    \draw[edge,dashed] (d) -- (e) -- (f);
+    \draw[chosen] (b) to[bend left=24] (e);
+  \end{tikzpicture}
+  \begin{beweis}
+    \setcounter{enumi}{2}
+    \item Sei \(v\) ein Knoten. Ohne \(K_{k+1}\) hat er zwei nicht benachbarte Nachbarn \(x,y\).
+    \item<2-> Beginne einen Weg mit \(v_1=x\), \(v_2=v\), \(v_3=y\) und verlängere ihn hinten so weit wie möglich bis \(v_r\). Alle Nachbarn von \(v_r\) liegen auf dem Weg.
+    \item<3-> \textbf{Fall \(r=n\).} Wegen \(k\geq 3\) hat \(v_2\) einen weiteren Nachbarn \(v_j\) mit \(j\geq 4\). Gib \(v_1\) und \(v_3\) dieselbe Farbe.
+    \item<4-> Färbe entlang \(v_4,\dots,v_{j-1}\) und dann entlang \(v_n,v_{n-1},\dots,v_j\). Danach ist nur \(v_2\) übrig. Zwei seiner Nachbarn haben dieselbe Farbe, also ist eine Farbe frei.
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Der Weg erreicht nicht alles (Fall 2)}
+  \begin{beweis}
+    \setcounter{enumi}{6}
+    \item \textbf{Fall \(r<n\).} Sei \(v_j\) der Nachbar von \(v_r\) mit kleinstem Index. Dann ist \(C=v_jv_{j+1}\dots v_rv_j\) ein Kreis, der alle Nachbarn von \(v_r\) enthält. Färbe \(G-C\) nach Induktionsannahme.
+    \item<2-> Gibt es keine Kante zwischen \(C\) und \(G-C\), färbe auch \(G[C]\) nach Induktionsannahme.
+    \item<3-> Sonst sei \(\ell\) der größte Index, für den \(v_\ell\in C\) einen Nachbarn \(u\) in \(G-C\) hat. Es ist \(\ell<r\) und \(v_{\ell+1}\) hat keinen Nachbarn in \(G-C\). Gib \(v_{\ell+1}\) die Farbe von \(u\).
+    \item<4-> Färbe auf dem Kreis weiter: \(v_{\ell+2},\dots,v_r,v_j,\dots,v_{\ell-1}\). Übrig bleibt \(v_\ell\). Seine Nachbarn \(u\) und \(v_{\ell+1}\) haben dieselbe Farbe, also ist eine Farbe frei. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zusatz: Daraus folgt der Satz von Brooks}
+  \begin{beweis}
+    \item Sei \(G\) zusammenhängend, weder vollständig noch ein ungerader Kreis, und \(k=\Delta(G)\).
+    \item<2-> \textbf{\(k\leq 1\):} Dann ist \(G=K_1\) oder \(G=K_2\), also vollständig. Das ist ausgeschlossen.
+    \item<3-> \textbf{\(k=2\):} \(G\) ist ein Weg oder ein Kreis. Wege und gerade Kreise brauchen nur zwei Farben.
+    \item<4-> \textbf{\(k\geq 3\):} Enthielte \(G\) einen \(K_{k+1}\), hätte dort jeder Knoten schon Grad \(k\). Keine Kante führt also hinaus. Weil \(G\) zusammenhängend ist, wäre \(G=K_{k+1}\), Widerspruch.
+    \item<5-> Der Satz von Zając liefert eine Färbung mit \(k=\Delta(G)\) Farben. \qed
+  \end{beweis}
+\end{frame}
+
+% Lecture 19 und 20; Diestel 5.2
+\begin{frame}{Zusatz: Viele Farben ohne Dreieck}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.36\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,...,4} {
+          \node[vertex,minimum size=4.5mm] (v\i) at (90-72*\i:1.75) {};
+          \node[selected vertex,minimum size=4.5mm] (w\i) at (90-72*\i:.95) {};
+        }
+        \node[warm vertex,minimum size=4.5mm] (z) at (0,0) {\scriptsize\(z\)};
+        \foreach \i/\j in {0/1,1/2,2/3,3/4,4/0} {
+          \draw[edge] (v\i) -- (v\j) (w\i) -- (v\j) (w\j) -- (v\i);
+          \draw[edge] (z) -- (w\i);
+        }
+      \end{tikzpicture}
+      \figurecaption{Aus \(C_5\) entsteht \(G_4\) mit 11 Knoten.}
+    \end{column}
+    \begin{column}{.61\textwidth}
+      \begin{block}{Satz (Mycielski)}
+        Zu jedem \(k\) gibt es einen Graphen \(G_k\) ohne Dreieck mit \(\chi(G_k)\geq k\).
+      \end{block}
+      \small
+      \textbf{Konstruktion:} \(G_3=C_5\). Aus \(G_k\) mit Knotenmenge \(V_k\) entsteht \(G_{k+1}\):
+      \begin{enumerate}
+        \item Füge zu jedem \(v\in V_k\) eine Kopie \(v'\) hinzu und verbinde sie mit allen Nachbarn von \(v\) in \(V_k\).
+        \item Füge einen Knoten \(z\) hinzu und verbinde ihn mit allen Kopien.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+  \centering
+  \figurecaption{Die Schranke \(\chi\geq\omega\) kann also beliebig schlecht sein: Hier ist \(\omega(G_k)=2\).}
+\end{frame}
+
+\begin{frame}{Zusatz: Beweis des Satzes von Mycielski}
+  \begin{beweis}
+    \item \textbf{Kein Dreieck:} Die Kopien sind untereinander nicht benachbart, also liegt \(z\) in keinem Dreieck. Ein Dreieck \(v',a,b\) mit \(a,b\in V_k\) ergäbe das Dreieck \(v,a,b\) in \(G_k\).
+    \item<2-> \textbf{Farben:} Angenommen, \(G_{k+1}\) ist mit \(k\) Farben gefärbt. Nach Induktion ist \(\chi(G_k)\geq k\), also kommen auf \(V_k\) alle \(k\) Farben vor.
+    \item<3-> \textbf{Behauptung:} Zu jeder Farbe \(i\) gibt es \(v_i\in V_k\) mit Farbe \(i\), dessen Nachbarn in \(V_k\) alle anderen Farben tragen. Sonst könnte man jeden Knoten der Farbe \(i\) umfärben und käme auf \(V_k\) mit \(k-1\) Farben aus.
+    \item<4-> Die Kopie \(v_i'\) hat dieselben Nachbarn in \(V_k\), also auch Farbe \(i\). Auf den Kopien kommen somit alle \(k\) Farben vor. Für \(z\) bleibt keine übrig, Widerspruch. \qed
+  \end{beweis}
+\end{frame}
+
+\subsection{Bipartite Graphen}
+
+% Lecture 6; Diestel Proposition 1.6.1
+\begin{frame}{Bipartit heißt zweifärbbar}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[selected vertex] (a) at (0,2.4) {A};
+        \node[selected vertex] (b) at (0,1.2) {B};
+        \node[selected vertex] (c) at (0,0) {C};
+        \node[warm vertex] (x) at (2.6,1.8) {X};
+        \node[warm vertex] (y) at (2.6,.6) {Y};
+        \draw[edge] (a) -- (x) -- (b) -- (y) -- (c);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.54\textwidth}
+      \begin{block}{Definition}
+        \(G\) ist \alert{bipartit}, wenn sich \(V\) in zwei Mengen \(L\) und \(R\) zerlegen lässt, sodass jede Kante ein Ende in \(L\) und eines in \(R\) hat.
+      \end{block}
+      \small
+      Die beiden Seiten sind genau die Farbklassen einer Färbung mit zwei Farben. Also:
+      \[G\text{ bipartit}\iff\chi(G)\leq 2.\]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ungerade Kreise sind das einzige Hindernis}
+  \begin{block}{Satz}
+    Ein Graph ist genau dann bipartit, wenn er keinen Kreis ungerader Länge enthält.
+  \end{block}
+  \centering
+  \begin{tikzpicture}
+    \foreach \i/\s/\t in {0/selected vertex/0,1/warm vertex/1,2/selected vertex/0,3/warm vertex/1,4/vertex/?} {
+      \node[\s] (v\i) at (90-72*\i:1.25) {\t};
+    }
+    \draw[edge] (v0) -- (v1) -- (v2) -- (v3);
+    \draw<1>[edge] (v3) -- (v4) -- (v0);
+    \draw<2->[skip edge] (v3) -- (v4) -- (v0);
+  \end{tikzpicture}
+  \figurecaption{\textbf{Beweis, \(\Rightarrow\):} Auf einem Kreis wechselt die Farbe bei jeder Kante.
+    \uncover<2->{Nach einer ungeraden Anzahl von Wechseln kommt man mit der falschen Farbe am Start an.}}
+\end{frame}
+
+\begin{frame}{Beweis: Ohne ungeraden Kreis klappt die Zweifärbung}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.28\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (s) at (0,3.9) {\(s\)};
+        \node[selected vertex] (z) at (0,2.6) {\(z\)};
+        \node[vertex] (p) at (-1,1.3) {};
+        \node[vertex] (q) at (1,1.3) {};
+        \node[vertex] (x) at (-1,0) {\(x\)};
+        \node[vertex] (y) at (1,0) {\(y\)};
+        \draw[edge] (s) -- (z);
+        \draw[chosen] (x) -- (p) -- (z) -- (q) -- (y);
+        \draw[skip edge] (x) -- (y);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.70\textwidth}
+      \begin{beweis}
+        \item Starte BFS in jeder Komponente bei einem Knoten \(s\). Gib \(v\) Farbe 0, wenn \(\dist(s,v)\) gerade ist, sonst 1.
+        \item<2-> Kanten zwischen benachbarten Schichten sind in Ordnung. Schlecht wäre nur eine Kante \(xy\) \alert{innerhalb} einer Schicht \(N_i\).
+        \item<3-> Folge von \(x\) und \(y\) den Vorgängern bis zum ersten gemeinsamen Knoten \(z\in N_j\).
+        \item<4-> Die beiden Wege haben je \(i-j\) Kanten. Mit \(xy\) entsteht ein Kreis der Länge \(2(i-j)+1\). Das ist ausgeschlossen. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Graphfärbung}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Ein Rad besteht aus einem Kreis und einem Mittelknoten, der mit allen verbunden ist. Bestimme \(\chi\) für Kreise der Länge 5 und 6.
+    \item Zeige: Jeder Baum mit mindestens zwei Knoten hat chromatische Zahl 2.
+    \item Zeige: Ein Graph mit \(\chi(G)=k\) hat mindestens \(\frac{k(k-1)}2\) Kanten.
+    \item Zeige: Für jeden Graphen mit \(n\) Knoten gilt \(\chi(G)\cdot\chi(\overline G)\geq n\).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Graphfärbung}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item Der Mittelknoten braucht eine eigene Farbe. Länge 5: \(3+1=4\). Länge 6: \(2+1=3\).
+    \item Ein Baum enthält keinen Kreis, also auch keinen ungeraden, und ist bipartit. Wegen mindestens einer Kante reicht eine Farbe nicht.
+    \item Nimm eine Färbung mit \(k\) Farben. Zwischen je zwei Farbklassen verläuft eine Kante, sonst könnte man sie zu einer Farbe vereinen. Es gibt \(\frac{k(k-1)}2\) Paare von Klassen.
+    \item Eine unabhängige Menge in \(G\) ist eine Clique in \(\overline G\). Also ist \(\alpha(G)=\omega(\overline G)\leq\chi(\overline G)\). Mit \(n\leq\chi(G)\cdot\alpha(G)\) folgt die Behauptung.
+  \end{enumerate}
+\end{frame}
+
+\section[Vertiefung]{Vertiefung: Ebene Graphen}
+\subsection{Eulerformel}
+
+% Lecture 14; Diestel 4.2
+\begin{frame}{Zeichnen ohne Kreuzung}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (0,2) {A};
+        \node[vertex] (b) at (2,2) {B};
+        \node[vertex] (c) at (2,0) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[edge] (a) -- (b) -- (c) -- (d) -- (a);
+        \draw[skip edge] (a) -- (c) (b) -- (d);
+      \end{tikzpicture}
+      \figurecaption{\(K_4\) mit einer Kreuzung}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (a) at (90:1.5) {A};
+        \node[vertex] (b) at (210:1.5) {B};
+        \node[vertex] (c) at (330:1.5) {C};
+        \node[vertex] (d) at (0,0) {D};
+        \draw[chosen] (a) -- (b) -- (c) -- (a) -- (d) -- (b) (d) -- (c);
+      \end{tikzpicture}
+      \figurecaption{\(K_4\) ohne Kreuzung: vier Gebiete}
+    \end{column}
+  \end{columns}
+  \small
+  \begin{itemize}
+    \item Ein Graph ist \alert{planar}, wenn er sich ohne Kantenkreuzungen in die Ebene zeichnen lässt.
+    \item Eine solche \alert{ebene Zeichnung} teilt die Ebene in zusammenhängende Flächenstücke, die \alert{Gebiete}. Das äußere Gebiet zählt mit.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Die Eulerformel}
+  \begin{block}{Satz}
+    Jede ebene Zeichnung eines zusammenhängenden Graphen mit \(n\) Knoten, \(m\) Kanten und \(f\) Gebieten erfüllt
+    \(n-m+f=2\).
+  \end{block}
+  \begin{beweis}
+    \item<2-> Liegt eine Kante auf einem Kreis, trennt sie zwei Gebiete. Ohne sie verschmelzen diese.
+    \item<3-> Dabei sinken \(m\) und \(f\) jeweils um 1. Der Wert \(n-m+f\) bleibt gleich und der Graph bleibt zusammenhängend.
+    \item<4-> Entferne Kreiskanten, bis ein Baum übrig ist. Er hat \(m=n-1\) Kanten und \(f=1\) Gebiet, also \(n-(n-1)+1=2\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Planare Graphen haben wenige Kanten}
+  \begin{block}{Satz}
+    Ein planarer Graph mit \(n\geq 3\) Knoten hat höchstens \(3n-6\) Kanten.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Es genügt der zusammenhängende Fall, denn zwischen Komponenten lassen sich Kanten ohne Kreuzung ergänzen. Für \(n=3\) ist \(m\leq 3\). Sei also \(n\geq 4\).
+    \item<3-> Jedes Gebiet wird von mindestens drei Kantenseiten begrenzt. Jede Kante hat zwei Seiten. Also ist \(3f\leq 2m\).
+    \item<4-> Mit \(f=2-n+m\) folgt \(3(2-n+m)\leq 2m\), also \(m\leq 3n-6\). \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Zwei Graphen, die sich nicht eben zeichnen lassen}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,...,4} \node[vertex] (v\i) at (90-72*\i:1.05) {};
+        \draw[edge] (v0) -- (v1) -- (v2) -- (v3) -- (v4) -- (v0) -- (v2) -- (v4) -- (v1) -- (v3) -- (v0);
+      \end{tikzpicture}
+      \figurecaption{\(K_5\): \(m=10\), erlaubt sind nur \(3n-6=9\).}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \i in {0,1,2} {
+          \node[vertex] (o\i) at (1.4*\i,1.7) {};
+          \node[vertex] (u\i) at (1.4*\i,0) {};
+        }
+        \foreach \i in {0,1,2} \foreach \j in {0,1,2} \draw[edge] (o\i) -- (u\j);
+        \path (0,-.14);
+      \end{tikzpicture}
+      \figurecaption{\(K_{3,3}\): \(m=9\). Ohne Dreiecke ist \(4f\leq 2m\), also sind nur \(2n-4=8\) erlaubt.}
+    \end{column}
+  \end{columns}
+  \begin{block}{Satz von Kuratowski (ohne Beweis)}
+    Ein Graph ist genau dann planar, wenn er keine Unterteilung von \(K_5\) oder \(K_{3,3}\) als Teilgraph enthält.
+  \end{block}
+\end{frame}
+
+\subsection{Landkarten}
+
+% Lecture 16; Diestel 5.1
+\begin{frame}{Sechs Farben reichen immer}
+  \begin{block}{Satz}
+    Jeder planare Graph ist mit sechs Farben färbbar.
+  \end{block}
+  \begin{beweis}
+    \item<2-> \textbf{Es gibt einen Knoten vom Grad höchstens 5.} Für \(n\geq 3\) ist die Gradsumme \(2m\leq 6n-12<6n\). Nicht alle Grade können also mindestens 6 sein.
+    \item<3-> \textbf{Induktion über \(n\).} Bis \(n=6\) bekommt jeder Knoten eine eigene Farbe. Für \(n>6\) entferne einen Knoten \(v\) mit \(d(v)\leq 5\) und färbe den Rest mit sechs Farben.
+    \item<4-> Die Nachbarn von \(v\) sperren höchstens fünf Farben. Für \(v\) bleibt eine frei. \qed
+  \end{beweis}
+\end{frame}
+
+\begin{frame}{Fünf Farben reichen auch}
+  \begin{block}{Satz}
+    Jeder planare Graph ist mit fünf Farben färbbar.
+  \end{block}
+  \begin{beweis}
+    \item<2-> Wie eben: Entferne \(v\) mit \(d(v)\leq 5\) und färbe den Rest mit fünf Farben.
+    \item<3-> Fehlt auf den Nachbarn eine Farbe, gib sie \(v\). Schwierig ist nur der Fall von fünf Nachbarn mit fünf verschiedenen Farben.
+  \end{beweis}
+  \uncover<4->{\begin{block}{Werkzeug: Farben tauschen}
+    Betrachte nur die Knoten der Farben 1 und 3 und die Kanten zwischen ihnen. In jeder Komponente dieses Teilgraphen darf man beide Farben \alert{tauschen}. Die Färbung bleibt gültig.
+  \end{block}}
+\end{frame}
+
+\begin{frame}{Fünf Farben: Farben tauschen schafft Platz}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.29\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[vertex] (v) at (0,0) {\(v\)};
+        \foreach \i/\c in {1/0,2/1,3/2,4/3,5/4} {
+          \node[vertex] (u\i) at (162-72*\i:1.15) {\(u_\i\)};
+          \draw[edge] (v) -- (u\i);
+        }
+        \draw<2->[chosen,dashed] (u1) to[out=20,in=45,looseness=2.2] node[pos=.5,left,font=\small] {1/3} (u3);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.70\textwidth}
+      \begin{beweis}
+        \item Die Nachbarn \(u_1,\dots,u_5\) tragen reihum die Farben 1 bis 5.
+        \item<2-> Betrachte nur die Farben 1 und 3. Gibt es keinen 1/3-Weg von \(u_1\) nach \(u_3\), tausche in der 1/3-Komponente von \(u_1\) beide Farben. Farbe 1 wird für \(v\) frei.
+        \item<3-> Sonst verbindet ein 1/3-Weg \(u_1\) mit \(u_3\). Zusammen mit \(v\) trennt er \(u_2\) von \(u_4\).
+        \item<4-> Also gibt es keinen 2/4-Weg von \(u_2\) nach \(u_4\). Derselbe Tausch mit 2 und 4 macht Farbe 2 frei. \qed
+      \end{beweis}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Lecture 15 und 16; Diestel Theorem 5.1.1
+\begin{frame}{Landkarten brauchen höchstens vier Farben}
+  \centering
+  \begin{tikzpicture}[third/.style={vertex,draw=navy,fill=navy!35},fourth/.style={vertex,fill=white}]
+    \node[selected vertex] (a) at (90:1.3) {0};
+    \node[warm vertex] (b) at (210:1.3) {1};
+    \node[third] (c) at (330:1.3) {2};
+    \node[fourth] (d) at (0,0) {3};
+    \draw[edge] (a) -- (b) -- (c) -- (a) -- (d) -- (b) (d) -- (c);
+  \end{tikzpicture}
+  \begin{block}{Vier-Farben-Satz}
+    Lässt sich \(G\) ohne Kantenkreuzungen in die Ebene zeichnen, dann ist \(\chi(G)\leq 4\).
+  \end{block}
+  \figurecaption{Länder werden Knoten, gemeinsame Grenzen werden Kanten. Am \(K_4\) sieht man, dass drei Farben nicht immer reichen.
+    Die bekannten Beweise stützen sich auf Computerprüfungen.}
+\end{frame}
+
+
+\subsection{Aufgaben}
+
+\begin{frame}{Aufgaben: Ebene Graphen}
+  \begin{enumerate}\setlength{\itemsep}{.7em}
+    \item Prüfe die Eulerformel am Würfel.
+    \item Ein ebener zusammenhängender Graph hat 7 Knoten und 10 Kanten. Wie viele Gebiete hat jede ebene Zeichnung?
+    \item Zeige: \(K_6\) ist nicht planar.
+    \item Ein Fußball besteht aus Fünfecken und Sechsecken. An jeder Ecke treffen sich drei Flächen. Wie viele Fünfecke hat er?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lösungen: Ebene Graphen}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{.55em}
+    \item \(n=8\), \(m=12\), \(f=6\) und \(8-12+6=2\).
+    \item \(f=2-7+10=5\), unabhängig von der Zeichnung.
+    \item \(K_6\) hat 15 Kanten, erlaubt sind höchstens \(3\cdot 6-6=12\). Außerdem enthält er \(K_5\).
+    \item Zwölf. Bei \(p\) Fünfecken und \(h\) Sechsecken gilt \(5p+6h=2m\), \(3n=2m\) und \(f=p+h\). Die Eulerformel, mit 6 multipliziert, lautet \(6n-6m+6f=12\), also \(6p+6h-2m=12\). Einsetzen von \(2m\) ergibt \(p=12\).
+  \end{enumerate}
+\end{frame}
+\section*{Quellen}
+\begin{frame}{Quellen und weiterführende Stellen}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Einheit & Lecture Notes & Diestel, \emph{Graph Theory} \\
+    \midrule
+    1 Graphen und Grade & 1, 4, 9 & 1.1, 1.2, 1.9, 1.10 \\
+    2 Wege, Abstände und Suche & 2, 3, 4, 5, 6 & 1.3, 1.4 \\
+    3 Bäume und Spannbäume & 2, 3, 4, 5, 6 & 1.5 \\
+    4 Kürzeste Wege & 3 (Teilwege) & -- \\
+    5 Euler und Hamilton & 7, 17 & 1.8, 10.1, 10.2 \\
+    6 Graphfärbung & 6, 18, 19, 20 & 1.6, 5.2 \\
+    Vertiefung & 14, 15, 16 & 4.2, 4.4, 5.1 \\
+    \bottomrule
+  \end{tabular}
+  \figurecaption{Die Beweise zu Dijkstra, Bellman-Ford, zu Laufzeiten, zur Kreissuche, zu Matrixpotenzen, gerichteten Eulerkreisen, zur Eindeutigkeit des Spannbaums
+    und zur optimalen Greedy-Reihenfolge sind Standardergebnisse, die beide Quellen nicht ausführen.}
+\end{frame}
+
+\end{document}
